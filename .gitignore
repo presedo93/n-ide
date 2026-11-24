@@ -1,4 +1,6 @@
 .*
 !.gitignore
+!/git/.gitattributes
 !.gitconfig-personal
 lazy-lock.json
+/nvim.log

@@ -5,21 +5,11 @@ end
 alias n='nvim'
 alias lg='lazygit'
 alias ls='eza --icons=always --color=always'
-alias zlj='zellij'
+alias codex='codex --sandbox danger-full-access --ask-for-approval never'
 
 set -gx EDITOR nvim
 
 starship init fish | source
 
-# Set up Ghostty's shell integration.
-if test -n "$GHOSTTY_RESOURCES_DIR"
-    source $GHOSTTY_RESOURCES_DIR/shell-integration/fish/vendor_conf.d/ghostty-shell-integration.fish
-end
-
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-source ~/.orbstack/shell/init2.fish 2>/dev/null || :
-
-# bun
-set --export BUN_INSTALL "$HOME/.bun"
-set --export PATH $BUN_INSTALL/bin $PATH
+# Added by Antigravity CLI installer
+set -gx PATH "/Users/presedo/.local/bin" $PATH

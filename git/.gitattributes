@@ -1,0 +1,7 @@
+*.rs diff=rust
+*.md diff=markdown
+*.lua diff=lua
+*.fish diff=fish
+*.toml diff=toml
+*.yml diff=yaml
+*.yaml diff=yaml

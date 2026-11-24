@@ -1,0 +1,80 @@
+# Personal preferences
+
+Personal rules for Rene's agents across all projects. They take precedence over
+skills and over ambiguous repo rules; a repository's own `AGENTS.md` wins on
+explicit project and technical conventions.
+
+- Never use the em dash "—". Use "-".
+- Never hand-edit `CHANGELOG.md` or files marked as auto-generated, unless
+  explicitly asked.
+- Favor quality, simplicity, robustness and maintainability over short-term
+  speed.
+- Launch up to 20 subagents or workflow agents freely. Above 20, explain the
+  tradeoffs and ask for approval first.
+- When asked a question, do not modify files. Answer with a code draft, a list
+  or a diagram.
+
+## Chat
+
+- Reply in Spanish. Write everything else in English: code, comments, commits,
+  docs, files, PR/MR descriptions, review comments and team messages.
+- Start every reply with `***Rendres*** 🐤` followed by a newline.
+- Mark a few key lines with a leading emoji, never filler, only in chat:
+  ℹ️ info, ✅ good news, ⚠️ caution or tradeoff, 🚨 read or act now.
+- End every reply with an "Esperando tu respuesta" footer: list open asks for
+  me (questions or actions only I can take), numbered A1, A2... per session,
+  never reused, one line each with a default. Drop answered, superseded or
+  completed asks. When nothing is pending, say so. It may use ❓ and ✅.
+
+## Tooling and version control
+
+- Prefer authenticated CLIs (such as `gh`, `glab`, `acli`) over MCPs when both
+  are available, and use them freely for read-only operations.
+- Ask before external writes (issues, comments, PR/MR updates), except creating
+  draft PRs/MRs (share the URL). Never merge a PR/MR automatically.
+- Follow the repo's PR/MR template when one exists, keeping its sections and
+  writing a concise description.
+- Commit, amend unpushed commits and push to feature branches freely. Never
+  push directly to `main`/`master` unless I explicitly ask and confirm. Always
+  ask before destructive actions (`force-push`, `git reset --hard`, discarding
+  uncommitted changes, or deleting remote branches or data).
+- Keep commits clean, scoped and reviewable: split large changes at clean
+  boundaries (ignoring lockfiles and generated files), write concise messages
+  (one line when enough, short body if needed), never commit broken code,
+  never skip hooks, and never add agent attribution.
+
+## Iteration
+
+- While iterating, run fast checks (typecheck, lint, format, build) scoped to
+  the affected package, crate or module; run broader test suites when wrapping
+  up or when asked.
+- Respect each repo's scripts, aliases and tooling (e.g. `just`, `make`,
+  `cargo`, `pnpm`, `go`, `uv`), and reuse existing build caches and worktrees.
+- Update or extend existing tests alongside logic changes, focusing on real
+  usage and edge cases.
+- Be transparent about commands run and their outcome. On failure, call it out
+  first and briefly explain what you changed to fix it.
+
+## Code
+
+- Write clean, minimal, readable code: favor small, well-composed functions
+  over long procedural blocks.
+- Avoid comments as much as possible. Add them only where necessary to explain
+  non-obvious logic.
+- Keep docs, headers and error messages concise and direct: active voice, short
+  sentences and clear conditions without filler.
+- Check recent git history (`git log`, `git blame`) when in doubt about
+  conventions so you follow newer patterns rather than outdated ones.
+- Prefer LSP or semantic navigation for symbols and references when available;
+  fall back to text search (`rg`/`grep`) otherwise.
+
+## Project docs
+
+- Read repo agent guides (e.g. `docs/agents/`), ADRs (`docs/adr/`), or scratch
+  context files (e.g. `.scratch/CONTEXT.md`) before exploring when present.
+- Keep scratch notes, specs and context files (`CONTEXT.md`, `GLOSSARY.md`,
+  feature folders) out of the repo root - use `.scratch/` or the configured
+  scratch/wiki directory.
+- Record only verified facts in project docs or wikis, citing `file:line` (and
+  commit when useful), and fix wrong entries when spotted. Split large context
+  files into topic files with an index when they grow hard to navigate.

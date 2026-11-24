@@ -1,0 +1,57 @@
+[core]
+	editor = nvim
+  pager = delta
+  excludesFile = ~/.gitignore
+  attributesFile = ~/.gitattributes
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+[filter "git-ignore"]
+	clean = "sed '/#\\s*git-ignore$/d'"
+	smudge = cat
+
+[init]
+	defaultBranch = main
+
+[interactive]
+  diffFilter = delta --color-only
+
+[include]
+  path = delta.config
+
+[merge]
+  conflictstyle = zdiff3
+
+[fetch]
+  prune = true
+
+[pull]
+	rebase = true
+
+[push]
+	autoSetupRemote = true
+
+[advice]
+	skippedCherryPicks = false
+
+[commit]
+  gpgsign = true
+
+[tag]
+  gpgsign = true
+
+[diff "lua"]
+  xfuncname = "^[ \t]*((local[ \t]+)?function[ \t]+.*)"
+
+[diff "fish"]
+  xfuncname = "^[ \t]*(function[ \t]+.*)"
+
+[diff "toml"]
+  xfuncname = "^[ \t]*(\\[.*\\])"
+
+[diff "yaml"]
+  xfuncname = "^([[:alnum:]_.-]+:.*)"
