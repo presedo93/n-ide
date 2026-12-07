@@ -162,13 +162,29 @@ Run `brew info docker` to link the docker CLI to colima.
 
 ### 11. AI
 
-`n_sync` (linked into `~/.config/fish/functions/` in step 4) symlinks
-`ai/AGENTS.md` and `ai/skills/*` into whichever of Claude, Codex, Pi and
-Antigravity CLI are installed on the machine:
+`n_sync` (linked into `~/.config/fish/functions/` in step 4) clones
+`mattpocock/skills` (`engineering` and `productivity`) into
+`~/.local/share/n-ide/mattpocock-skills` on first run and symlinks
+`ai/AGENTS.md` plus skills in precedence order
+(`mattpocock/skills` -> `ai/skills/*` -> `$IDE_PRIVATE/ai/skills/*`) into
+whichever of Claude, Codex, Pi and Antigravity CLI are installed on the
+machine:
 
 ```fish
 n_sync
 ```
+
+Pass `--update` to fetch the latest upstream `mattpocock/skills`, prune stale
+symlinks and refresh all agents:
+
+```fish
+n_sync --update
+```
+
+`ai/AGENTS.md` keeps the core Ponytail minimalism ladder always active when
+writing code, `ai/skills/ponytail` switches session intensity (`ultra`,
+`full`, `lite`, `off`), and `ai/skills/code-review` overrides Matt's
+`code-review` with a 4-lens parallel review panel scored 1-5.
 
 On work machines, point `IDE_PRIVATE` to a separate company repository
 (with `ai/skills/*` and optional `fish/config.fish` and `fish/functions/*.fish`)

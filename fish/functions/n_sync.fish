@@ -1,4 +1,15 @@
-function n_sync --description "Sync public and IDE_PRIVATE Fish configs and AI skills"
+function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish configs and AI skills"
+    set -l do_update 0
+    for arg in $argv
+        switch $arg
+            case --update -u
+                set do_update 1
+            case '*'
+                echo "usage: n_sync [--update]" >&2
+                return 1
+        end
+    end
+
     set -l script_file (path resolve (status current-filename))
     set -l ide_root (path dirname (path dirname (path dirname "$script_file")))
     set -l agents_md "$ide_root/ai/AGENTS.md"
@@ -26,7 +37,7 @@ function n_sync --description "Sync public and IDE_PRIVATE Fish configs and AI s
 
     for entry in "$fish_fn_dir"/*
         if test -L "$entry"; and not test -e "$entry"
-            rm -f "$entry"
+            command rm -f "$entry"
         end
     end
 
@@ -51,23 +62,52 @@ function n_sync --description "Sync public and IDE_PRIVATE Fish configs and AI s
         ln -sfn "$private_root/fish/config.fish" "$private_conf_target"; or return 1
         set private_conf_status "linked"
     else if test -L "$private_conf_target"
-        rm -f "$private_conf_target"
+        command rm -f "$private_conf_target"
     end
 
     # AI rules and skills
+    set -l matt_repo "https://github.com/mattpocock/skills.git"
+    set -l matt_dir "$HOME/.local/share/n-ide/mattpocock-skills"
+    set -l matt_status "cached"
+    if not test -d "$matt_dir/.git"
+        mkdir -p (path dirname "$matt_dir"); or return 1
+        git clone --depth 1 "$matt_repo" "$matt_dir"; or return 1
+        set matt_status "cloned"
+    else if test $do_update -eq 1
+        git -C "$matt_dir" fetch --depth 1 origin HEAD; and git -C "$matt_dir" reset --hard FETCH_HEAD; or return 1
+        set matt_status "updated"
+    end
+
+    set -l matt_skills
+    set -l matt_names
+    for bucket in engineering productivity
+        if test -d "$matt_dir/skills/$bucket"
+            for skill_md in "$matt_dir/skills/$bucket"/*/SKILL.md
+                set -l skill_dir (path dirname "$skill_md")
+                set -a matt_skills "$skill_dir"
+                set -a matt_names (path basename "$skill_dir")
+            end
+        end
+    end
+
     set -l public_skills
     set -l public_names
+    set -l public_overrides
     if test -d "$public_skills_dir"
         for skill_md in "$public_skills_dir"/*/SKILL.md
             set -l skill_dir (path dirname "$skill_md")
+            set -l skill_name (path basename "$skill_dir")
             set -a public_skills "$skill_dir"
-            set -a public_names (path basename "$skill_dir")
+            set -a public_names "$skill_name"
+            if contains -- "$skill_name" $matt_names
+                set -a public_overrides "$skill_name"
+            end
         end
     end
 
     set -l private_skills_dir ""
     set -l private_skills
-    set -l overrides
+    set -l private_overrides
     if test $has_private -eq 1
         if test -d "$private_root/ai/skills"
             set private_skills_dir "$private_root/ai/skills"
@@ -80,8 +120,8 @@ function n_sync --description "Sync public and IDE_PRIVATE Fish configs and AI s
                 set -l skill_dir (path dirname "$skill_md")
                 set -l skill_name (path basename "$skill_dir")
                 set -a private_skills "$skill_dir"
-                if contains -- "$skill_name" $public_names
-                    set -a overrides "$skill_name"
+                if contains -- "$skill_name" $public_names; or contains -- "$skill_name" $matt_names
+                    set -a private_overrides "$skill_name"
                 end
             end
         end
@@ -131,9 +171,19 @@ function n_sync --description "Sync public and IDE_PRIVATE Fish configs and AI s
         ln -sfn "$agents_md" "$rules_target"; or return 1
 
         for entry in "$skills_dir"/*
-            if test -L "$entry"; and not test -e "$entry"
-                rm -f "$entry"
+            if test -L "$entry"
+                set -l link_target (readlink "$entry")
+                if not test -e "$entry"
+                    command rm -f "$entry"
+                else if string match -q "$matt_dir/*" -- "$link_target"
+                    command rm -f "$entry"
+                end
             end
+        end
+
+        for skill_dir in $matt_skills
+            set -l skill_name (path basename "$skill_dir")
+            ln -sfn "$skill_dir" "$skills_dir/$skill_name"; or return 1
         end
 
         for skill_dir in $public_skills
@@ -158,9 +208,12 @@ function n_sync --description "Sync public and IDE_PRIVATE Fish configs and AI s
 
     echo "n_sync: $private_note"
     echo "  fish: $public_fn_count public, $private_fn_count private functions; conf.d/private.fish $private_conf_status"
-    echo "  ai: "(count $public_skills)" public, "(count $private_skills)" private skills"
-    if test (count $overrides) -gt 0
-        echo "  overrides (private wins): "(string join ", " $overrides)
+    echo "  ai: "(count $matt_skills)" mattpocock ($matt_status), "(count $public_skills)" public, "(count $private_skills)" private skills"
+    if test (count $public_overrides) -gt 0
+        echo "  overrides (public over mattpocock): "(string join ", " $public_overrides)
+    end
+    if test (count $private_overrides) -gt 0
+        echo "  overrides (private wins): "(string join ", " $private_overrides)
     end
     if test (count $synced) -gt 0
         echo "  agents synced: "(string join ", " $synced)
