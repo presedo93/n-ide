@@ -65,6 +65,18 @@ explicit project and technical conventions.
   conventions so you follow newer patterns rather than outdated ones.
 - Prefer LSP or semantic navigation for symbols and references when available;
   fall back to text search (`rg`/`grep`) otherwise.
+- Apply the Ponytail ladder before writing code - stop at the first rung that
+  solves the real requirement:
+  1. YAGNI: skip speculative hooks, flags, options and future-proofing.
+  2. Reuse or delete: reuse existing project code before adding new symbols.
+  3. Stdlib and native: prefer language standard library and runtime/platform
+     APIs over hand-rolled helpers.
+  4. Existing dependencies: use packages already in the manifest; ask before
+     adding a new dependency.
+  5. Minimal diff: write the smallest complete change and inline single-caller
+     wrappers unless they isolate I/O or clarify a non-trivial invariant.
+  Never cut trust-boundary validation, security checks, data-loss error
+  handling or behavioral tests for risky logic.
 
 ## Skills and project docs
 
