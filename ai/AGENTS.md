@@ -32,8 +32,6 @@ explicit project and technical conventions.
   are available, and use them freely for read-only operations.
 - Ask before external writes (issues, comments, PR/MR updates), except creating
   draft PRs/MRs (share the URL). Never merge a PR/MR automatically.
-- Follow the repo's PR/MR template when one exists, keeping its sections and
-  writing a concise description.
 - Commit, amend unpushed commits and push to feature branches freely. Never
   push directly to `main`/`master` unless I explicitly ask and confirm. Always
   ask before destructive actions (`force-push`, `git reset --hard`, discarding
@@ -68,13 +66,10 @@ explicit project and technical conventions.
 - Prefer LSP or semantic navigation for symbols and references when available;
   fall back to text search (`rg`/`grep`) otherwise.
 
-## Project docs
+## Skills and project docs
 
-- Read repo agent guides (e.g. `docs/agents/`), ADRs (`docs/adr/`), or scratch
-  context files (e.g. `.scratch/CONTEXT.md`) before exploring when present.
-- Keep scratch notes, specs and context files (`CONTEXT.md`, `GLOSSARY.md`,
-  feature folders) out of the repo root - use `.scratch/` or the configured
-  scratch/wiki directory.
-- Record only verified facts in project docs or wikis, citing `file:line` (and
-  commit when useful), and fix wrong entries when spotted. Split large context
-  files into topic files with an index when they grow hard to navigate.
+- Activate matching installed skills instead of improvising workflows.
+- Read repo agent guides (`docs/agents/`), ADRs (`docs/adr/`) and existing
+  scratch context (`.scratch/`) before exploring.
+- Keep scratch notes and context files out of the repo root, and record only
+  verified facts with `file:line` citations in project docs.

@@ -1,0 +1,173 @@
+function n_sync --description "Sync public and IDE_PRIVATE Fish configs and AI skills"
+    set -l script_file (path resolve (status current-filename))
+    set -l ide_root (path dirname (path dirname (path dirname "$script_file")))
+    set -l agents_md "$ide_root/ai/AGENTS.md"
+    set -l public_skills_dir "$ide_root/ai/skills"
+
+    if not test -f "$agents_md"
+        echo "n_sync: missing $agents_md" >&2
+        return 1
+    end
+
+    set -l has_private 0
+    set -l private_root ""
+    if set -q IDE_PRIVATE; and test -n "$IDE_PRIVATE"
+        if test -d "$IDE_PRIVATE"
+            set has_private 1
+            set private_root (path resolve "$IDE_PRIVATE")
+        else
+            echo "n_sync: warning: IDE_PRIVATE not found ($IDE_PRIVATE)" >&2
+        end
+    end
+
+    # Fish functions and private conf.d
+    set -l fish_fn_dir "$HOME/.config/fish/functions"
+    mkdir -p "$fish_fn_dir"; or return 1
+
+    for entry in "$fish_fn_dir"/*
+        if test -L "$entry"; and not test -e "$entry"
+            rm -f "$entry"
+        end
+    end
+
+    set -l public_fn_count 0
+    for fn_file in "$ide_root"/fish/functions/*.fish
+        ln -sfn "$fn_file" "$fish_fn_dir/"(path basename "$fn_file"); or return 1
+        set public_fn_count (math $public_fn_count + 1)
+    end
+
+    set -l private_fn_count 0
+    if test $has_private -eq 1; and test -d "$private_root/fish/functions"
+        for fn_file in "$private_root"/fish/functions/*.fish
+            ln -sfn "$fn_file" "$fish_fn_dir/"(path basename "$fn_file"); or return 1
+            set private_fn_count (math $private_fn_count + 1)
+        end
+    end
+
+    set -l private_conf_target "$HOME/.config/fish/conf.d/private.fish"
+    set -l private_conf_status "off"
+    if test $has_private -eq 1; and test -f "$private_root/fish/config.fish"
+        mkdir -p "$HOME/.config/fish/conf.d"; or return 1
+        ln -sfn "$private_root/fish/config.fish" "$private_conf_target"; or return 1
+        set private_conf_status "linked"
+    else if test -L "$private_conf_target"
+        rm -f "$private_conf_target"
+    end
+
+    # AI rules and skills
+    set -l public_skills
+    set -l public_names
+    if test -d "$public_skills_dir"
+        for skill_md in "$public_skills_dir"/*/SKILL.md
+            set -l skill_dir (path dirname "$skill_md")
+            set -a public_skills "$skill_dir"
+            set -a public_names (path basename "$skill_dir")
+        end
+    end
+
+    set -l private_skills_dir ""
+    set -l private_skills
+    set -l overrides
+    if test $has_private -eq 1
+        if test -d "$private_root/ai/skills"
+            set private_skills_dir "$private_root/ai/skills"
+        else if test -d "$private_root/skills"
+            set private_skills_dir "$private_root/skills"
+        end
+
+        if test -n "$private_skills_dir"
+            for skill_md in "$private_skills_dir"/*/SKILL.md
+                set -l skill_dir (path dirname "$skill_md")
+                set -l skill_name (path basename "$skill_dir")
+                set -a private_skills "$skill_dir"
+                if contains -- "$skill_name" $public_names
+                    set -a overrides "$skill_name"
+                end
+            end
+        end
+    end
+
+    set -l synced
+    set -l skipped
+
+    set -l targets \
+        "claude|$HOME/.claude/CLAUDE.md|$HOME/.claude/skills" \
+        "codex|$HOME/.codex/AGENTS.md|$HOME/.codex/skills" \
+        "pi|$HOME/.pi/agent/AGENTS.md|$HOME/.pi/agent/skills" \
+        "agy|$HOME/.gemini/config/AGENTS.md|$HOME/.gemini/config/skills"
+
+    for spec in $targets
+        set -l parts (string split "|" -- "$spec")
+        set -l name $parts[1]
+        set -l rules_target $parts[2]
+        set -l skills_dir $parts[3]
+
+        set -l installed 0
+        switch $name
+            case claude
+                if command -sq claude; or test -d "$HOME/.claude"
+                    set installed 1
+                end
+            case codex
+                if command -sq codex; or test -d "$HOME/.codex"
+                    set installed 1
+                end
+            case pi
+                if command -sq pi; or test -d "$HOME/.pi"
+                    set installed 1
+                end
+            case agy
+                if command -sq agy; or test -d "$HOME/.gemini/antigravity-cli"; or test -d "$HOME/.gemini/config"
+                    set installed 1
+                end
+        end
+
+        if test $installed -eq 0
+            set -a skipped "$name"
+            continue
+        end
+
+        mkdir -p "$skills_dir"; or return 1
+        ln -sfn "$agents_md" "$rules_target"; or return 1
+
+        for entry in "$skills_dir"/*
+            if test -L "$entry"; and not test -e "$entry"
+                rm -f "$entry"
+            end
+        end
+
+        for skill_dir in $public_skills
+            set -l skill_name (path basename "$skill_dir")
+            ln -sfn "$skill_dir" "$skills_dir/$skill_name"; or return 1
+        end
+
+        for skill_dir in $private_skills
+            set -l skill_name (path basename "$skill_dir")
+            ln -sfn "$skill_dir" "$skills_dir/$skill_name"; or return 1
+        end
+
+        set -a synced "$name"
+    end
+
+    set -l private_note "IDE_PRIVATE not set"
+    if test $has_private -eq 1
+        set private_note "$private_root"
+    else if set -q IDE_PRIVATE; and test -n "$IDE_PRIVATE"
+        set private_note "$IDE_PRIVATE (missing)"
+    end
+
+    echo "n_sync: $private_note"
+    echo "  fish: $public_fn_count public, $private_fn_count private functions; conf.d/private.fish $private_conf_status"
+    echo "  ai: "(count $public_skills)" public, "(count $private_skills)" private skills"
+    if test (count $overrides) -gt 0
+        echo "  overrides (private wins): "(string join ", " $overrides)
+    end
+    if test (count $synced) -gt 0
+        echo "  agents synced: "(string join ", " $synced)
+    else
+        echo "  agents synced: none"
+    end
+    if test (count $skipped) -gt 0
+        echo "  agents skipped: "(string join ", " $skipped)
+    end
+end

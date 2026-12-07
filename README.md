@@ -162,17 +162,26 @@ Run `brew info docker` to link the docker CLI to colima.
 
 ### 11. AI
 
-Claude, Codex and Pi share one `AGENTS.md` and the same skills (fish):
+`n_sync` (linked into `~/.config/fish/functions/` in step 4) symlinks
+`ai/AGENTS.md` and `ai/skills/*` into whichever of Claude, Codex, Pi and
+Antigravity CLI are installed on the machine:
 
 ```fish
-ln -svf $PWD/ai/AGENTS.md ~/.claude/CLAUDE.md
-ln -svf $PWD/ai/AGENTS.md ~/.codex/AGENTS.md
-ln -svf $PWD/ai/AGENTS.md ~/.pi/agent/AGENTS.md
-
-for dir in ~/.claude/skills ~/.codex/skills ~/.pi/agent/skills
-  mkdir -p $dir && ln -svf $PWD/ai/skills/* $dir/
-end
+n_sync
 ```
+
+On work machines, point `IDE_PRIVATE` to a separate company repository
+(with `ai/skills/*` and optional `fish/config.fish` and `fish/functions/*.fish`)
+so private skills stay outside this repo:
+
+```fish
+set -Ux IDE_PRIVATE ~/Stuff/<work-repo>
+n_sync
+```
+
+`n_sync` also links `fish/functions/*.fish` (from this repo and `$IDE_PRIVATE`)
+into `~/.config/fish/functions/` and `$IDE_PRIVATE/fish/config.fish` into
+`~/.config/fish/conf.d/private.fish`.
 
 The Pi scratch wiki defaults to `$HOME/Stuff/n-ide/wiki`, which git ignores.
 Set `PI_SCRATCH_WIKI_DIR` to move it.

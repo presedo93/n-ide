@@ -1,0 +1,36 @@
+---
+name: pr-draft
+description: >-
+  Prepares a feature branch, verifies clean commits and checks, and opens a
+  draft pull request or merge request via gh or glab. Use whenever the user
+  asks to open, prepare, create or publish a PR, MR or draft review.
+---
+
+# Draft PR / MR
+
+Prepare reviewable commits and open a draft PR/MR in English without marking it
+ready or merging.
+
+## Workflow
+
+1. **Inspect branch state**: Run `git status`, `git branch --show-current`,
+   `git log <base>..HEAD --oneline`, and `git diff <base>...HEAD --stat`. Never
+   push to `main`/`master`; create a descriptive feature branch first if on the
+   default branch.
+2. **Verify and clean commits**:
+   - Run fast checks (typecheck, lint, format, scoped tests) for touched
+     packages/crates/modules before pushing.
+   - If uncommitted or mixed changes remain, split commits at clean boundaries
+     with concise English messages. Never skip hooks, never commit broken code,
+     and never add agent attribution.
+3. **Match repo template**: Check `.github/PULL_REQUEST_TEMPLATE*`,
+   `.github/pull_request_template.md`, or `.gitlab/merge_request_templates/*`.
+   Keep the template's sections when present; otherwise write concise
+   **Summary** and **Verification** sections.
+4. **Push and open draft**:
+   - Push with `git push -u origin HEAD`.
+   - Choose `gh` (GitHub) or `glab` (GitLab) from `git remote get-url origin`.
+   - Open as a draft: `gh pr create --draft --title "..." --body "..."` or
+     `glab mr create --draft --title "..." --description "..."`.
+5. **Hand off**: Return the draft PR/MR URL and a one-line verification summary.
+   Never mark ready for review or merge automatically.
