@@ -43,6 +43,7 @@ gui:
       - "#f265b5"
   border: rounded
   nerdFontsVersion: "3"
+  commitGraphStyle: classic
   skipDiscardChangeWarning: true
 customCommands:
   - key: "Z"
