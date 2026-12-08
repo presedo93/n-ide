@@ -26,7 +26,11 @@ ready or merging.
 3. **Match repo template**: Check `.github/PULL_REQUEST_TEMPLATE*`,
    `.github/pull_request_template.md`, or `.gitlab/merge_request_templates/*`.
    Keep the template's sections when present; otherwise write concise
-   **Summary** and **Verification** sections.
+   **Summary** and **Verification** sections. When
+   `.scratch/sessions/<session>/verify-report.md` exists for the active branch
+   or ticket, populate **Verification** from its `PR Summary` (inline
+   self-contained checks and outcomes; never link git-ignored `.scratch/`
+   paths).
 4. **Push and open draft**:
    - Push with `git push -u origin HEAD`.
    - Choose `gh` (GitHub) or `glab` (GitLab) from `git remote get-url origin`.

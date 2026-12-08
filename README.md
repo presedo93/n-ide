@@ -183,8 +183,10 @@ n_sync --update
 
 `ai/AGENTS.md` keeps the core Ponytail minimalism ladder always active when
 writing code, `ai/skills/ponytail` switches session intensity (`ultra`,
-`full`, `lite`, `off`), and `ai/skills/code-review` overrides Matt's
-`code-review` with a 4-lens parallel review panel scored 1-5.
+`full`, `lite`, `off`), `ai/skills/code-review` overrides Matt's `code-review`
+with a 4-lens parallel review panel scored 1-5, and `ai/skills/prove` runs
+empirical feature verification in an isolated subagent, saving reusable recipes
+and proof bundles in `.scratch/` (feeding `ai/skills/pr-draft`).
 
 On work machines, point `IDE_PRIVATE` to a separate company repository
 (with `ai/skills/*` and optional `fish/config.fish` and `fish/functions/*.fish`)

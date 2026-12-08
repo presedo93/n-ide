@@ -22,9 +22,13 @@ committing scratch notes.
 - `CONTEXT.md`: architecture overview, entry points, invariants, key commands
   and active conventions.
 - `GLOSSARY.md`: domain terms, acronyms and internal service or entity names.
+- `VERIFICATION.md`: reusable repository verification recipes (harnesses, setup,
+  smoke commands and teardown) indexed by `recipe-id` for `prove`.
 - `<topic>.md`: split subsystem or feature deep-dives into topic files once
-  `CONTEXT.md` exceeds ~150 lines, keeping `CONTEXT.md` as the index linking
-  each topic.
+  `CONTEXT.md` or `VERIFICATION.md` exceeds ~150 lines, keeping the top-level
+  file as the index linking each topic.
+- `sessions/<YYYY-MM-DD-slug>/`: per-ticket or per-feature scratch artifacts
+  (`spec.md`, `verify.md`, `verify-report.md` and `evidence/`).
 
 ## Authoring Rules
 
