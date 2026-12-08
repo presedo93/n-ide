@@ -49,8 +49,9 @@ gathered context paths, and **only** its assigned lens file:
 3. **Correctness & Tests Reviewer**: [correctness-tests.md](./references/correctness-tests.md)
 4. **Security & Boundaries Reviewer**: [security-bounds.md](./references/security-bounds.md)
 
-Instruct every subagent to inspect connected callers, callees and types via LSP
-or `rg` (never only raw diff hunks) and return findings with exact
+Instruct every subagent to inspect connected callers, callees and types via LSP,
+`sem` (`sem impact`, `sem find`) or `rg` (never only raw diff hunks) and return
+findings with exact
 `path/to/file:line`, tag, concrete mechanism, minimal fix or deletion,
 estimated removable lines (for Ponytail), and tentative 1-5 score.
 

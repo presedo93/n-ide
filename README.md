@@ -107,10 +107,7 @@ ln -svf "$PWD/git/lazygit.yml" \
 brew install dlvhdr/formulae/diffnav
 gh extension install dlvhdr/gh-dash
 gh extension install dlvhdr/gh-enhance
-sem setup
 ```
-
-Add the `-v` flag to the wrapper that `sem setup` creates.
 
 ### 7. Rust
 
