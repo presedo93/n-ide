@@ -11,5 +11,4 @@ set -gx EDITOR nvim
 
 starship init fish | source
 
-# Added by Antigravity CLI installer
-set -gx PATH "/Users/presedo/.local/bin" $PATH
+fish_add_path -g ~/.local/bin

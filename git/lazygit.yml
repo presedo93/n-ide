@@ -10,11 +10,9 @@ os:
   editPreset: nvim
   edit: >-
     if set -q NVIM;
-    nvim --server $NVIM --remote-send '<cmd>lua local win job = vim.g.lazygit_origin_win, vim.b.terminal_job_id;
-    if win and win.api.nvim_win_is_valid(win) then vim.api.nvim_set_current_win(win) end;
-    if job then vim.fn.chansend(job, "q") end<cr>';
+    nvim --server $NVIM --remote-send '<cmd>lua require("utils.git").return_from_lazygit()<cr>';
     and nvim --server $NVIM --remote {{filename}};
-    else; nvim {{filename}}; end
+    else; nvim -- {{filename}}; end
   shellFunctionsFile: ~/.config/fish/functions/worktrees.fish
 
 gui:

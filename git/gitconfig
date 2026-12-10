@@ -21,7 +21,7 @@
   diffFilter = delta --color-only
 
 [include]
-  path = delta.config
+  path = ~/.config/git/delta.config
 
 [merge]
   conflictstyle = zdiff3
@@ -55,3 +55,6 @@
 
 [diff "yaml"]
   xfuncname = "^([[:alnum:]_.-]+:.*)"
+
+[include]
+  path = ~/.gitconfig.local
