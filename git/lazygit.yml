@@ -13,7 +13,6 @@ os:
     nvim --server $NVIM --remote-send '<cmd>lua require("utils.git").return_from_lazygit()<cr>';
     and nvim --server $NVIM --remote {{filename}};
     else; nvim -- {{filename}}; end
-  shellFunctionsFile: ~/.config/fish/functions/worktrees.fish
 
 gui:
   showBottomLine: false
@@ -46,16 +45,33 @@ gui:
 customCommands:
   - key: "Z"
     context: "localBranches"
-    description: "Create worktree"
-    command: "gh_create_worktree {{ .Form.Branch | quote }}"
-    loadingText: "Creating worktree"
+    description: "Create or switch worktree (wt)"
+    command: >-
+      sh -c '
+      ref="$1";
+      [ -n "$ref" ] || { echo "branch or ref required" >&2; exit 1; };
+      case "$ref" in
+      pr:*|mr:*|http://*|https://*|^|-|@) exec wt switch --no-cd "$ref" ;;
+      -*) echo "invalid branch or ref: $ref" >&2; exit 1 ;;
+      esac;
+      if git show-ref --verify --quiet "refs/heads/$ref" || git show-ref --verify --quiet "refs/remotes/$ref"; then
+      exec wt switch --no-cd "$ref";
+      fi;
+      for r in $(git remote); do
+      if git show-ref --verify --quiet "refs/remotes/$r/$ref"; then
+      exec wt switch --no-cd "$ref";
+      fi;
+      done;
+      exec wt switch --no-cd --create "$ref"
+      ' _ {{ .Form.Branch | quote }}
+    loadingText: "Switching worktree"
     output: "popup"
     prompts:
       - type: "input"
-        title: "Branch name (select remote or type new)"
+        title: "Branch, PR/MR (pr:N / mr:N), or URL"
         key: "Branch"
         suggestions:
-          command: "git branch -r --format='%(refname:short)'"
+          command: "git for-each-ref --exclude='refs/remotes/*/HEAD' --format='%(refname:short)' refs/heads refs/remotes"
   - key: "C"
     command: 'git commit -m "{{ .Form.Type }}{{if .Form.Scopes}}({{ .Form.Scopes }}){{end}}{{if eq .Form.Breaking `yes`}}!{{end}}: {{ .Form.Description }}"'
     description: "commit with commitizen"
