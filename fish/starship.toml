@@ -64,8 +64,9 @@ format = '[ $user]($style)'
 [directory]
 style = "bg:peach fg:crust"
 format = "[ $path ]($style)"
-# truncation_length = 3
-# truncation_symbol = "…/"
+truncate_to_repo = false
+truncation_length = 4
+truncation_symbol = "…/"
 
 [directory.substitutions]
 "Documents" = "󰈙 "

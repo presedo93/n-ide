@@ -245,17 +245,22 @@ Try it:
 - Rounded section edges (`\u{e0b4}` and `\u{e0b6}`) and thin angled
   separators between components (`\u{e0b1}` and `\u{e0b3}`).
 
-| Section | Content                                                                        |
-| ------- | ------------------------------------------------------------------------------ |
-| a       | Mode                                                                           |
-| b       | Git branch                                                                     |
-| c       | Project root name (only when it differs from cwd), filetype icon, code context |
-| x       | LSP loading icon, diagnostics, git diff counts                                 |
-| y       | Progress                                                                       |
-| z       | `line:column`                                                                  |
+| Section | Content                                                                                                   |
+| ------- | --------------------------------------------------------------------------------------------------------- |
+| a       | Mode                                                                                                      |
+| b       | Git branch                                                                                                |
+| c       | Project name (Repo Container name, or project root when it differs from cwd), filetype icon, code context |
+| x       | LSP loading icon, diagnostics, git diff counts                                                            |
+| y       | Progress                                                                                                  |
+| z       | `line:column`                                                                                             |
 
 - The project root is found by searching upward for `.git`, `lua`,
   `package.json`, `Makefile`, `Cargo.toml`, `go.mod`, or `pyproject.toml`.
+- Inside a Repo Container (a `master` Primary Worktree or a Sibling Worktree
+  whose common Git dir resolves to `master/.git`), the project name always shows
+  the Repo Container folder name, including on an empty buffer or when the
+  project root matches cwd. Outside a Repo Container, it shows the project root
+  basename only when it differs from cwd.
 - The code context replaces the file path. incline already shows the file name.
   - It starts with the module path in Rust files and the relative folder in
     other files.
