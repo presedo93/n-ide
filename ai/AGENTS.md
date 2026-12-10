@@ -81,7 +81,20 @@ explicit project and technical conventions.
 ## Skills and project docs
 
 - Activate matching installed skills instead of improvising workflows.
-- Read repo agent guides (`docs/agents/`), ADRs (`docs/adr/`) and existing
-  scratch context (`.scratch/`) before exploring.
+- Read repo agent guides (`docs/agents/`), ADRs (`docs/adr/`), tracked root
+  `GLOSSARY.md`, and existing scratch context (`.scratch/`) before exploring.
 - Keep scratch notes and context files out of the repo root, and record only
   verified facts with `file:line` citations in project docs.
+- **Scratch Store**: store per-repo scratch files in `master/.scratch/`. Inside
+  a sibling worktree whose common Git dir belongs to `../master`, ensure
+  `../master/.scratch` exists and `.scratch -> ../master/.scratch` is linked
+  before reading or writing; fall back to `<git-root>/.scratch/` in standalone
+  clones. Never stage `.scratch`.
+- **Scratch Tasks**: place task folders directly at `.scratch/<NN>_<slug>/`
+  using `snake_case` and 2-digit `max + 1` numbering (no gap-filling, no
+  intermediate sessions folder, no dates). Keep fixed inner folders unnumbered
+  (`issues/`, `evidence/`). This overrides upstream `mattpocock/skills` (such
+  as `to-spec` and `to-tickets`).
+- **Glossary boundary**: use a tracked root `GLOSSARY.md` when a repo models
+  its own domain. Restrict `.scratch/GLOSSARY.md` to external repos where
+  committing a root glossary is undesired.
