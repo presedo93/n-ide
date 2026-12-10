@@ -221,7 +221,7 @@ set -Ux IDE_PRIVATE /path/to/<work-repo>
 n_sync
 ```
 
-The Pi scratch wiki defaults to `wiki/` inside this repo root (gitignored).
+The Pi scratch wiki defaults to `wiki/` inside `n-ide/master` (gitignored).
 Set `PI_SCRATCH_WIKI_DIR` to store it elsewhere.
 
 ### 12. Smoke check
@@ -238,7 +238,7 @@ and not test -e ~/.config/fish/functions/worktrees.fish
 # Git includes, Delta, LazyGit YAML, and Worktrunk config
 git config --list --includes | rg 'delta\.plus-style'
 delta --version
-ruby -ryaml -e 'YAML.load_file("git/lazygit.yml")'
+ruby -ryaml -e 'c = YAML.load_file("git/lazygit.yml")["customCommands"].find { |x| x["key"] == "Z" }["command"]; s = c[/sh -c \x27(.*)\x27/m, 1]; abort unless s && system("sh", "-n", "-c", s)'
 wt config show
 
 # Worktrunk Repo Container, Scratch Store symlink, Starship, and headless Neovim 0.12
@@ -267,7 +267,7 @@ begin
   and not wt -C $tmp/flat/not-master switch --no-cd -c feat/nope
   and not test -e $tmp/flat/feat-nope
   and STARSHIP_CONFIG=$PWD/fish/starship.toml starship module directory --path $tmp/demo/master/src/api --logical-path $tmp/demo/master/src/api | rg -q 'demo/master/src/api'
-  and nvim --headless -c 'lua local ok, g = pcall(require, "utils.git"); local ok2, sc = pcall(require, "utils.status_context"); if not ok or type(g.return_from_lazygit) ~= "function" or not ok2 then vim.cmd.cq() end; for _, c in ipairs({ { "'$tmp'/demo/master", "demo" }, { "'$tmp'/demo/feat-alpha", "demo" }, { "'$tmp'/flat/not-master", "" } }) do vim.cmd.cd(c[1]); vim.cmd.edit(c[1] .. "/smoke.txt"); if sc.project_name() ~= c[2] then vim.cmd.cq() end end' +q
+  and nvim --headless -c 'lua local ok, g = pcall(require, "utils.git"); local ok2, sc = pcall(require, "utils.status_context"); if not ok or type(g.return_from_lazygit) ~= "function" or not ok2 then vim.cmd.cq() end; vim.cmd.cd("'$tmp'/demo/master"); if sc.project_name() ~= "demo" then vim.cmd.cq() end; for _, c in ipairs({ { "'$tmp'/demo/master", "demo" }, { "'$tmp'/demo/feat-alpha", "demo" }, { "'$tmp'/flat/not-master", "" } }) do vim.cmd.cd(c[1]); vim.cmd.edit(c[1] .. "/smoke.txt"); if sc.project_name() ~= c[2] then vim.cmd.cq() end end' +q
 end; or set smoke_rc 1
 rm -rf $tmp
 test $smoke_rc -eq 0
@@ -339,7 +339,7 @@ always active); public skills live in `ai/skills/` and are synced by
   - `pr-draft`: cleans commits, runs scoped checks, and opens a draft PR/MR via `gh` or `glab` using proof reports when present.
 - **Connected workflow:** `code-explorer` / `scratch-context` -> `ponytail` -> `prove` -> `code-review` -> `pr-draft`.
 - **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `master/.scratch/`. Inside a **Sibling Worktree**, agents auto-repair `../master/.scratch` and `.scratch -> ../master/.scratch` if missing, falling back to `<git-root>/.scratch/` in standalone clones. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
-- **Glossary & wiki boundaries:** commit a tracked root `GLOSSARY.md` for repos that model their own domain; restrict `.scratch/GLOSSARY.md` to external repos where a root glossary is unwanted; keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside this repo root by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
+- **Glossary & wiki boundaries:** commit a tracked root `GLOSSARY.md` for repos that model their own domain; restrict `.scratch/GLOSSARY.md` to external repos where a root glossary is unwanted; keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/master` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
 
 ### Herdr.app
 
