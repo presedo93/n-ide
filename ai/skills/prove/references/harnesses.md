@@ -19,12 +19,12 @@ index exceeds ~150 lines:
 - **Teardown**: process cleanup or local data reset
 ```
 
-## `.scratch/sessions/<session>/verify.md` Format
+## `.scratch/<NN>_<slug>/verify.md` Format
 
 ```markdown
 # Verification Plan: <feature or ticket>
 
-- **Recipes**: [recipe-id](../../VERIFICATION.md#recipe-id)
+- **Recipes**: [recipe-id](../VERIFICATION.md#recipe-id)
 
 | ID | Kind | Harness | Steps / Command | Expected Oracle | Evidence |
 | -- | ---- | ------- | --------------- | --------------- | -------- |
@@ -63,10 +63,10 @@ index exceeds ~150 lines:
 - **`human-wizard`** (2+ manual stages, SSO/2FA logins, multi-URL walkthroughs
   or captured values):
   1. Call the `wizard` skill to generate
-     `.scratch/sessions/<session>/verify-wizard.sh`.
+     `.scratch/<NN>_<slug>/verify-wizard.sh`.
   2. Keep the `template.sh` library above the `# STAGES` marker untouched.
   3. Inside `run_wizard()`, set
-     `ENV_FILE="<repo-root>/.scratch/sessions/<session>/evidence/human-checks.env"`
+     `ENV_FILE="<worktree-root>/.scratch/<NN>_<slug>/evidence/human-checks.env"`
      so the repository `.env` stays untouched.
   4. Use `open_url`, `step`, `confirm`/`ask` and `write_env` to persist
      `STAGE_<N>_STATUS` and `STAGE_<N>_NOTES`.
