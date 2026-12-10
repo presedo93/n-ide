@@ -1,5 +1,5 @@
 if status is-interactive
-    # Commands to run in interactive sessions can go here
+    command -sq wt; and wt config shell init fish | source
 end
 
 alias n='nvim'
