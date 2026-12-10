@@ -1,7 +1,7 @@
 # $HOME/.config/worktrunk/config.toml
 worktree-path = "{{ repo_path }}/../{% if (branch | sanitize) == 'master' %}wt-master{% else %}{{ branch | sanitize }}{% endif %}"
-pre-switch = "test \"$(basename '{{ primary_worktree_path }}')\" = master"
-pre-start = "mkdir -p '{{ primary_worktree_path }}/.scratch' && ln -sfn ../master/.scratch '{{ worktree_path }}/.scratch'"
+pre-switch = "test \"$(basename -- {{ primary_worktree_path }})\" = master"
+pre-start = "mkdir -p -- {{ primary_worktree_path }}/.scratch && ([ {{ worktree_path }} = {{ primary_worktree_path }} ] || ln -sfn -- ../master/.scratch {{ worktree_path }}/.scratch)"
 
 [switch.picker]
 pager = "delta --paging=never --width=$COLUMNS"

@@ -223,9 +223,11 @@ function M.setup()
   })
   vim.api.nvim_create_autocmd({ "BufWritePost", "DirChanged" }, {
     group = group,
-    callback = function()
+    callback = function(event)
       paths = {}
-      containers = {}
+      if event.event == "DirChanged" then
+        containers = {}
+      end
     end,
   })
   vim.api.nvim_create_autocmd("LspProgress", {
