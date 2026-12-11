@@ -19,7 +19,6 @@ merge the following preferences into `settings.json`.
 | `terminal_cell_width` / `terminal_line_height` | `0.98` / `1.04` |
 | `terminal_scroll_speed` / `minimum_contrast` | `1` / `1` |
 | `sounds.enabled` / `telemetry` | `true` / `false` |
-| `worktrees.directory` | `~/.worktrees` |
 
 The terminal uses DankMono at 98% cell width and 104% line height. Leave
 `ui_font` at its default, Geist. Herdr.app has no independent controls for font

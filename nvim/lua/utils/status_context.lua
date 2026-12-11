@@ -1,6 +1,7 @@
 local M = {}
 local roots = { ".git", "lua", "package.json", "Makefile", "Cargo.toml", "go.mod", "pyproject.toml" }
 local paths = {}
+local containers = {}
 local symbols = {}
 local revisions = {}
 local progress = {}
@@ -59,8 +60,87 @@ local function paths_for_buffer()
   return entry
 end
 
+local function read_first_line(path)
+  local file = io.open(path, "r")
+  if not file then
+    return nil
+  end
+  local line = file:read("*l")
+  file:close()
+  return line and line:gsub("%s+$", "") or nil
+end
+
+local function resolve_path(base, value)
+  local path = value:sub(1, 1) == "/" and value or (base .. "/" .. value)
+  return vim.uv.fs_realpath(path) or vim.fs.normalize(path)
+end
+
+local function primary_worktree(git_root)
+  local dot_git = git_root .. "/.git"
+  local stat = vim.uv.fs_stat(dot_git)
+  if not stat then
+    return nil, nil
+  end
+  if stat.type == "directory" then
+    local real = vim.uv.fs_realpath(git_root) or git_root
+    return real, real .. "/.git"
+  end
+  if stat.type ~= "file" then
+    return nil, nil
+  end
+  local line = read_first_line(dot_git)
+  local gitdir_entry = line and line:match("^gitdir:%s*(.+)$")
+  if not gitdir_entry then
+    return nil, nil
+  end
+  local gitdir = resolve_path(git_root, gitdir_entry)
+  local commondir = read_first_line(gitdir .. "/commondir")
+  local common_git_dir = commondir and commondir ~= "" and resolve_path(gitdir, commondir) or gitdir
+  if vim.fs.basename(common_git_dir) == ".git" then
+    return vim.fs.dirname(common_git_dir), common_git_dir
+  end
+  return nil, nil
+end
+
+local function default_branch(common_git_dir)
+  local origin_head = read_first_line(common_git_dir .. "/refs/remotes/origin/HEAD")
+  local branch = origin_head and origin_head:match("^ref:%s*refs/remotes/origin/(.+)$")
+  if not branch then
+    local head = read_first_line(common_git_dir .. "/HEAD")
+    branch = head and head:match("^ref:%s*refs/heads/(.+)$")
+  end
+  return branch and branch:gsub("[/\\]", "-") or nil
+end
+
+local function repo_container(target)
+  local cached = containers[target]
+  if cached ~= nil then
+    return cached or nil
+  end
+  local git_root = vim.fs.root(target, ".git")
+  local primary, common_git_dir = nil, nil
+  if git_root then
+    primary, common_git_dir = primary_worktree(git_root)
+  end
+  local expected = common_git_dir and default_branch(common_git_dir)
+  local name = nil
+  if primary and expected and vim.fs.basename(primary) == expected then
+    local container = vim.fs.dirname(primary)
+    local basename = container and vim.fs.basename(container) or ""
+    if basename ~= "" then
+      name = basename
+    end
+  end
+  containers[target] = name or false
+  return name
+end
+
 function M.project_name()
   local entry = paths_for_buffer()
+  local container = repo_container(entry and entry.project or vim.fn.getcwd())
+  if container then
+    return container
+  end
   return entry and entry.project ~= entry.cwd and vim.fs.basename(entry.project) or ""
 end
 
@@ -158,8 +238,11 @@ function M.setup()
   })
   vim.api.nvim_create_autocmd({ "BufWritePost", "DirChanged" }, {
     group = group,
-    callback = function()
+    callback = function(event)
       paths = {}
+      if event.event == "DirChanged" then
+        containers = {}
+      end
     end,
   })
   vim.api.nvim_create_autocmd("LspProgress", {

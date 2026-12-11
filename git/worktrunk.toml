@@ -1,0 +1,7 @@
+# $HOME/.config/worktrunk/config.toml
+worktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"
+pre-switch = "test \"$(basename -- {{ primary_worktree_path }})\" = {{ default_branch | sanitize }}"
+pre-start = "mkdir -p -- {{ primary_worktree_path }}/.scratch && ([ {{ worktree_path }} = {{ primary_worktree_path }} ] || ln -sfn -- ../{{ default_branch | sanitize }}/.scratch {{ worktree_path }}/.scratch)"
+
+[switch.picker]
+pager = "delta --paging=never --width=$COLUMNS"

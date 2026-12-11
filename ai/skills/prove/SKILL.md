@@ -11,7 +11,7 @@ description: >-
 # Empirical Feature Proof
 
 Prove implemented work behaves correctly against real execution paths and record
-reproducible recipes and raw evidence under `<repo-root>/.scratch/`.
+reproducible recipes and raw evidence under `.scratch/`.
 
 ## Modes
 
@@ -25,29 +25,31 @@ reproducible recipes and raw evidence under `<repo-root>/.scratch/`.
 
 ## Workflow
 
-### 1. Resolve session and recipe index
+### 1. Resolve task folder and recipe index
 
-1. Locate `<repo-root>/.scratch/VERIFICATION.md` (create it from the skeleton in
+1. Resolve `.scratch/` at the worktree root (repair a missing sibling link via
+   the `worktree` skill). Never stage `.scratch`.
+2. Locate `.scratch/VERIFICATION.md` (create it from the skeleton in
    [harnesses.md](./references/harnesses.md) when absent).
-2. Resolve `<repo-root>/.scratch/sessions/<session>/` from a passed ticket/slug
-   argument, the active branch slug, or a new `<YYYY-MM-DD-slug>` folder. Keep
-   `.scratch/` unstaged and out of git.
-3. Read existing `verify.md`, `spec.md`, `.scratch/CONTEXT.md`, and repo
+3. Resolve `.scratch/<NN>_<slug>/` from a passed task/slug argument, an
+   existing matching task folder, or a new `<NN>_<slug>` (`snake_case`, 2-digit
+   `max + 1`, no gap-filling, no intermediate sessions folder or dates).
+4. Read existing `verify.md`, `spec.md`, `.scratch/CONTEXT.md`, and repo
    manifests or task runners (`package.json`, `Cargo.toml`, `justfile`,
    `Makefile`, `pyproject.toml`).
 
-**Done when:** the session path and `.scratch/VERIFICATION.md` are resolved and
-existing specs, recipes and repo commands are loaded.
+**Done when:** `.scratch` is linked, the task path and `.scratch/VERIFICATION.md`
+are resolved, and existing specs, recipes and repo commands are loaded.
 
 ### 2. Author or refine `verify.md`
 
-Keep `verify.md` as the session's single executable verification contract:
+Keep `verify.md` as the task's single executable verification contract:
 
 1. Reuse `verify.md` when it already defines concrete commands or actions,
    harnesses, expected oracles and a negative check.
 2. When `spec.md` exists (for example after `grill-me` or planning), detail its
    acceptance criteria into executable steps in `verify.md` linking reusable
-   recipes via `[recipe-id](../../VERIFICATION.md#<recipe-id>)`. If `spec.md`
+   recipes via `[recipe-id](../VERIFICATION.md#<recipe-id>)`. If `spec.md`
    has a `## Verification` section, move the executable rules into `verify.md`
    and replace the duplicate body in `spec.md` with `See [verify.md](./verify.md).`.
 3. When no plan exists, synthesize `verify.md` from the feature scope and
@@ -77,19 +79,19 @@ linked to `VERIFICATION.md` recipes with zero unstated oracle assumptions.
 1. Read [harnesses.md](./references/harnesses.md) for the active harness types.
 2. Spawn a fresh **verifier subagent** with an isolated context window. Pass
    **only** `verify.md`, `.scratch/VERIFICATION.md`,
-   [harnesses.md](./references/harnesses.md), the session `evidence/` path, and
+   [harnesses.md](./references/harnesses.md), the task `evidence/` path, and
    the workspace or changed file paths (omit implementation chat history to
    avoid confirmation bias).
 3. Save raw artifacts for every automated check under
-   `.scratch/sessions/<session>/evidence/` (exact command + exit code, HTTP
+   `.scratch/<NN>_<slug>/evidence/` (exact command + exit code, HTTP
    status/body, SQL state before/after, relevant logs, screenshots or DOM and
    console traces). Treat any claim without captured output as unverified.
 4. Run human checks after automated checks pass (keep local servers alive while
    needed):
    - `human-wizard` (2+ manual stages, SSO/2FA, multi-URL walkthroughs or value
      capture): invoke the `wizard` skill to generate
-     `.scratch/sessions/<session>/verify-wizard.sh` targeting
-     `ENV_FILE="<repo-root>/.scratch/sessions/<session>/evidence/human-checks.env"`,
+     `.scratch/<NN>_<slug>/verify-wizard.sh` targeting
+     `ENV_FILE="<worktree-root>/.scratch/<NN>_<slug>/evidence/human-checks.env"`,
      instruct the user to run it in their terminal, and read `human-checks.env`
      once complete.
    - `human-check` (1 simple visual or subjective check): ask 1 direct question
@@ -103,7 +105,7 @@ all ephemeral processes and local test state are cleaned up.
 
 ### 5. Write `verify-report.md` and curate `VERIFICATION.md`
 
-1. Write `.scratch/sessions/<session>/verify-report.md` with:
+1. Write `.scratch/<NN>_<slug>/verify-report.md` with:
    - `Verdict:` `VERIFIED` (all positive and negative checks passed with
      evidence), `PARTIAL` (automated passed; human check pending), `FAILED` (any
      check failed), or `BLOCKED` (environment unavailable).
