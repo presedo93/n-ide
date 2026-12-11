@@ -85,13 +85,10 @@ explicit project and technical conventions.
   scratch context (`.scratch/`) before exploring.
 - Keep scratch notes and context files out of the repo root, and record only
   verified facts with `file:line` citations in project docs.
-- **Scratch Store**: store per-repo scratch files in `<default-branch>/.scratch/`
-  (where `<default-branch>` matches `origin`'s default branch, e.g. `main`,
-  `master`, or `development`). Inside a sibling worktree whose common Git dir
-  belongs to `../<default-branch>`, ensure `../<default-branch>/.scratch` exists
-  and `.scratch -> ../<default-branch>/.scratch` is linked before reading or
-  writing; fall back to `<git-root>/.scratch/` in standalone clones. Never stage
-  `.scratch`.
+- **Worktrees & Scratch Store**: manage worktrees via the `worktree` skill
+  (`<repo>/<default-branch>` + sibling worktrees sharing
+  `.scratch -> ../<default-branch>/.scratch`, or `<git-root>/.scratch/` in
+  standalone clones). Never stage `.scratch`.
 - **Scratch Tasks**: place task folders directly at `.scratch/<NN>_<slug>/`
   using `snake_case` and 2-digit `max + 1` numbering (no gap-filling, no
   intermediate sessions folder, no dates). Keep fixed inner folders unnumbered

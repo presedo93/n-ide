@@ -14,14 +14,9 @@ committing scratch notes.
 
 ## Location
 
-- Write to the shared Scratch Store via `.scratch/` at the current worktree
-  root (anchored in `<default-branch>/.scratch/`, where `<default-branch>`
-  matches `origin`'s default branch).
-- In a sibling worktree whose common Git dir belongs to `../<default-branch>`,
-  create `../<default-branch>/.scratch` if missing and link
-  `.scratch -> ../<default-branch>/.scratch` before reading or writing. In
-  standalone clones, fall back to `<git-root>/.scratch/`.
-- Never place scratch notes in the repo root and never stage `.scratch` in git.
+- Write to `.scratch/` at the current worktree root (if missing in a sibling
+  worktree, link it via the `worktree` skill). Never place scratch notes in the
+  repo root and never stage `.scratch`.
 
 ## Structure
 
