@@ -15,20 +15,21 @@ committing scratch notes.
 ## Location
 
 - Write to the shared Scratch Store via `.scratch/` at the current worktree
-  root (anchored in `master/.scratch/`).
-- In a sibling worktree whose common Git dir belongs to `../master`, create
-  `../master/.scratch` if missing and link `.scratch -> ../master/.scratch`
-  before reading or writing. In standalone clones, fall back to
-  `<git-root>/.scratch/`.
+  root (anchored in `<default-branch>/.scratch/`, where `<default-branch>`
+  matches `origin`'s default branch).
+- In a sibling worktree whose common Git dir belongs to `../<default-branch>`,
+  create `../<default-branch>/.scratch` if missing and link
+  `.scratch -> ../<default-branch>/.scratch` before reading or writing. In
+  standalone clones, fall back to `<git-root>/.scratch/`.
 - Never place scratch notes in the repo root and never stage `.scratch` in git.
 
 ## Structure
 
 - `CONTEXT.md`: architecture overview, entry points, invariants, key commands
   and active conventions.
-- `GLOSSARY.md`: external-repo fallback only (when committing a tracked root
-  `GLOSSARY.md` is undesired); records domain terms, acronyms and internal
-  service or entity names.
+- `GLOSSARY.md`: domain terms, acronyms and internal service or entity names
+  (kept in `.scratch/GLOSSARY.md`; never create a tracked root `GLOSSARY.md`
+  unless explicitly asked).
 - `VERIFICATION.md`: reusable repository verification recipes (harnesses, setup,
   smoke commands and teardown) indexed by `recipe-id` for `prove`.
 - `<topic>.md`: split subsystem or feature deep-dives into topic files once

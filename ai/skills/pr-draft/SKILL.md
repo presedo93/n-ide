@@ -27,9 +27,11 @@ ready or merging.
    `.github/pull_request_template.md`, or `.gitlab/merge_request_templates/*`.
    Keep the template's sections when present; otherwise write concise
    **Summary** and **Verification** sections. Inside a sibling worktree whose
-   common Git dir belongs to `../master`, ensure `../master/.scratch` exists
-   and `.scratch -> ../master/.scratch` is linked before reading scratch
-   artifacts (falling back to `<git-root>/.scratch/` in standalone clones). When
+   common Git dir belongs to `../<default-branch>` (the primary worktree
+   matching `origin`'s default branch), ensure `../<default-branch>/.scratch`
+   exists and `.scratch -> ../<default-branch>/.scratch` is linked before
+   reading scratch artifacts (falling back to `<git-root>/.scratch/` in
+   standalone clones). When
    `.scratch/<NN>_<slug>/verify-report.md` exists for the active task, populate
    **Verification** from its `PR Summary` (inline self-contained checks and
    outcomes; never link git-ignored `.scratch` paths).

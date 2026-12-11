@@ -27,15 +27,16 @@ curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh \
 ```
 
 Log in to GitHub and clone this repo into a **Repo Container** (`n-ide/`) with
-its **Primary Worktree** at `n-ide/master`. Run every later step from
-`n-ide/master`:
+its **Primary Worktree** named after `origin`'s default branch
+(`n-ide/development`; other repos use `<repo>/<default-branch>`, such as
+`<repo>/main` or `<repo>/master`). Run every later step from `n-ide/development`:
 
 ```bash
 brew install gh
 gh auth login
 mkdir -p n-ide
-gh repo clone presedo93/n-ide n-ide/master
-cd n-ide/master
+gh repo clone presedo93/n-ide n-ide/development
+cd n-ide/development
 ```
 
 ### 2. Packages
@@ -221,12 +222,12 @@ set -Ux IDE_PRIVATE /path/to/<work-repo>
 n_sync
 ```
 
-The Pi scratch wiki defaults to `wiki/` inside `n-ide/master` (gitignored).
+The Pi scratch wiki defaults to `wiki/` inside `n-ide/development` (gitignored).
 Set `PI_SCRATCH_WIKI_DIR` to store it elsewhere.
 
 ### 12. Smoke check
 
-Verify every subsystem from `n-ide/master` after setup:
+Verify every subsystem from `n-ide/development` after setup:
 
 ```fish
 # Fish syntax and symlink sync (0 broken links, legacy worktrees helper pruned)
@@ -246,28 +247,28 @@ set -l tmp (mktemp -d)
 set -l smoke_rc 0
 begin
   set -lx WORKTRUNK_CONFIG_PATH $PWD/git/worktrunk.toml
-  mkdir -p $tmp/demo/master/src/api $tmp/flat/not-master
-  git -C $tmp/demo/master init -q -b main
-  and git -C $tmp/demo/master config core.excludesFile $PWD/git/gitignore
-  and git -C $tmp/demo/master -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
-  and wt -C $tmp/demo/master switch --no-cd -c feat/alpha
+  mkdir -p $tmp/demo/main/src/api $tmp/flat/not-main
+  git -C $tmp/demo/main init -q -b main
+  and git -C $tmp/demo/main config core.excludesFile $PWD/git/gitignore
+  and git -C $tmp/demo/main -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
+  and wt -C $tmp/demo/main switch --no-cd -c feat/alpha
   and wt -C $tmp/demo/feat-alpha switch --no-cd -c feat/beta
-  and mkdir -p $tmp/demo/master/.scratch/01_smoke
-  and touch $tmp/demo/master/.scratch/01_smoke/spec.md
-  and test (readlink $tmp/demo/feat-alpha/.scratch) = ../master/.scratch
-  and test (readlink $tmp/demo/feat-beta/.scratch) = ../master/.scratch
-  and test -z (git -C $tmp/demo/master status --porcelain | string collect)
+  and mkdir -p $tmp/demo/main/.scratch/01_smoke
+  and touch $tmp/demo/main/.scratch/01_smoke/spec.md
+  and test (readlink $tmp/demo/feat-alpha/.scratch) = ../main/.scratch
+  and test (readlink $tmp/demo/feat-beta/.scratch) = ../main/.scratch
+  and test -z (git -C $tmp/demo/main status --porcelain | string collect)
   and test -z (git -C $tmp/demo/feat-alpha status --porcelain | string collect)
-  and wt -C $tmp/demo/master remove --foreground -y feat/beta
-  and test -f $tmp/demo/master/.scratch/01_smoke/spec.md
-  and wt -C $tmp/demo/master switch --no-cd -c master
-  and test -d $tmp/demo/wt-master
-  and git -C $tmp/flat/not-master init -q -b main
-  and git -C $tmp/flat/not-master -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
-  and not wt -C $tmp/flat/not-master switch --no-cd -c feat/nope
+  and wt -C $tmp/demo/main remove --foreground -y feat/beta
+  and test -f $tmp/demo/main/.scratch/01_smoke/spec.md
+  and wt -C $tmp/demo/main switch --no-cd -c master
+  and test -d $tmp/demo/master
+  and git -C $tmp/flat/not-main init -q -b main
+  and git -C $tmp/flat/not-main -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
+  and not wt -C $tmp/flat/not-main switch --no-cd -c feat/nope
   and not test -e $tmp/flat/feat-nope
-  and STARSHIP_CONFIG=$PWD/fish/starship.toml starship module directory --path $tmp/demo/master/src/api --logical-path $tmp/demo/master/src/api | rg -q 'demo/master/src/api'
-  and nvim --headless -c 'lua local ok, g = pcall(require, "utils.git"); local ok2, sc = pcall(require, "utils.status_context"); if not ok or type(g.return_from_lazygit) ~= "function" or not ok2 then vim.cmd.cq() end; vim.cmd.cd("'$tmp'/demo/master"); if sc.project_name() ~= "demo" then vim.cmd.cq() end; for _, c in ipairs({ { "'$tmp'/demo/master", "demo" }, { "'$tmp'/demo/feat-alpha", "demo" }, { "'$tmp'/flat/not-master", "" } }) do vim.cmd.cd(c[1]); vim.cmd.edit(c[1] .. "/smoke.txt"); if sc.project_name() ~= c[2] then vim.cmd.cq() end end' +q
+  and STARSHIP_CONFIG=$PWD/fish/starship.toml starship module directory --path $tmp/demo/main/src/api --logical-path $tmp/demo/main/src/api | rg -q 'demo/main/src/api'
+  and nvim --headless -c 'lua local ok, g = pcall(require, "utils.git"); local ok2, sc = pcall(require, "utils.status_context"); if not ok or type(g.return_from_lazygit) ~= "function" or not ok2 then vim.cmd.cq() end; vim.cmd.cd("'$tmp'/demo/main"); if sc.project_name() ~= "demo" then vim.cmd.cq() end; for _, c in ipairs({ { "'$tmp'/demo/main", "demo" }, { "'$tmp'/demo/feat-alpha", "demo" }, { "'$tmp'/flat/not-main", "" } }) do vim.cmd.cd(c[1]); vim.cmd.edit(c[1] .. "/smoke.txt"); if sc.project_name() ~= c[2] then vim.cmd.cq() end end' +q
 end; or set smoke_rc 1
 rm -rf $tmp
 test $smoke_rc -eq 0
@@ -297,9 +298,8 @@ Configured via `fish/config.fish`, `fish/starship.toml`, and `fish/functions/`.
 
 Shared Git defaults live in `git/gitconfig`, `git/gitignore`, `git/delta.config`,
 `git/.gitattributes`, `git/lazygit.yml`, and `git/worktrunk.toml`; per-machine
-identity and signing keys stay untracked in `~/.gitconfig.local`. Domain terms
-and rationale live in [GLOSSARY.md](GLOSSARY.md) and
-[ADR 0001](docs/adr/0001-sibling-worktrees-and-shared-scratch.md).
+identity and signing keys stay untracked in `~/.gitconfig.local`. Architectural
+rationale lives in [ADR 0001](docs/adr/0001-sibling-worktrees-and-shared-scratch.md).
 
 - **`git-ignore` clean filter:** Any file opt-in via `.gitattributes` (`filter=git-ignore`) strips lines ending with `# git-ignore` before staging while keeping them locally (`smudge = cat`).
 - **Hunk headers (`xfuncname`):** `git/.gitattributes` and `git/gitconfig` define function and section patterns for Rust, Markdown, Lua, Fish, TOML, and YAML so diff hunk headers show the enclosing symbol.
@@ -308,9 +308,9 @@ and rationale live in [GLOSSARY.md](GLOSSARY.md) and
   - `Z` (`localBranches`): prompts for a branch, `pr:N` / `mr:N`, or URL and runs `wt switch --no-cd` (passing `--create` only when the input is not a `pr:`/`mr:`/URL reference or an existing local/remote ref).
   - `C` (`files`): interactive commitizen prompt that formats Conventional Commits (`type(scope)!: description`).
   - `e` (edit file): inside Neovim (`$NVIM` set), calls `require("utils.git").return_from_lazygit()` to close the LazyGit float cleanly and opens the file in the originating window; outside Neovim, opens `nvim` directly.
-- **Unified worktrees (`worktrunk` / `wt`):** every repository lives inside a **Repo Container** (`<repo>/`) with its **Primary Worktree** at `<repo>/master/` and **Sibling Worktrees** created beside `master/` via `wt` (`/` sanitized to `-`).
-  - **Collision escape & flat-clone guard:** a secondary branch sanitizing to `master` escapes to `<repo>/wt-master`; `pre-switch` aborts if the **Primary Worktree** is not named `master`, preventing sibling pollution from flat clones.
-  - **Shared Scratch Store:** `pre-start` ensures `master/.scratch/` exists and links `.scratch -> ../master/.scratch` in every **Sibling Worktree**. `git/gitignore` ignores `.scratch` without a trailing slash so Git ignores both the directory and the symlink.
+- **Unified worktrees (`worktrunk` / `wt`):** every repository lives inside a **Repo Container** (`<repo>/`) with its **Primary Worktree** named after `origin`'s default branch (`<repo>/<default-branch>/`, e.g. `main/`, `master/`, or `development/`) and **Sibling Worktrees** created beside it via `wt` (`/` sanitized to `-`).
+  - **Flat-clone guard:** `pre-switch` aborts if the **Primary Worktree** folder name does not match the sanitized default branch, preventing sibling pollution from flat clones.
+  - **Shared Scratch Store:** `pre-start` ensures `<default-branch>/.scratch/` exists and links `.scratch -> ../<default-branch>/.scratch` in every **Sibling Worktree**. `git/gitignore` ignores `.scratch` without a trailing slash so Git ignores both the directory and the symlink.
   - **Forge-agnostic review:** switch to GitHub PRs and GitLab MRs with `wt switch pr:N`, `wt switch mr:N`, PR/MR URLs, or `wt switch --prs` (with Delta previews).
 
 ### AI
@@ -333,13 +333,13 @@ always active); public skills live in `ai/skills/` and are synced by
 - **Public skills (`ai/skills/`):**
   - `ponytail`: tunes session minimalism intensity (`ultra`, `full`, `lite`, `off`).
   - `code-explorer`: maps unfamiliar codebases with verified `file:line` citations.
-  - `scratch-context`: curates per-repo notes (`CONTEXT.md`, `VERIFICATION.md`, and external-repo `GLOSSARY.md`) in the shared `.scratch/` store.
+  - `scratch-context`: curates per-repo notes (`CONTEXT.md`, `GLOSSARY.md`, `VERIFICATION.md`) in the shared `.scratch/` store.
   - `prove`: runs empirical feature verification in an isolated verifier subagent and writes proof bundles to `.scratch/<NN>_<slug>/`.
   - `code-review`: runs a 4-lens parallel review panel (ponytail, spec/standards, correctness/tests, security) scored 1-5.
   - `pr-draft`: cleans commits, runs scoped checks, and opens a draft PR/MR via `gh` or `glab` using proof reports when present.
 - **Connected workflow:** `code-explorer` / `scratch-context` -> `ponytail` -> `prove` -> `code-review` -> `pr-draft`.
-- **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `master/.scratch/`. Inside a **Sibling Worktree**, agents auto-repair `../master/.scratch` and `.scratch -> ../master/.scratch` if missing, falling back to `<git-root>/.scratch/` in standalone clones. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
-- **Glossary & wiki boundaries:** commit a tracked root `GLOSSARY.md` for repos that model their own domain; restrict `.scratch/GLOSSARY.md` to external repos where a root glossary is unwanted; keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/master` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
+- **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `<default-branch>/.scratch/`. Inside a **Sibling Worktree**, agents auto-repair `../<default-branch>/.scratch` and `.scratch -> ../<default-branch>/.scratch` if missing, falling back to `<git-root>/.scratch/` in standalone clones. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
+- **Glossary & wiki boundaries:** keep per-repo domain glossaries inside `.scratch/GLOSSARY.md` (never create a tracked root `GLOSSARY.md` unless explicitly asked); keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/development` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
 
 ### Herdr.app
 

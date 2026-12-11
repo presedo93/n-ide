@@ -28,9 +28,10 @@ reproducible recipes and raw evidence under `.scratch/`.
 ### 1. Resolve task folder and recipe index
 
 1. Ensure the Scratch Store is linked: in a sibling worktree whose common Git
-   dir belongs to `../master`, create `../master/.scratch` if missing and link
-   `.scratch -> ../master/.scratch` (fall back to `<git-root>/.scratch/` in
-   standalone clones). Never stage `.scratch`.
+   dir belongs to `../<default-branch>` (the primary worktree matching
+   `origin`'s default branch), create `../<default-branch>/.scratch` if missing
+   and link `.scratch -> ../<default-branch>/.scratch` (fall back to
+   `<git-root>/.scratch/` in standalone clones). Never stage `.scratch`.
 2. Locate `.scratch/VERIFICATION.md` (create it from the skeleton in
    [harnesses.md](./references/harnesses.md) when absent).
 3. Resolve `.scratch/<NN>_<slug>/` from a passed task/slug argument, an
