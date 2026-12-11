@@ -332,6 +332,7 @@ always active); public skills live in `ai/skills/` and are synced by
   on scratch layout and task naming.
 - **Public skills (`ai/skills/`):**
   - `ponytail`: tunes session minimalism intensity (`ultra`, `full`, `lite`, `off`).
+  - `worktree`: governs `wt` worktree creation, PR/MR checkouts, cleanup, `.scratch` linking, and flat-clone/sandbox fallbacks.
   - `code-explorer`: maps unfamiliar codebases with verified `file:line` citations.
   - `scratch-context`: curates per-repo notes (`CONTEXT.md`, `GLOSSARY.md`, `VERIFICATION.md`) in the shared `.scratch/` store.
   - `prove`: runs empirical feature verification in an isolated verifier subagent and writes proof bundles to `.scratch/<NN>_<slug>/`.
