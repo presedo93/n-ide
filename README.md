@@ -26,17 +26,17 @@ curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh \
   | /bin/bash
 ```
 
-Log in to GitHub and clone this repo into a **Repo Container** (`n-ide/`) with
-its **Primary Worktree** named after `origin`'s default branch
-(`n-ide/development`; other repos use `<repo>/<default-branch>`, such as
-`<repo>/main` or `<repo>/master`). Run every later step from `n-ide/development`:
+Log in to GitHub and clone this repo into `n-ide/master`. The **Repo Container**
+(`n-ide/`) holds the **Primary Worktree** (`master/`) and any **Sibling Worktrees**
+created beside it. Run the remaining setup steps from `n-ide/master` so the
+configuration symlinks point to the primary checkout.
 
 ```bash
 brew install gh
 gh auth login
 mkdir -p n-ide
-gh repo clone presedo93/n-ide n-ide/development
-cd n-ide/development
+gh repo clone presedo93/n-ide n-ide/master
+cd n-ide/master
 ```
 
 ### 2. Packages
@@ -222,12 +222,12 @@ set -Ux IDE_PRIVATE /path/to/<work-repo>
 n_sync
 ```
 
-The Pi scratch wiki defaults to `wiki/` inside `n-ide/development` (gitignored).
+The Pi scratch wiki defaults to `wiki/` inside `n-ide/master` (gitignored).
 Set `PI_SCRATCH_WIKI_DIR` to store it elsewhere.
 
 ### 12. Smoke check
 
-Verify every subsystem from `n-ide/development` after setup:
+Verify every subsystem from `n-ide/master` after setup:
 
 ```fish
 # Fish syntax and symlink sync (0 broken links, legacy worktrees helper pruned)
@@ -340,7 +340,7 @@ always active); public skills live in `ai/skills/` and are synced by
   - `pr-draft`: cleans commits, runs scoped checks, and opens a draft PR/MR via `gh` or `glab` using proof reports when present.
 - **Connected workflow:** `code-explorer` / `scratch-context` -> `ponytail` -> `prove` -> `code-review` -> `pr-draft`.
 - **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `<default-branch>/.scratch/`. Inside a **Sibling Worktree**, agents auto-repair `../<default-branch>/.scratch` and `.scratch -> ../<default-branch>/.scratch` if missing, falling back to `<git-root>/.scratch/` in standalone clones. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
-- **Glossary & wiki boundaries:** keep per-repo domain glossaries inside `.scratch/GLOSSARY.md` (never create a tracked root `GLOSSARY.md` unless explicitly asked); keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/development` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
+- **Glossary & wiki boundaries:** keep per-repo domain glossaries inside `.scratch/GLOSSARY.md` (never create a tracked root `GLOSSARY.md` unless explicitly asked); keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/master` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
 
 ### Herdr.app
 
