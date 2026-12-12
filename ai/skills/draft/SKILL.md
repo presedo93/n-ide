@@ -1,5 +1,5 @@
 ---
-name: pr-draft
+name: draft
 description: >-
   Prepares a feature branch, verifies clean commits and checks, and opens a
   draft pull request or merge request via gh or glab. Use whenever the user

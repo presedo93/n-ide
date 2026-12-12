@@ -335,9 +335,11 @@ Configured via `fish/config.fish`, `fish/starship.toml`, and `fish/functions/`.
 ### Git & Worktrees
 
 Shared Git defaults live in `git/gitconfig`, `git/gitignore`, `git/delta.config`,
-`git/.gitattributes`, `git/lazygit.yml`, and `git/worktrunk.toml`; per-machine
-identity and signing keys stay untracked in `~/.gitconfig.local`. Architectural
-rationale lives in [ADR 0001](docs/adr/0001-sibling-worktrees-and-shared-scratch.md).
+`git/.gitattributes`, `git/lazygit.yml`, and `git/worktrunk.toml`. Per-machine
+identity and signing keys stay untracked in `~/.gitconfig.local`. Sibling
+worktrees keep other checkouts out of editor and search results. Each
+sibling links to the primary worktree's `.scratch` so notes can be reached
+from each checkout and survive removal of a sibling.
 
 - **`git-ignore` clean filter:** Any file opt-in via `.gitattributes` (`filter=git-ignore`) strips lines ending with `# git-ignore` before staging while keeping them locally (`smudge = cat`).
 - **Hunk headers (`xfuncname`):** `git/.gitattributes` and `git/gitconfig` define function and section patterns for Rust, Markdown, Lua, Fish, TOML, and YAML so diff hunk headers show the enclosing symbol.
@@ -372,11 +374,11 @@ always active); public skills live in `ai/skills/` and are synced by
   - `ponytail`: tunes session minimalism intensity (`ultra`, `full`, `lite`, `off`).
   - `worktree`: governs `wt` worktree creation, PR/MR checkouts, cleanup, `.scratch` linking, and flat-clone/sandbox fallbacks.
   - `code-explorer`: maps unfamiliar codebases with verified `file:line` citations.
-  - `scratch-context`: curates per-repo notes (`CONTEXT.md`, `GLOSSARY.md`, `VERIFICATION.md`) in the shared `.scratch/` store.
+  - `scratch`: curates per-repo notes (`CONTEXT.md`, `GLOSSARY.md`, `VERIFICATION.md`) in the shared `.scratch/` store.
   - `prove`: runs empirical feature verification in an isolated verifier subagent and writes proof bundles to `.scratch/<NN>_<slug>/`.
   - `code-review`: runs a 4-lens parallel review panel (ponytail, spec/standards, correctness/tests, security) scored 1-5.
-  - `pr-draft`: cleans commits, runs scoped checks, and opens a draft PR/MR via `gh` or `glab` using proof reports when present.
-- **Connected workflow:** `code-explorer` / `scratch-context` -> `ponytail` -> `prove` -> `code-review` -> `pr-draft`.
+  - `draft`: cleans commits, runs scoped checks, and opens a draft PR/MR via `gh` or `glab` using proof reports when present.
+- **Connected workflow:** `code-explorer` / `scratch` -> `ponytail` -> `prove` -> `code-review` -> `draft`.
 - **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `<default-branch>/.scratch/`. Inside a **Sibling Worktree**, agents auto-repair `../<default-branch>/.scratch` and `.scratch -> ../<default-branch>/.scratch` if missing, falling back to `<git-root>/.scratch/` in standalone clones. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
 - **Glossary & wiki boundaries:** keep per-repo domain glossaries inside `.scratch/GLOSSARY.md` (never create a tracked root `GLOSSARY.md` unless explicitly asked); keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/master` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
 

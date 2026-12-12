@@ -114,7 +114,7 @@ all ephemeral processes and local test state are cleaned up.
      `./evidence/<artifact>` link.
    - `Teardown:` stopped processes and cleaned local state.
    - `PR Summary:` 2-5 self-contained bullets describing what was verified and
-     how (no local `.scratch/` links), ready for `pr-draft`.
+     how (no local `.scratch/` links), ready for `draft`.
 2. Update `.scratch/VERIFICATION.md`: promote newly proven reusable recipes
    (startup commands, ports, seeds, remote read-only smoke checks) and fix or
    remove stale entries immediately.
