@@ -172,8 +172,8 @@ bindings take precedence and would intercept the global tab shortcuts.
 
 In the `layout:rene` section, bind `cmd-b` to `floating-sidebar.toggle`,
 `cmd-g` to `floating-tabs.toggle`, `cmd-r` to `floating-agents.toggle`,
-`cmd-shift-g` to `floating-lazygit.toggle` and `cmd-shift-t` to
-`floating-lazygit.shell`.
+`cmd-shift-g` to `floating-tools.toggle` and `cmd-shift-t` to
+`floating-tools.shell`.
 
 The stock bindings complete the workflow. `Cmd+P` opens the full picker,
 `Cmd+Shift+P` the command palette and `Cmd+,` Settings. Use `Cmd+N` to create a
@@ -226,6 +226,9 @@ with `herdr-app check ~/.config/herdr-app/mods/floating-agents`.
 Create `mods/floating-tabs/` with `place` set to `none` in `mod.json`, copy
 `mods/tabs/main.js` into it as `tabs.js`, and add `copy-notice.js` alongside
 `main.js`.
+
+In `tabs.js`, render the tab name without the zoom suffix (`Z`).
+The floating tools mod shows zoom for the active tab.
 
 In `copy-notice.js`, observe mouse-selection releases with
 `on_window_mouse_up("left", ...)` and `focused()?.selection`. When
@@ -290,35 +293,47 @@ herdr-app check ~/.config/herdr-app/mods/herdr-nvim
 herdr-app check ~/.config/herdr-app/mods/herdr-nvim-header
 ```
 
-## 9. Floating terminal and LazyGit
+## 9. Floating tools and pane zoom
 
 Install LazyGit with `brew install lazygit` (included in [Packages](../README.md#2-packages)).
-Create `mods/floating-lazygit/` with `place` set to `none` in `mod.json` and
+Create `mods/floating-tools/` with `place` set to `none` in `mod.json` and
 add this entry to the `floating` array in `layouts/rene.json`:
 
 ```json
-{ "id": "floating-lazygit", "content": { "mod": "floating-lazygit" }, "edge": "top", "align": "end" }
+{ "id": "floating-tools", "content": { "mod": "floating-tools" }, "edge": "top", "align": "end" }
 ```
 
 | Shortcut | Command | Opens | Exit |
 | --- | --- | --- | --- |
-| `Cmd+Shift+T` | `floating-lazygit.shell` | A shell in the focused terminal's directory | Run `exit` |
-| `Cmd+Shift+G` | `floating-lazygit.toggle` | LazyGit in the focused terminal's Git worktree | Press `q` |
+| `Cmd+Shift+T` | `floating-tools.shell` | A shell in the focused terminal's directory | Run `exit` |
+| `Cmd+Shift+G` | `floating-tools.toggle` | LazyGit in the focused terminal's Git worktree | Press `q` |
 
-Spawn sessions with `hc run --json --bg --no-parent --no-notify` and labels
-recording the tool (`shell` or `lazygit`) and key (`<machine>:<worktree>` or
-`<machine>:<cwd>` outside a worktree for shells). Open each panel with
-`openOverlay({ kind: "dialog", width: 0.8, height: 0.8, layout: ... })` so it
-centers at 80% × 80%, focuses its terminal automatically without calling
-`pane.focus`, and routes `Esc` to the terminal program. Include a 0 px tracker
-block inside the dialog layout whose `close()` hook clears shared open state
-when the overlay is dismissed by shortcut, exit or clicking outside.
+Run `hc run --json --bg --no-parent --no-notify` with three labels.
+Match all three when resuming a live terminal.
 
-Press its shortcut again to hide it; reopen it from the same worktree to
-resume the live session. A shell icon (`icons/shell.svg`) and a LazyGit icon
-(`icons/lazygit.svg`) in the top-right corner show which tools have live
-sessions across worktrees and collapse to an empty `div()` once all sessions
-exit. Validate with `herdr-app check ~/.config/herdr-app/mods/floating-lazygit`.
+| Label | Value |
+| --- | --- |
+| `herdr.floating_space` | Active space ID, including any machine prefix |
+| `herdr.floating_tool` | `shell` or `lazygit` |
+| `herdr.floating_key` | `<machine>:<worktree>` or `<machine>:<cwd>` for shells outside Git. Use `local` for the local machine. |
+
+Use an 80% × 80% `openOverlay` layout dialog. Let the terminal take focus
+and handle Esc. Use a zero-height tracker with a `close()` hook to clear
+the open dialog on dismissal. The same shortcut hides a tool and keeps
+its session alive. Switching spaces remembers the visible terminal for
+each space and restores it on return if still live. When a space goes
+away, end its labeled sessions only after its machine's layout is ready.
+
+Show 14 px icons at the top right in this order. Omit inactive indicators
+and return an empty `div()` when none apply.
+
+1. For a zoomed pane in the active tab, use `mods/pane/unzoom.svg` with
+   tooltip `Exit zoom · Cmd+Z`. On click, run `pane.zoom` with that pane ID.
+2. Use `icons/shell.svg` and `icons/lazygit.svg` once per live tool in
+   the active space, including hidden sessions. Show the count and shortcut
+   in each tooltip. Clicks run the shortcut command for the focused worktree.
+
+Run `herdr-app check` on both `mods/floating-tools` and `mods/floating-tabs`.
 
 ## Theme values
 
@@ -389,3 +404,6 @@ and an empty `errors` array.
 | Run `printf '%s\n' '-> => !='` in a terminal | DankMono joins the operators. A cursor or selection within an operator can break its ligature. |
 | Press `Cmd+G` twice | The floating tabs hide and reappear at the bottom. The terminal keeps its height and the sidebar keeps its visibility. |
 | Work in another pane while an agent finishes | Its notice appears at the top center. Typing continues in the current pane. Click the notice to focus the agent, or wait five seconds for it to clear. |
+| Open LazyGit in A, switch to B in the same worktree, then open LazyGit there | B starts without an icon and gets a separate session. Returning to A restores its original dialog. |
+| Hide LazyGit, open it in a second worktree in A, then close A | One icon counts both sessions in A. Closing A ends both and keeps B's session alive. |
+| Zoom a split with `Cmd+Z`, open and hide a shell, then switch tabs | The zoom icon follows the zoomed tab. The shell icon stays in the space. Click the zoom icon on return to restore the split. |
