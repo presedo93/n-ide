@@ -31,8 +31,8 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
         end
     end
 
-    # Fish functions and private conf.d
-    set -l fish_fn_dir "$HOME/.config/fish/functions"
+    # Fish functions and legacy private conf.d link
+    set -l fish_fn_dir "$__fish_config_dir/functions"
     mkdir -p "$fish_fn_dir"; or return 1
 
     for entry in "$fish_fn_dir"/*
@@ -55,27 +55,22 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
         end
     end
 
-    set -l private_conf_target "$HOME/.config/fish/conf.d/private.fish"
-    set -l private_conf_status "off"
-    if test $has_private -eq 1; and test -f "$private_root/fish/config.fish"
-        mkdir -p "$HOME/.config/fish/conf.d"; or return 1
-        ln -sfn "$private_root/fish/config.fish" "$private_conf_target"; or return 1
-        set private_conf_status "linked"
-    else if test -L "$private_conf_target"
-        command rm -f "$private_conf_target"
+    set -l legacy_private_conf "$__fish_config_dir/conf.d/private.fish"
+    if test -L "$legacy_private_conf"; and string match -q '/*/fish/config.fish' -- (readlink "$legacy_private_conf")
+        command rm -f "$legacy_private_conf"; or return 1
     end
 
     # AI rules and skills
     set -l matt_repo "https://github.com/mattpocock/skills.git"
     set -l matt_dir "$HOME/.local/share/n-ide/mattpocock-skills"
-    set -l matt_status "cached"
+    set -l matt_status cached
     if not test -d "$matt_dir/.git"
         mkdir -p (path dirname "$matt_dir"); or return 1
         git clone --depth 1 "$matt_repo" "$matt_dir"; or return 1
-        set matt_status "cloned"
+        set matt_status cloned
     else if test $do_update -eq 1
         git -C "$matt_dir" fetch --depth 1 origin HEAD; and git -C "$matt_dir" reset --hard FETCH_HEAD; or return 1
-        set matt_status "updated"
+        set matt_status updated
     end
 
     set -l matt_skills
@@ -207,7 +202,7 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
     end
 
     echo "n_sync: $private_note"
-    echo "  fish: $public_fn_count public, $private_fn_count private functions; conf.d/private.fish $private_conf_status"
+    echo "  fish: $public_fn_count public, $private_fn_count private functions"
     echo "  ai: "(count $matt_skills)" mattpocock ($matt_status), "(count $public_skills)" public, "(count $private_skills)" private skills"
     if test (count $public_overrides) -gt 0
         echo "  overrides (public over mattpocock): "(string join ", " $public_overrides)

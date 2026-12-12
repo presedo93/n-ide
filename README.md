@@ -157,20 +157,40 @@ per-machine identity, signing keys, and optional work overrides in
 ### 7. Rust
 
 Install rustup, `lld` (`ld64.lld` from [Packages](#2-packages)), and `kache`
-(`cargo install --locked kache cargo-binstall`) before symlinking
-`rust/cargo.toml` to `~/.cargo/config.toml`. The config sets `kache` as the
-rustc wrapper and `/opt/homebrew/bin/ld64.lld` as the Apple Silicon linker, so
-cargo fails without them, then `cargo binstall` installs the remaining tools.
+before enabling the base Cargo config. It uses `kache` as the rustc wrapper
+and `/opt/homebrew/bin/ld64.lld` as the Apple Silicon linker.
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 rustup component add rust-analyzer clippy
 cargo install --locked kache cargo-binstall
 
-mkdir -p ~/.cargo
-ln -svf $PWD/rust/cargo.toml ~/.cargo/config.toml
+cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+mkdir -p "$cargo_home"
+ln -sv "$PWD/rust/cargo.toml" "$cargo_home/config.toml"
 cargo binstall bacon cargo-nextest cargo-insta cargo-hack sqlx-cli
 ```
+
+On a machine with overrides, use a regular `config.toml` in `$CARGO_HOME`
+(`~/.cargo` by default). If it is the base symlink from above, move it
+aside before creating the file. If you already have a regular config,
+keep its settings in `config.local.toml` or below the top-level `include`.
+Use absolute paths to the base and optional private repo, then include
+the machine file last. This requires Cargo 1.94 or newer.
+
+```toml
+include = [
+  "/absolute/path/to/n-ide/master/rust/cargo.toml",
+  { path = "/absolute/path/to/work-repo/rust/cargo.toml", optional = true },
+  { path = "config.local.toml", optional = true },
+]
+```
+
+Omit the work entry on a personal machine with local overrides. Use the same
+private repo as `IDE_PRIVATE` for shared work settings. Cargo concatenates
+arrays such as `rustflags`. To replace the inherited flags entirely for a
+work environment, set `RUSTFLAGS` there.
+[Cargo configuration reference](https://doc.rust-lang.org/stable/cargo/reference/config.html#including-extra-configuration-files)
 
 ### 8. Node and Python
 
@@ -223,14 +243,19 @@ n_sync          # first sync (clones mattpocock/skills into ~/.local/share/n-ide
 n_sync --update # pull latest upstream skills and refresh all detected agents
 ```
 
-On work machines, point `IDE_PRIVATE` to a separate private repo (containing
-`ai/skills/*` and optional `fish/config.fish` + `fish/functions/*.fish`) and
-re-run `n_sync`:
+On work machines, point `IDE_PRIVATE` to a separate private repo and re-run
+`n_sync`. The repo can hold shared `ai/skills/*`, `fish/config.fish`,
+`fish/functions/*.fish`, and the optional Cargo config above.
 
 ```fish
 set -Ux IDE_PRIVATE /path/to/<work-repo>
 n_sync
 ```
+
+Fish loads the base config first, `$IDE_PRIVATE/fish/config.fish` second,
+and `~/.config/fish/config.local.fish` last when the optional files exist.
+On an existing installation, `n_sync` also removes the old managed
+`conf.d/private.fish` link. Open a new Fish shell to load the new order.
 
 The Pi scratch wiki defaults to `wiki/` inside `n-ide/master` (gitignored).
 Set `PI_SCRATCH_WIKI_DIR` to store it elsewhere.
@@ -240,8 +265,10 @@ Set `PI_SCRATCH_WIKI_DIR` to store it elsewhere.
 Verify every subsystem from `n-ide/master` after setup:
 
 ```fish
-# Fish syntax and symlink sync (0 broken links, legacy worktrees helper pruned)
-fish -n fish/config.fish fish/functions/*.fish
+# Fish syntax and symlink sync
+for config in fish/config.fish fish/functions/*.fish
+  fish -n $config; or break
+end
 n_sync
 test -z (find -L ~/.config/fish/functions -maxdepth 1 -type l | string collect)
 and not test -e ~/.config/fish/functions/worktrees.fish
@@ -302,8 +329,8 @@ Configured via `fish/config.fish`, `fish/starship.toml`, and `fish/functions/`.
 - **Prompt**: Starship (`starship init fish | source`) using the `catppuccin_mocha` palette in `fish/starship.toml` (OS, directory with `truncate_to_repo = false` / `truncation_length = 4` so `<repo>/<worktree>` stays visible, git branch/status, language runtimes, time, and command duration).
 - **Fisher plugins**: installed in [4. Fish](#4-fish).
 - **Functions** (linked into `~/.config/fish/functions/` by `n_sync`):
-  - `n_sync [--update]`: syncs public and private Fish functions, private `conf.d`, `mattpocock/skills`, `ai/AGENTS.md`, and AI skills across installed agents.
-- **Private overlay (`IDE_PRIVATE`)**: when `IDE_PRIVATE` points to a local repo, `n_sync` also links `$IDE_PRIVATE/fish/functions/*.fish` into `~/.config/fish/functions/` and `$IDE_PRIVATE/fish/config.fish` into `~/.config/fish/conf.d/private.fish` (pruning the symlink when unset or absent).
+  - `n_sync [--update]`: syncs public and private Fish functions, `mattpocock/skills`, `ai/AGENTS.md`, and AI skills across installed agents.
+- **Overrides**: Fish loads optional work and machine settings after the base. For shared work functions, `n_sync` links `$IDE_PRIVATE/fish/functions/*.fish` into the Fish functions directory.
 
 ### Git & Worktrees
 
