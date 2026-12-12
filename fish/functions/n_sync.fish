@@ -31,12 +31,13 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
         end
     end
 
-    # Fish functions and private conf.d
-    set -l fish_fn_dir "$HOME/.config/fish/functions"
+    # Fish functions and legacy private conf.d link
+    set -l fish_fn_dir "$__fish_config_dir/functions"
     mkdir -p "$fish_fn_dir"; or return 1
 
     for entry in "$fish_fn_dir"/*
         if test -L "$entry"; and not test -e "$entry"
+            test (readlink "$entry") = "$ide_root/fish/functions/"(path basename "$entry"); or continue
             command rm -f "$entry"
         end
     end
@@ -47,35 +48,28 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
         set public_fn_count (math $public_fn_count + 1)
     end
 
-    set -l private_fn_count 0
-    if test $has_private -eq 1; and test -d "$private_root/fish/functions"
-        for fn_file in "$private_root"/fish/functions/*.fish
-            ln -sfn "$fn_file" "$fish_fn_dir/"(path basename "$fn_file"); or return 1
-            set private_fn_count (math $private_fn_count + 1)
-        end
+    set -l private_functions
+    if test $has_private -eq 1
+        set private_functions "$private_root"/fish/functions/*.fish
     end
+    _n_sync_private "$fish_fn_dir" $private_functions; or return 1
 
-    set -l private_conf_target "$HOME/.config/fish/conf.d/private.fish"
-    set -l private_conf_status "off"
-    if test $has_private -eq 1; and test -f "$private_root/fish/config.fish"
-        mkdir -p "$HOME/.config/fish/conf.d"; or return 1
-        ln -sfn "$private_root/fish/config.fish" "$private_conf_target"; or return 1
-        set private_conf_status "linked"
-    else if test -L "$private_conf_target"
-        command rm -f "$private_conf_target"
+    set -l legacy_private_conf "$__fish_config_dir/conf.d/private.fish"
+    if test -L "$legacy_private_conf"; and string match -q '/*/fish/config.fish' -- (readlink "$legacy_private_conf")
+        command rm -f "$legacy_private_conf"; or return 1
     end
 
     # AI rules and skills
     set -l matt_repo "https://github.com/mattpocock/skills.git"
     set -l matt_dir "$HOME/.local/share/n-ide/mattpocock-skills"
-    set -l matt_status "cached"
+    set -l matt_status cached
     if not test -d "$matt_dir/.git"
         mkdir -p (path dirname "$matt_dir"); or return 1
         git clone --depth 1 "$matt_repo" "$matt_dir"; or return 1
-        set matt_status "cloned"
+        set matt_status cloned
     else if test $do_update -eq 1
         git -C "$matt_dir" fetch --depth 1 origin HEAD; and git -C "$matt_dir" reset --hard FETCH_HEAD; or return 1
-        set matt_status "updated"
+        set matt_status updated
     end
 
     set -l matt_skills
@@ -173,7 +167,7 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
         for entry in "$skills_dir"/*
             if test -L "$entry"
                 set -l link_target (readlink "$entry")
-                if not test -e "$entry"
+                if not test -e "$entry"; and test "$link_target" = "$public_skills_dir/"(path basename "$entry")
                     command rm -f "$entry"
                 else if string match -q "$matt_dir/*" -- "$link_target"
                     command rm -f "$entry"
@@ -191,10 +185,7 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
             ln -sfn "$skill_dir" "$skills_dir/$skill_name"; or return 1
         end
 
-        for skill_dir in $private_skills
-            set -l skill_name (path basename "$skill_dir")
-            ln -sfn "$skill_dir" "$skills_dir/$skill_name"; or return 1
-        end
+        _n_sync_private "$skills_dir" $private_skills; or return 1
 
         set -a synced "$name"
     end
@@ -207,7 +198,7 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
     end
 
     echo "n_sync: $private_note"
-    echo "  fish: $public_fn_count public, $private_fn_count private functions; conf.d/private.fish $private_conf_status"
+    echo "  fish: $public_fn_count public, "(count $private_functions)" private functions"
     echo "  ai: "(count $matt_skills)" mattpocock ($matt_status), "(count $public_skills)" public, "(count $private_skills)" private skills"
     if test (count $public_overrides) -gt 0
         echo "  overrides (public over mattpocock): "(string join ", " $public_overrides)
@@ -223,4 +214,38 @@ function n_sync --description "Sync public, Matt Pocock and IDE_PRIVATE Fish con
     if test (count $skipped) -gt 0
         echo "  agents skipped: "(string join ", " $skipped)
     end
+end
+
+function _n_sync_private
+    set -l dest $argv[1]
+    set -e argv[1]
+    set -l manifest "$dest/.n_sync-private"
+
+    if not set -q argv[1]; and not test -f "$manifest"
+        return 0
+    end
+
+    # Only retire links that still point to the exact source we installed.
+    if test -f "$manifest"
+        while read -z source_path
+            contains -- "$source_path" $argv; and continue
+            set -l link "$dest/"(path basename "$source_path")
+            if test -L "$link"; and test (readlink "$link") = "$source_path"
+                command rm "$link"; or return 1
+            end
+        end <"$manifest"
+    end
+
+    if not set -q argv[1]
+        command rm -f "$manifest"
+        return $status
+    end
+
+    for source_path in $argv
+        ln -sfn "$source_path" "$dest/"(path basename "$source_path"); or return 1
+    end
+    set -l tmp (mktemp "$manifest.XXXXXX"); or return 1
+    printf '%s\0' $argv >"$tmp"; and mv -f "$tmp" "$manifest"; and return 0
+    command rm -f "$tmp"
+    return 1
 end

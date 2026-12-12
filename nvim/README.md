@@ -525,18 +525,20 @@ Example: typing `const x: number = 'a'` in a TSX file.
 
 - codediff.nvim for inline diffs and history.
   - I use it when my agent makes a lot of changes in the codebase.
-- Colors mix the eldritch cyan and red into the background (`#212337`): 12%
-  for lines, 24% for changed characters.
-  - Cyan and red stay apart with red-green color blindness.
+- Lime green additions are brighter than the muted red deletions. The
+  backgrounds simulate translucency by mixing the accent into Eldritch
+  (`#212337`). CodeDiff also shows `+` and `-` in the gutter.
 
 | Highlight     | Color     |
 | ------------- | --------- |
-| `line_insert` | `#1e384e` |
-| `char_insert` | `#1a4d66` |
+| `line_insert` | `#405834` |
+| `char_insert` | `#577f31` |
 | `line_delete` | `#3a2c3e` |
 | `char_delete` | `#533546` |
 
-- delta in `git/delta.config` (included by `git/gitconfig`) uses the same colors.
+- Delta and native Git diff use the same colors from
+  `git/delta.config`. Neovim's native diff, mini.diff, and Gitsigns share
+  the addition and deletion highlights.
 - Explorer: tree view, 50 columns wide, opens files as the cursor moves, shows
   `+`/`-` line stats.
 - Compact mode: only changes plus 8 context lines, with folds synced across

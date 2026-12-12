@@ -3,9 +3,8 @@ name: worktree
 description: >-
   Creates, switches, reviews PRs/MRs, and removes Git worktrees using worktrunk
   (wt) under the Repo Container layout (<repo>/<default-branch> + sibling
-  worktrees + shared .scratch). Use whenever creating, switching, listing, or
-  cleaning up a worktree, checking out a PR/MR into an isolated checkout, or
-  running parallel subagent worktrees (such as implement-spec).
+  worktrees + shared .scratch). Use before editing tracked files, when managing
+  worktrees, when checking out a PR/MR, or when isolating subagent work.
 ---
 
 # Worktrees (`worktrunk` / `wt`)
@@ -37,6 +36,14 @@ Agents run in subshells where directory-changing wrappers do not persist; pass
   when the branch must remain after removing the checkout).
 - **Flag boundary**: pass `<branch>` directly without a preceding `--` (`--` in
   `wt switch` forwards arguments to `--execute`).
+
+## Before Editing
+
+1. Run `git worktree list` to find the primary checkout and any worktree already
+   assigned to the task. Reuse the task's worktree or create a sibling on a
+   feature branch.
+2. Verify that `git -C <worktree> branch --show-current` prints the task branch.
+   Use that worktree as the working directory for edits and checks.
 
 ## Fallbacks & Safeguards
 

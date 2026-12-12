@@ -1,5 +1,5 @@
 ---
-name: scratch-context
+name: scratch
 description: >-
   Creates, updates and organizes local project context, architecture notes,
   glossaries and scratch specs (CONTEXT.md, GLOSSARY.md or .scratch/).

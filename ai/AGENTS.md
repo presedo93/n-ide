@@ -28,14 +28,19 @@ explicit project and technical conventions.
 
 ## Tooling and version control
 
+- Before editing tracked files, use the `worktree` skill to create or reuse a
+  sibling worktree on a feature branch.
 - Prefer authenticated CLIs (such as `gh`, `glab`, `acli`) over MCPs when both
   are available, and use them freely for read-only operations.
 - Ask before external writes (issues, comments, PR/MR updates), except creating
   draft PRs/MRs (share the URL). Never merge a PR/MR automatically.
-- Commit, amend unpushed commits and push to feature branches freely. Never
-  push directly to `main`/`master` unless I explicitly ask and confirm. Always
-  ask before destructive actions (`force-push`, `git reset --hard`, discarding
-  uncommitted changes, or deleting remote branches or data).
+- Commit, amend, rebase, squash and push freely on task-owned feature
+  branches, including rewriting published history with
+  `git push --force-with-lease`. Never use plain `--force`.
+- Never push directly to the default branch unless I explicitly ask
+  and confirm. Ask before rewriting shared or protected branches.
+- Always ask before discarding uncommitted changes, removing other
+  contributors' work, or deleting remote branches or data.
 - Keep commits clean, scoped and reviewable: split large changes at clean
   boundaries (ignoring lockfiles and generated files), write concise messages
   (one line when enough, short body if needed), never commit broken code,
@@ -85,10 +90,9 @@ explicit project and technical conventions.
   scratch context (`.scratch/`) before exploring.
 - Keep scratch notes and context files out of the repo root, and record only
   verified facts with `file:line` citations in project docs.
-- **Worktrees & Scratch Store**: manage worktrees via the `worktree` skill
-  (`<repo>/<default-branch>` + sibling worktrees sharing
-  `.scratch -> ../<default-branch>/.scratch`, or `<git-root>/.scratch/` in
-  standalone clones). Never stage `.scratch`.
+- **Scratch Store**: share the primary worktree's `.scratch` with sibling
+  worktrees via `.scratch -> ../<default-branch>/.scratch`. Use
+  `<git-root>/.scratch/` in standalone clones. Never stage `.scratch`.
 - **Scratch Tasks**: place task folders directly at `.scratch/<NN>_<slug>/`
   using `snake_case` and 2-digit `max + 1` numbering (no gap-filling, no
   intermediate sessions folder, no dates). Keep fixed inner folders unnumbered
