@@ -2,7 +2,7 @@
 name: worktree
 description: >-
   Creates, switches, reviews PRs/MRs, and removes Git worktrees using worktrunk
-  (wt) under the Repo Container layout (<repo>/<default-branch> + sibling
+  (wt) under the Repo Container layout (primary and sibling
   worktrees + shared .scratch). Use before editing tracked files, when managing
   worktrees, when checking out a PR/MR, or when isolating subagent work.
 ---
@@ -22,6 +22,20 @@ reserve raw `git worktree` only for the flat-clone or sandbox fallback below.
 - **Sibling Worktrees (`<repo>/<sanitized-branch>/`)**: created beside
   `<default-branch>/` (`/` -> `-`) with `.scratch -> ../<default-branch>/.scratch`
   linked automatically by `wt`'s `pre-start` hook.
+
+## Before Creating a Worktree
+
+Run `wt config show` in the target repository. Check that the loaded
+`worktree-path` is `{{ repo_path }}/../{{ branch | sanitize }}` and that
+`pre-switch` checks the primary directory and `pre-start` links `.scratch`.
+Check for project overrides. A missing user config can still exit zero.
+
+If the user config is missing, resolve this skill's symlink and use
+`../../../git/worktrunk.toml` relative to the real skill directory in
+`n-ide`. Set `WORKTRUNK_CONFIG_PATH` to that file for both the check and
+the switch. If unavailable or overridden, preserve existing settings and
+pass `--path <absolute-sibling-path>` to `wt switch` for this checkout.
+Verify the resulting path and `.scratch` link before editing.
 
 ## Non-Interactive Agent Commands
 
