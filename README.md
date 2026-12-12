@@ -261,7 +261,6 @@ Verify every subsystem from `n-ide/master` after setup:
 for config in fish/config.fish fish/functions/*.fish
   fish -n $config; or break
 end
-fish -N fish/tests/n_sync.fish
 n_sync
 test -z (find -L ~/.config/fish/functions -maxdepth 1 -type l | string collect)
 and not test -e ~/.config/fish/functions/worktrees.fish
