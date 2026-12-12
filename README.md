@@ -123,9 +123,19 @@ mkdir -p ~/.config/worktrunk
 ln -svf "$PWD/git/worktrunk.toml" ~/.config/worktrunk/config.toml
 
 brew install dlvhdr/formulae/diffnav
+mkdir -p ~/.config/diffnav
+ln -sv "$PWD/git/diffnav.yml" ~/.config/diffnav/config.yml
 gh extension install dlvhdr/gh-dash
 gh extension install dlvhdr/gh-enhance
+mkdir -p ~/.config/gh-dash
+ln -sv "$PWD/git/gh-dash.yml" ~/.config/gh-dash/config.yml
 ```
+
+Diffnav 0.14 or newer can use Delta's palette. For an existing Diffnav config,
+add `ui.useUserDeltaTheme: true` using the nested mapping in
+[`git/diffnav.yml`](git/diffnav.yml). If you already have a
+[gh-dash config](https://www.gh-dash.dev/configuration/reusing/), merge the
+`pager` setting from [`git/gh-dash.yml`](git/gh-dash.yml).
 
 Shared defaults enforce commit and tag signing (`gpgsign = true`). Keep
 per-machine identity, signing keys, and optional work overrides in
@@ -239,6 +249,7 @@ and not test -e ~/.config/fish/functions/worktrees.fish
 # Git includes, Delta, LazyGit YAML, and Worktrunk config
 git config --list --includes | rg 'delta\.plus-style'
 delta --version
+ruby -ryaml -e 'abort unless YAML.load_file("git/diffnav.yml").dig("ui", "useUserDeltaTheme") == true && YAML.load_file("git/gh-dash.yml").dig("pager", "diff") == "delta"'
 ruby -ryaml -e 'c = YAML.load_file("git/lazygit.yml")["customCommands"].find { |x| x["key"] == "Z" }["command"]; s = c[/sh -c \x27(.*)\x27/m, 1]; abort unless s && system("sh", "-n", "-c", s)'
 wt config show
 
@@ -303,7 +314,7 @@ rationale lives in [ADR 0001](docs/adr/0001-sibling-worktrees-and-shared-scratch
 
 - **`git-ignore` clean filter:** Any file opt-in via `.gitattributes` (`filter=git-ignore`) strips lines ending with `# git-ignore` before staging while keeping them locally (`smudge = cat`).
 - **Hunk headers (`xfuncname`):** `git/.gitattributes` and `git/gitconfig` define function and section patterns for Rust, Markdown, Lua, Fish, TOML, and YAML so diff hunk headers show the enclosing symbol.
-- **Delta (Eldritch):** Linked at `~/.config/git/delta.config` and used as the Git pager, LazyGit's `stdinFilter` diff renderer, and the `wt switch` picker pager. Plus/minus backgrounds (`#1e384e` / `#3a2c3e` and emphasis shades) match Neovim's `codediff.nvim` highlights.
+- **Diff palette**. Delta renders diffs in Git, LazyGit, gh-dash, and the `wt switch` picker. It shares the lime addition and muted red deletion backgrounds with native Git diffs, diff-so-fancy, and Neovim. Diffnav uses the same palette when configured to use Delta's theme.
 - **LazyGit custom bindings:**
   - `Z` (`localBranches`): prompts for a branch, `pr:N` / `mr:N`, or URL and runs `wt switch --no-cd` (passing `--create` only when the input is not a `pr:`/`mr:`/URL reference or an existing local/remote ref).
   - `C` (`files`): interactive commitizen prompt that formats Conventional Commits (`type(scope)!: description`).

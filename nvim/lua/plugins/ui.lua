@@ -1,11 +1,22 @@
-local function clear_unresolved(highlights, colors)
+local function override_highlights(highlights, colors)
   highlights["@lsp.type.unresolvedReference.rust"] = { fg = colors.fg or colors.text, underline = false }
+  highlights.DiffAdd = { bg = "#405834" }
+  highlights.DiffDelete = { bg = "#3a2c3e" }
+  highlights.DiffTextAdd = { bg = "#577f31" }
+  highlights.DiffText = { bg = "#533546" }
+  highlights.GitSignsAdd = { fg = "#a1ff29" }
+  highlights.CodeDiffGutterInsert = { link = "GitSignsAdd" }
+  highlights.CodeDiffGutterDelete = { link = "GitSignsDelete" }
+  highlights.MiniDiffSignAdd = { link = "GitSignsAdd" }
+  highlights.MiniDiffOverChangeBuf = { link = "DiffTextAdd" }
+  highlights.GitSignsAddInline = { link = "DiffTextAdd" }
+  highlights.GitSignsDeleteInline = { link = "DiffText" }
 end
 
 require("eldritch").setup({
   transparent = true,
   styles = { sidebars = "transparent" },
-  on_highlights = clear_unresolved,
+  on_highlights = override_highlights,
 })
 vim.cmd.colorscheme("eldritch")
 require("mini.icons").setup({
