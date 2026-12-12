@@ -536,7 +536,7 @@ Example: typing `const x: number = 'a'` in a TSX file.
 | `line_delete` | `#3a2c3e` |
 | `char_delete` | `#533546` |
 
-- Delta, native Git diff, and diff-so-fancy use the same colors from
+- Delta and native Git diff use the same colors from
   `git/delta.config`. Neovim's native diff, mini.diff, and Gitsigns share
   the addition and deletion highlights.
 - Explorer: tree view, 50 columns wide, opens files as the cursor moves, shows
