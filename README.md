@@ -254,6 +254,12 @@ n_sync
 
 Fish loads the base config first, `$IDE_PRIVATE/fish/config.fish` second,
 and `~/.config/fish/config.local.fish` last when the optional files exist.
+Run `n_sync` once with the current `IDE_PRIVATE` before switching or unsetting
+it, then run it again afterwards. Each functions or skills directory stores
+the private targets in `.n_sync-private`. Sync removes obsolete private links
+only if they still point to the recorded targets. Older installations have
+no record of private links until the first sync with this version.
+
 On an existing installation, `n_sync` also removes the old managed
 `conf.d/private.fish` link. Open a new Fish shell to load the new order.
 
@@ -269,6 +275,7 @@ Verify every subsystem from `n-ide/master` after setup:
 for config in fish/config.fish fish/functions/*.fish
   fish -n $config; or break
 end
+fish -N fish/tests/n_sync.fish
 n_sync
 test -z (find -L ~/.config/fish/functions -maxdepth 1 -type l | string collect)
 and not test -e ~/.config/fish/functions/worktrees.fish
