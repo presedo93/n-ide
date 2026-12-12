@@ -121,8 +121,6 @@ ln -svf "$PWD/git/lazygit.yml" \
   "$HOME/Library/Application Support/lazygit/config.yml"
 mkdir -p ~/.config/worktrunk
 ln -svf "$PWD/git/worktrunk.toml" ~/.config/worktrunk/config.toml
-
-gh extension install dlvhdr/gh-enhance
 ```
 
 Shared defaults enforce commit and tag signing (`gpgsign = true`). Keep
