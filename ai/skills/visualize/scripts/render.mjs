@@ -34,7 +34,11 @@ export async function render(data) {
   return template.replace(/@@(hash|json|script|style)@@/g, (_, key) => parts[key]);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(await realpath(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  process.argv[1] !== '-' &&
+  import.meta.url === pathToFileURL(await realpath(process.argv[1])).href
+) {
   const input = process.argv[2];
   if (!input?.endsWith('.json')) throw Error('Expected a report.json path');
   const html = await render(JSON.parse(await readFile(input, 'utf8')));

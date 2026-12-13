@@ -118,7 +118,11 @@ const sha = (id) => {
   assert(/^[0-9a-f]{7,64}$/.test(id), 'Expected a pinned commit');
   return git('rev-parse', '--verify', id + '^{commit}').trim();
 };
-if (process.argv[1] && import.meta.url === pathToFileURL(await realpath(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  process.argv[1] !== '-' &&
+  import.meta.url === pathToFileURL(await realpath(process.argv[1])).href
+) {
   const [input, source, base, head, previous] = process.argv.slice(2);
   assert(input?.endsWith('.json'), 'Expected a report.json path');
   const data = JSON.parse(await readFile(input, 'utf8'));

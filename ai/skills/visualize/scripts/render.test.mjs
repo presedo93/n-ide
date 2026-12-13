@@ -175,3 +175,11 @@ test('renders grouped cycles, long labels and the three delivery modes', async (
     assert(html.includes('"mode":"' + mode + '"'));
   }
 });
+
+test('can import the renderer and capture API from standard input', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const input = ['render', 'capture']
+    .map((name) => 'import ' + JSON.stringify(new URL('./' + name + '.mjs', import.meta.url).href))
+    .join(';');
+  assert.equal(execFileSync(process.execPath, ['--input-type=module', '-'], { input, encoding: 'utf8' }), '');
+});
