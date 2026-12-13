@@ -38,3 +38,9 @@ ready or merging.
      `glab mr create --draft --title "..." --description "..."`.
 5. **Hand off**: Return the draft PR/MR URL and a one-line verification summary.
    Never mark ready for review or merge automatically.
+6. **Mobile report**: After creating the draft, follow
+   [private HTML delivery](../visualize/references/delivery.md) with `mode` set to `draft`. Map the
+   actual diff and include change rationale, verification and outstanding
+   risks as mobile items. End the chat result with a local HTML link by
+   default and always on work machines. Only an opted-in personal Mac may
+   return a verified HTTPS link. Never add private URLs or artifacts to the PR/MR.

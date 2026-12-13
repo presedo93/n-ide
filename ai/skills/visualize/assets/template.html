@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-@@hash@@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visualize</title>
+    <style>
+      @@style@@
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><i>◢</i> visualize</b>
+      <button id="find">⌘ K</button>
+      <button id="lang"></button>
+      <button id="theme">◐</button>
+    </header>
+    <div id="page">
+      <nav></nav>
+      <main></main>
+    </div>
+    <dialog id="search">
+      <input type="search" />
+      <div></div>
+    </dialog>
+    <dialog id="inspector">
+      <button id="close">×</button>
+      <article></article>
+    </dialog>
+    <script type="application/json" id="report">
+      @@json@@
+    </script>
+    <script>
+      @@script@@
+    </script>
+  </body>
+</html>

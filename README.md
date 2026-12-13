@@ -82,6 +82,7 @@ Antigravity CLI and Pi.
   - `ponytail`: tunes session minimalism intensity (`ultra`, `full`, `lite`, `off`).
   - `worktree`: governs `wt` worktree creation, PR/MR checkouts, cleanup, `.scratch` linking, and flat-clone/sandbox fallbacks.
   - `code-explorer`: maps unfamiliar codebases with verified `file:line` citations.
+  - `visualize`: explicitly invoke `$visualize` to explore changes, flows and plans in interactive offline HTML with automatic diagrams and source references (Node 18+).
   - `scratch`: curates per-repo notes (`CONTEXT.md`, `GLOSSARY.md`, `VERIFICATION.md`) in the shared `.scratch/` store.
   - `prove`: runs empirical feature verification in an isolated verifier subagent and writes proof bundles to `.scratch/<NN>_<slug>/`.
   - `code-review`: runs a 4-lens parallel review panel (ponytail, spec/standards, correctness/tests, security) scored 1-5.
@@ -89,6 +90,47 @@ Antigravity CLI and Pi.
 - **Connected workflow:** `code-explorer` / `scratch` -> `ponytail` -> `prove` -> `code-review` -> `draft`.
 - **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `<default-branch>/.scratch/`. Inside a **Sibling Worktree**, agents auto-repair `../<default-branch>/.scratch` and `.scratch -> ../<default-branch>/.scratch` if missing, falling back to `<git-root>/.scratch/` in standalone clones. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
 - **Glossary & wiki boundaries:** keep per-repo domain glossaries inside `.scratch/GLOSSARY.md` (never create a tracked root `GLOSSARY.md` unless explicitly asked); keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/master` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
+
+### Private mobile reports
+
+HTML reports are local by default. Never enable sharing on a work laptop.
+A defined `IDE_PRIVATE` (even empty or pointing to a missing path) overrides
+the personal opt-in. The scripts also check Fish universal variables.
+The [work profile setup](SETUP.md#work-profile-for-local-reports) creates a persistent
+`~/.local/share/n-ide/reports/work-profile` directory. This blocks sharing
+even for GUI processes without the variable and survives unsetting it.
+The report service checks again on each request and stops on denial.
+Neither setup nor rendering enables mobile delivery.
+
+On a personal Mac with Tailscale.app, a signed-in user, HTTPS enabled and
+Node 18+, verify that Serve port 443 is free and Funnel is disabled. Install
+once from the trusted checkout. Use a stable Node path for login sessions.
+
+```sh
+mkdir -p -m 700 ~/.local/share/n-ide/reports
+echo personal > ~/.local/share/n-ide/reports/mobile-enabled
+REPORT_NODE="$(command -v node)" node ai/skills/visualize/scripts/install-reports.mjs &&
+  /Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg --https=443 --set-path=/r http://127.0.0.1:49371
+```
+
+The login agent runs a copy of the HTTP handler on loopback. Serve supplies
+the owner identity and HTTPS. Only matching Tailscale users with the URL can
+read snapshots remotely. The owner login is shared across their devices.
+Keep the Mac awake, signed in and connected. The service stores individual
+HTML copies under `~/.local/share/n-ide/reports/html/` until removed. It
+does not serve checkout or scratch paths. Never publish sensitive inputs.
+Visualize, review, verification runs and drafts return a private link in chat
+or the Mac-only HTML path if delivery fails.
+
+To stop sharing, remove the local `mobile-enabled` flag, disable the dedicated
+route and unload the login agent.
+Keep the snapshots if you need the same links later. Remove the launch
+plist from LaunchAgents as well to prevent a restart at the next login.
+
+```sh
+/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --https=443 --set-path=/r off
+launchctl bootout "gui/$(id -u)/dev.n-ide.reports"
+```
 
 ### Herdr.app
 

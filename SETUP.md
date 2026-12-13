@@ -21,6 +21,19 @@ If unset, use the base configuration. If configured but inaccessible,
 preserve existing work settings and links, skip affected changes and
 report the problem. Never infer that a failed directory listing is empty.
 
+### Work profile for local reports
+
+On work Macs, create this marker even if the private repo is unavailable.
+Also create it whenever Fish defines `IDE_PRIVATE`, including an empty value.
+
+```fish
+mkdir -p "$HOME/.local/share/n-ide/reports/work-profile"
+```
+
+Keep the marker when disconnecting a private repo. It blocks mobile delivery
+for GUI apps and login agents that do not inherit Fish variables. Leave
+[mobile reports](README.md#private-mobile-reports) disabled during setup.
+
 ## Link rules
 
 1. Collect the available sources and choose one winner per destination
@@ -371,6 +384,9 @@ If the built-in footer persists after restarting Codex, open `/statusline`
 and select **Choose a status line provider** > **Tokyo Night**.
 
 ## Updating an existing machine
+
+Check the [work profile for local reports](#work-profile-for-local-reports)
+on work Macs and whenever `IDE_PRIVATE` is defined.
 
 After pulling changes into the Primary Worktree, linked file edits are
 already visible. Restart affected programs to reload settings. For added,
