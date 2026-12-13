@@ -253,7 +253,7 @@ In the root `floating` array of `layouts/rene.json`, add this entry:
 ## 8. Neovim integration (`herdr-nvim`)
 
 Link this repository's `nvim/` profile to `~/.config/nvim` as described in
-[Neovim](../README.md#9-neovim). If you instead install the profile under a custom
+[Neovim](../SETUP.md#9-neovim). If you instead install the profile under a custom
 `NVIM_APPNAME` (such as `~/.config/nvim-custom`), set the matching environment
 in `~/.config/herdr-nvim/config.toml`:
 
@@ -295,7 +295,7 @@ herdr-app check ~/.config/herdr-app/mods/herdr-nvim-header
 
 ## 9. Floating tools and pane zoom
 
-Install LazyGit with `brew install lazygit` (included in [Packages](../README.md#2-packages)).
+Install LazyGit with `brew install lazygit` (included in [Packages](../SETUP.md#2-packages)).
 Create `mods/floating-tools/` with `place` set to `none` in `mod.json` and
 add this entry to the `floating` array in `layouts/rene.json`:
 
