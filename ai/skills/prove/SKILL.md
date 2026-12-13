@@ -122,7 +122,7 @@ all ephemeral processes and local test state are cleaned up.
 ### 6. Deliver the mobile report
 
 After a verification run, including failed, blocked or partial results, the
-lead agent follows [private HTML delivery](../visualize/references/delivery.md).
+lead agent follows [private HTML delivery](../visualize/references/delivery.md) with `mode` set to `prove`.
 Use one item per check with status, expected vs observed behavior and sanitized
 relative evidence references. Keep raw artifacts local. End with a local HTML link by
 default and always on work machines. Only an opted-in personal Mac may

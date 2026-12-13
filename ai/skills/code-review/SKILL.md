@@ -94,7 +94,7 @@ estimated removable lines (for Ponytail), and tentative 1-5 score.
 ### 5. Deliver the mobile report
 
 For every completed review, including a clean or empty scope, the lead agent
-also follows [private HTML delivery](../visualize/references/delivery.md).
+also follows [private HTML delivery](../visualize/references/delivery.md) with `mode` set to `code-review`.
 Preserve the chat verdict, finding numbers, scores, tags, causes, fixes and
 citations in the report. Use one mobile item per finding, highest score first.
 For zero findings state the scope and remaining test gaps explicitly.
