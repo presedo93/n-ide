@@ -189,6 +189,20 @@ per-machine identity, signing keys, and optional private overrides in
 #   path = ~/.gitconfig.private
 ```
 
+Git requires an explicit identity (`user.useConfigOnly = true`). A global
+identity still applies to every repository that lacks an override. For a
+public repository, pin the intended identity from inside its checkout.
+Use your provider's no-reply address if you want to keep your email private.
+
+```bash
+git config --local user.name "Your Name"
+git config --local user.email "your-public-address@example.com"
+git var GIT_AUTHOR_IDENT
+git var GIT_COMMITTER_IDENT
+```
+
+Check both identities before committing. Keep the output private.
+
 ### 7. Rust
 
 Install rustup, `lld` (`ld64.lld` from [Packages](#2-packages)), and `kache`

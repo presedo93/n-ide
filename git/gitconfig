@@ -38,6 +38,9 @@
 [advice]
 	skippedCherryPicks = false
 
+[user]
+  useConfigOnly = true
+
 [commit]
   gpgsign = true
 
