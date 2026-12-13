@@ -82,6 +82,7 @@ Antigravity CLI and Pi.
   - `ponytail`: tunes session minimalism intensity (`ultra`, `full`, `lite`, `off`).
   - `worktree`: governs `wt` worktree creation, PR/MR checkouts, cleanup, `.scratch` linking, and flat-clone/sandbox fallbacks.
   - `code-explorer`: maps unfamiliar codebases with verified `file:line` citations.
+  - `visualize`: explicitly invoke `$visualize` to explore changes, flows and plans in offline bilingual HTML with SVG and PNG exports (Node 18+).
   - `scratch`: curates per-repo notes (`CONTEXT.md`, `GLOSSARY.md`, `VERIFICATION.md`) in the shared `.scratch/` store.
   - `prove`: runs empirical feature verification in an isolated verifier subagent and writes proof bundles to `.scratch/<NN>_<slug>/`.
   - `code-review`: runs a 4-lens parallel review panel (ponytail, spec/standards, correctness/tests, security) scored 1-5.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Visualize changes"
+  short_description: "Explore local bilingual diagrams and PR walkthroughs"
+policy:
+  allow_implicit_invocation: false
