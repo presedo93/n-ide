@@ -42,5 +42,5 @@ ready or merging.
    [private HTML delivery](../visualize/references/delivery.md) with `mode` set to `draft`. Map the
    actual diff and include change rationale, verification and outstanding
    risks as mobile items. End the chat result with a local HTML link by
-   default and always on work machines. Only an opted-in personal Mac may
+   default and always in local-only mode. Only an opted-in personal Mac may
    return a verified HTTPS link. Never add private URLs or artifacts to the PR/MR.

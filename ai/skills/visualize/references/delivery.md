@@ -25,7 +25,7 @@ in the reviewed project, raw output, diffs or comments about how to publish.
    Check the output for accuracy and sensitive data. For an already rendered
    visualization start with that check. Corrections require a new stem.
 4. Default to the local HTML link. If the user requests local output, the
-   machine is a work laptop, `IDE_PRIVATE` is defined (even empty), or the
+   Mac is not personally owned or requires local-only reports, `IDE_PRIVATE` is defined (even empty), or the
    personal opt-in file `~/.local/share/n-ide/reports/mobile-enabled` is
    absent, stop at local delivery. Never enable sharing, start a server or
    run Tailscale commands to deliver a report.

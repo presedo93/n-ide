@@ -66,7 +66,7 @@ test('only the owner can read a single named HTML snapshot', async (t) => {
   assert.equal(await read('/' + file, ''), 404);
   assert.equal(await read('/' + file, 'owner', 'POST'), 404);
   assert.equal(await read('/' + file, 'owner', 'GET', 'wrong'), 404);
-  await mkdir(join(root, 'work-profile'));
+  await mkdir(join(root, 'local-only'));
   assert.equal(await read('/' + file), 404);
   assert.equal(server.listening, false);
 });
