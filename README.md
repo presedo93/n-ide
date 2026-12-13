@@ -91,6 +91,37 @@ Antigravity CLI and Pi.
 - **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `<default-branch>/.scratch/`. Inside a **Sibling Worktree**, agents auto-repair `../<default-branch>/.scratch` and `.scratch -> ../<default-branch>/.scratch` if missing, falling back to `<git-root>/.scratch/` in standalone clones. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
 - **Glossary & wiki boundaries:** keep per-repo domain glossaries inside `.scratch/GLOSSARY.md` (never create a tracked root `GLOSSARY.md` unless explicitly asked); keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/master` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
 
+### Private mobile reports
+
+On a personal Mac with Tailscale.app, a signed-in user, HTTPS enabled and
+Node 18+, verify that Serve port 443 is free and Funnel is disabled. Install
+once from the trusted checkout. Use a stable Node path for login sessions.
+
+```sh
+ts=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+"$ts" serve status
+REPORT_NODE="$(command -v node)" node ai/skills/visualize/scripts/install-reports.mjs
+"$ts" serve --bg --https=443 --set-path=/r http://127.0.0.1:49371
+```
+
+The login agent runs a copy of the HTTP handler on loopback. Serve supplies
+the owner identity and HTTPS. Only matching Tailscale users with the URL can
+read snapshots remotely. The owner login is shared across their devices.
+Keep the Mac awake, signed in and connected. The service stores individual
+HTML copies under `~/.local/share/n-ide/reports/html/` until removed. It
+does not serve checkout or scratch paths. Never publish sensitive inputs.
+Visualize, review, verification runs and drafts return a private link in chat
+or the Mac-only HTML path if delivery fails.
+
+To stop sharing, disable the dedicated route and unload the login agent.
+Keep the snapshots if you need the same links later. Remove the launch
+plist from LaunchAgents as well to prevent a restart at the next login.
+
+```sh
+/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --https=443 --set-path=/r off
+launchctl bootout "gui/$(id -u)/dev.n-ide.reports"
+```
+
 ### Herdr.app
 
 Standard macOS desktop terminal (`Herdr.app 0.1.20` / `herdr-core 0.1.23`,
