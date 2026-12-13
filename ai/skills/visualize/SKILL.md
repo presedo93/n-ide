@@ -29,6 +29,7 @@ private payloads or unnecessary source excerpts.
    the template yourself. Inspect the result for legibility in both languages,
    overlapping routes and stale evidence. Fix the data and render again.
 4. Follow [private delivery](references/delivery.md) for the rendered report.
-   Always end with the verified mobile link when configured. Open the local
+   End with the local HTML link on work machines and by default. Only an
+   opted-in personal Mac may return a verified HTTPS link. Open the local
    file in the default browser on desktop unless asked otherwise. Skip opening
    the Mac browser for a known mobile or headless session.

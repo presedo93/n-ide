@@ -2,10 +2,15 @@ import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
+import { mobileEnabled } from './report-policy.mjs';
 
 export function reports(directory, host, login) {
   if (!host || !login) throw Error('Expected the Tailscale hostname and owner login');
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
+    if (!mobileEnabled()) {
+      server.close();
+      return res.writeHead(404, { Connection: 'close' }).end();
+    }
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -35,8 +40,9 @@ export function reports(directory, host, login) {
       await file?.close();
     }
   });
+  return server;
 }
 
-if (process.argv[2] === 'serve') {
+if (process.argv[2] === 'serve' && mobileEnabled()) {
   reports(...process.argv.slice(3)).listen(49371, '127.0.0.1');
 }

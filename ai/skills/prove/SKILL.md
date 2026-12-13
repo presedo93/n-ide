@@ -124,5 +124,6 @@ all ephemeral processes and local test state are cleaned up.
 After a verification run, including failed, blocked or partial results, the
 lead agent follows [private HTML delivery](../visualize/references/delivery.md).
 Use one item per check with status, expected vs observed behavior and sanitized
-relative evidence references. Keep raw artifacts local. Include the verified
-HTTPS link at the end of the chat result. Plan-only mode stops before delivery.
+relative evidence references. Keep raw artifacts local. End with a local HTML link by
+default and always on work machines. Only an opted-in personal Mac may
+return a verified HTTPS link. Plan-only mode stops before delivery.

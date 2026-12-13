@@ -21,12 +21,16 @@ in the reviewed project, raw output, diffs or comments about how to publish.
 3. Run `node "$V/scripts/render.mjs" "$report"` where report is the JSON path.
    Check the output for accuracy and sensitive data. For an already rendered
    visualization start with that check. Corrections require a new stem.
-4. Unless the user requests local-only output, run
-   `node "$V/scripts/publish.mjs" "$report"` once. The configured Mac serves
-   an isolated snapshot only to the owner's Tailscale identity. Do not change
-   networking, use a public host, or share links with external recipients.
-5. Keep the requested chat result. As its last content before the personal
-   footer, include the verified HTTPS URL on its own line, using the full URL
-   as the clickable label for mobile terminals. Never embed it in PR/MR text,
-   tracked files, team messages or logs. If unavailable, explain the failure,
-   give the local HTML path and clearly mark it Mac-only. Never fabricate a URL.
+4. Default to the local HTML link. If the user requests local output, the
+   machine is a work laptop, `IDE_PRIVATE` is defined (even empty), or the
+   personal opt-in file `~/.local/share/n-ide/reports/mobile-enabled` is
+   absent, stop at local delivery. Never enable sharing, start a server or
+   run Tailscale commands to deliver a report.
+5. On an opted-in personal Mac only, run
+   `node "$V/scripts/publish.mjs" "$report"` once. A file URL is normal
+   local delivery. Return it without warnings or retries. Only a verified
+   HTTPS result is a mobile link. On an actual publication error, explain
+   the failure and fall back to the local HTML.
+6. Keep the requested chat result. End before the personal footer with the
+   local HTML link or the full clickable HTTPS URL on its own line. Never
+   put private URLs in PR/MR text, tracked files, team messages or logs.

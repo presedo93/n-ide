@@ -41,5 +41,6 @@ ready or merging.
 6. **Mobile report**: After creating the draft, follow
    [private HTML delivery](../visualize/references/delivery.md). Map the
    actual diff and include change rationale, verification and outstanding
-   risks as mobile items. Return the verified HTTPS link at the end of the
-   chat result only. Never add private URLs or artifacts to the PR/MR.
+   risks as mobile items. End the chat result with a local HTML link by
+   default and always on work machines. Only an opted-in personal Mac may
+   return a verified HTTPS link. Never add private URLs or artifacts to the PR/MR.

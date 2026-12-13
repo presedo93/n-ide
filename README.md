@@ -93,15 +93,24 @@ Antigravity CLI and Pi.
 
 ### Private mobile reports
 
+HTML reports are local by default. Never enable sharing on a work laptop.
+A defined `IDE_PRIVATE` (even empty or pointing to a missing path) overrides
+the personal opt-in. The scripts also check Fish universal variables.
+The [work profile setup](SETUP.md#work-profile-for-local-reports) creates a persistent
+`~/.local/share/n-ide/reports/work-profile` directory. This blocks sharing
+even for GUI processes without the variable and survives unsetting it.
+The report service checks again on each request and stops on denial.
+Neither setup nor rendering enables mobile delivery.
+
 On a personal Mac with Tailscale.app, a signed-in user, HTTPS enabled and
 Node 18+, verify that Serve port 443 is free and Funnel is disabled. Install
 once from the trusted checkout. Use a stable Node path for login sessions.
 
 ```sh
-ts=/Applications/Tailscale.app/Contents/MacOS/Tailscale
-"$ts" serve status
-REPORT_NODE="$(command -v node)" node ai/skills/visualize/scripts/install-reports.mjs
-"$ts" serve --bg --https=443 --set-path=/r http://127.0.0.1:49371
+mkdir -p -m 700 ~/.local/share/n-ide/reports
+echo personal > ~/.local/share/n-ide/reports/mobile-enabled
+REPORT_NODE="$(command -v node)" node ai/skills/visualize/scripts/install-reports.mjs &&
+  /Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg --https=443 --set-path=/r http://127.0.0.1:49371
 ```
 
 The login agent runs a copy of the HTTP handler on loopback. Serve supplies
@@ -113,7 +122,8 @@ does not serve checkout or scratch paths. Never publish sensitive inputs.
 Visualize, review, verification runs and drafts return a private link in chat
 or the Mac-only HTML path if delivery fails.
 
-To stop sharing, disable the dedicated route and unload the login agent.
+To stop sharing, remove the local `mobile-enabled` flag, disable the dedicated
+route and unload the login agent.
 Keep the snapshots if you need the same links later. Remove the launch
 plist from LaunchAgents as well to prevent a restart at the next login.
 

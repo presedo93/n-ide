@@ -98,4 +98,5 @@ also follows [private HTML delivery](../visualize/references/delivery.md).
 Preserve the chat verdict, finding numbers, scores, tags, causes, fixes and
 citations in the report. Use one mobile item per finding, highest score first.
 For zero findings state the scope and remaining test gaps explicitly.
-Return the verified HTTPS link at the end of the chat result.
+End with a local HTML link on work machines and by default. Only an
+opted-in personal Mac may return a verified HTTPS link.
