@@ -30,12 +30,19 @@ Run `wt config show` in the target repository. Check that the loaded
 `pre-switch` checks the primary directory and `pre-start` links `.scratch`.
 Check for project overrides. A missing user config can still exit zero.
 
-If the user config is missing, resolve this skill's symlink and use
-`../../../git/worktrunk.toml` relative to the real skill directory in
-`n-ide`. Set `WORKTRUNK_CONFIG_PATH` to that file for both the check and
-the switch. If unavailable or overridden, preserve existing settings and
-pass `--path <absolute-sibling-path>` to `wt switch` for this checkout.
-Verify the resulting path and `.scratch` link before editing.
+If the configuration is missing or differs, report the discrepancy and
+leave global settings unchanged. For this checkout only:
+
+1. Get the primary path with `wt step eval '{{ primary_worktree_path }}'`.
+   Check its basename against `wt step eval '{{ default_branch | sanitize }}'`.
+   For a mismatch, follow the flat-clone safeguard below.
+2. Resolve the target branch name first, including for PRs and MRs. Append
+   its sanitized name (`feat/login` becomes `feat-login`) to the primary
+   worktree's parent directory. Pass that absolute path as a single
+   `--path` argument to `wt switch`.
+3. Verify the sibling path with `git worktree list` and check that
+   `.scratch` resolves to the primary Scratch Store. Apply the missing-link
+   fallback below if needed.
 
 ## Non-Interactive Agent Commands
 
