@@ -284,6 +284,92 @@ The last matching source wins.
 The Pi scratch wiki defaults to `wiki/` inside `n-ide/master` (gitignored).
 Set `PI_SCRATCH_WIKI_DIR` to store it elsewhere.
 
+#### Tokyo Night status line for AI CLIs
+
+`gpt-6.3 (astra) - medium ████░░░░░░ 84,000 tokens (42%)`
+
+The model and reasoning level come first. The bar, token count and percentage
+show how much context the current conversation uses. The count can drop after
+compaction. Each CLI supplies its own percentage, which may reflect its
+auto-compaction threshold. A question mark means the value is unavailable.
+
+Configure the footer for each installed CLI from the Primary Worktree.
+Skip matching settings. Preserve custom status lines and report any
+conflicts. Codex, Claude Code and Antigravity share a
+[Python 3 script](ai/statusline/tokyo.py#L21-L72) that uses only the standard
+library. Pi uses a [footer extension](ai/statusline/pi.ts#L8-L32).
+
+##### Claude Code and Antigravity CLI
+
+Run `echo "$PWD/ai/statusline/tokyo.py"` in Fish. Replace
+`/absolute/path/to/tokyo.py` below with the printed path. Merge the
+`statusLine` key into each CLI's settings, keeping any unrelated keys.
+
+[Claude Code](https://code.claude.com/docs/en/statusline) in `~/.claude/settings.json`
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python3 -I '/absolute/path/to/tokyo.py' claude"
+  }
+}
+```
+
+[Antigravity CLI](https://antigravity.google/docs/cli/statusline/) in
+`~/.gemini/antigravity-cli/settings.json`
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python3 -I '/absolute/path/to/tokyo.py' agy"
+  }
+}
+```
+
+Both commands use the current input count, including cache reads and writes.
+They read the CLI's JSON payload directly and never open the transcript.
+
+##### Pi
+
+Follow the [link rules](#link-rules) to link `ai/statusline/pi.ts` to
+`~/.pi/agent/extensions/tokyo-night.ts`. Pi loads the
+[extension](https://docs.pi.dev/latest/extensions) at startup and replaces
+the built-in footer. Tested with Pi 1.10.0.
+
+##### Codex CLI
+
+Use `command codex` to bypass the Fish alias. Check that the CLI lists the
+experimental feature and inspect the provider registration (tested with
+Codex CLI 0.177.4).
+
+```fish
+command codex features list | grep tui_extensions_statusline
+command codex mcp get tokyo-night
+```
+
+If the feature is available and the provider is missing, register it once.
+
+```fish
+command codex mcp add tokyo-night -- (command -s python3) -I -u "$PWD/ai/statusline/tokyo.py"
+```
+
+Merge these keys into `~/.codex/config.toml`. Reuse existing tables and keep
+your built-in `status_line` list as a fallback.
+
+```toml
+[features]
+tui_extensions_statusline = true
+
+[tui]
+status_line_provider = { server = "tokyo-night", tool = "statusline" }
+status_line_use_colors = true
+```
+
+If the built-in footer persists after restarting Codex, open `/statusline`
+and select **Choose a status line provider** > **Tokyo Night**.
+
 ## Updating an existing machine
 
 After pulling changes into the Primary Worktree, linked file edits are
@@ -291,6 +377,8 @@ already visible. Restart affected programs to reload settings. For added,
 removed or renamed sources, new agents or changed overrides, repeat the
 [link rules](#link-rules) for the affected sections and verify the result.
 Check for missing packages before installing anything. Skip bootstrap.
+For a new CLI or a changed provider path, revisit the
+[status line](#tokyo-night-status-line-for-ai-clis) settings.
 Finish with [Verification](#verification).
 
 Refresh upstream skills only when requested. Check the cached repository's
@@ -363,4 +451,10 @@ set -l rust_rc $status; rm -rf $rust_tmp; test $rust_rc -eq 0
 For each installed agent, compare the rules link and every expected skill
 link with the winning source. Check Fish functions the same way. Confirm
 that private overrides win and that a second inspection proposes no changes.
+
+For each configured status line, restart the CLI and check the model and
+reasoning level. Send a prompt and check that the token count updates.
+Each filled block represents roughly 10% of the context window. If colors
+are missing, check `NO_COLOR` and try a true-color terminal.
+
 Report changed paths, skipped optional steps, conflicts and failed checks.

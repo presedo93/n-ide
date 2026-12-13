@@ -30,7 +30,7 @@ You can also ask a coding agent directly.
 | [fish/](fish/) | Shell startup and Starship prompt |
 | [git/](git/) | Git, Delta, LazyGit and Worktrunk |
 | [rust/](rust/) | Shared Cargo settings |
-| [ai/](ai/) | Agent rules and public skills |
+| [ai/](ai/) | Agent rules, public skills and status line |
 | [herdr/](herdr/README.md) | Terminal setup and keybindings |
 | [nvim/](nvim/README.md) | Editor configuration and workflows |
 
@@ -70,7 +70,10 @@ from each checkout and survive removal of a sibling.
 ### AI
 
 Global rules live in `ai/AGENTS.md`. See [AI setup](SETUP.md#11-ai)
-for agent destinations and skill installation.
+for agent destinations and skill installation. The
+[Tokyo Night status line](SETUP.md#tokyo-night-status-line-for-ai-clis)
+shows the model, reasoning level and context usage in Claude Code, Codex,
+Antigravity CLI and Pi.
 
 - **Skill precedence** from lowest to highest is Matt Pocock, public, then private.
   Global rules in `ai/AGENTS.md` take precedence over upstream skill instructions
