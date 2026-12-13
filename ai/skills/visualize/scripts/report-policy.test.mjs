@@ -26,23 +26,13 @@ test('local delivery never calls external programs or starts a listener without 
       { env: { HOME: home, ...env }, encoding: 'utf8', timeout: 5000 },
     );
   const input = join(home, 'offline.json');
-  const pair = ['Plan', 'Plan'];
   await writeFile(
     input,
     JSON.stringify({
       revision: 'test',
-      title: pair,
-      summary: pair,
-      views: [
-        {
-          title: pair,
-          nodes: [
-            { id: 'a', at: [0, 0], kind: 'proposed', change: 'added', label: 'A', detail: pair, refs: [] },
-          ],
-          edges: [],
-          steps: [{ node: 'a', text: pair }],
-        },
-      ],
+      title: 'Plan',
+      summary: 'Plan',
+      sections: [{ type: 'flow', title: 'Plan', nodes: [{ id: 'a', kind: 'proposed', label: 'A' }] }],
     }),
   );
   const rendered = run({ IDE_PRIVATE: '' }, 'render.mjs', input);
