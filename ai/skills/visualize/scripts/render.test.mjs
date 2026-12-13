@@ -37,3 +37,17 @@ test('rejects broken, ungrounded and cross-version diagrams', () => {
     assert.throws(() => validate(data));
   }
 });
+
+test('checks optional bilingual annotations and measured diff counts', () => {
+  const data = structuredClone(report);
+  data.diff = { files: 1, insertions: 0, deletions: 3 };
+  data.views[0].nodes[0].note = pair;
+  data.views[0].edges[0].label = ['On error', 'Si falla'];
+  validate(data);
+  assert.throws(() => validate({ ...data, diff: { ...data.diff, files: -1 } }));
+  data.views[0].edges[0].label = ['On error'];
+  assert.throws(() => validate(data));
+  delete data.views[0].edges[0].label;
+  data.views[0].nodes[0].note = ['Only English'];
+  assert.throws(() => validate(data));
+});

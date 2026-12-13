@@ -27,6 +27,12 @@ export function validate(data) {
   pair(data.title);
   pair(data.summary);
   text(data.revision);
+  if ('diff' in data) {
+    for (const key of ['files', 'insertions', 'deletions']) {
+      const n = data.diff[key];
+      assert(Number.isSafeInteger(n) && n >= 0, 'Invalid diff count: ' + key);
+    }
+  }
   for (const view of list(data.views)) {
     pair(view.title);
     const nodes = new Map();
@@ -57,11 +63,25 @@ export function validate(data) {
         );
       }
       if ('beforeDetail' in node) pair(node.beforeDetail);
+      if ('note' in node) {
+        pair(node.note);
+        assert(
+          node.note.every((s) => s.length <= 38),
+          'Shorten note for ' + node.id,
+        );
+      }
       pair(node.detail);
       evidence(node);
     }
     for (const edge of list(view.edges, 0)) {
       evidence(edge);
+      if ('label' in edge) {
+        pair(edge.label);
+        assert(
+          edge.label.every((s) => s.length <= 14),
+          'Shorten edge label',
+        );
+      }
       assert(edge.from !== edge.to && nodes.has(edge.from) && nodes.has(edge.to), 'Invalid edge endpoints');
       for (const id of [edge.from, edge.to]) {
         const { change } = nodes.get(id);

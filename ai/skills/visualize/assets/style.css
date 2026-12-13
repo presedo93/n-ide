@@ -1,31 +1,41 @@
 :root {
   color-scheme: light;
-  --bg: #f4f6fa;
+  --bg: #f7f8fc;
   --panel: #fff;
   --ink: #19273e;
   --muted: #54637a;
   --line: #dce1ea;
-  --accent: #4053cd;
+  --accent: #6441d9;
   --added: #067450;
   --removed: #c63649;
   --modified: #a45106;
   --renamed: #1765c2;
   --indirect: #8443ba;
   --context: var(--muted);
+  --violet: #7041de;
+  --ocean: #086bbb;
+  --pink: #bb3377;
+  --teal: #007f79;
+  --gold: #ab5200;
 }
 :root.dark {
   color-scheme: dark;
-  --bg: #10141e;
-  --panel: #191f2c;
+  --bg: #10111b;
+  --panel: #191b29;
   --ink: #edf2ff;
   --muted: #adbcd1;
   --line: #323d51;
-  --accent: #a9b5ff;
+  --accent: #b89bff;
   --added: #5cdbad;
   --removed: #ff8995;
   --modified: #ffb866;
   --renamed: #7bbaff;
   --indirect: #d2a0ff;
+  --violet: #bd9aff;
+  --ocean: #6bc8ff;
+  --pink: #ff8ebc;
+  --teal: #52e0ca;
+  --gold: #ffba71;
 }
 * {
   box-sizing: border-box;
@@ -40,7 +50,7 @@ body {
   overflow-wrap: anywhere;
 }
 header,
-strong,
+header strong,
 nav,
 .bar,
 #versions,
@@ -55,7 +65,7 @@ header {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
-strong {
+header strong {
   margin-right: auto;
   letter-spacing: -0.7px;
   font-size: 19px;
@@ -66,7 +76,7 @@ code {
 }
 main {
   width: min(92%, 1480px);
-  margin: 32px auto;
+  margin: 24px auto 44px;
 }
 h1,
 h2 {
@@ -108,11 +118,11 @@ select:hover,
   outline: 2px solid var(--accent);
 }
 nav {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(280px, 26%, 370px);
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 29%, 395px);
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -132,15 +142,17 @@ section:fullscreen {
   padding: 12px;
 }
 #versions,
-#plus {
+#counts {
   margin-right: auto;
 }
 #canvas {
   position: relative;
   flex: 1;
-  min-height: clamp(340px, 48vh, 660px);
+  min-height: clamp(340px, 44vh, 600px);
   background:
-    radial-gradient(var(--line) 0.9px, transparent 1px) 0 0/18px 18px,
+    radial-gradient(var(--line) 0.8px, transparent 1px) 0 0/18px 18px,
+    radial-gradient(ellipse at 10% 5%, color-mix(in srgb, var(--violet) 9%, transparent), transparent 65%),
+    radial-gradient(ellipse at 90% 95%, color-mix(in srgb, var(--teal) 8%, transparent), transparent 60%),
     var(--bg);
   overflow: hidden;
 }
@@ -155,9 +167,9 @@ section:fullscreen {
   cursor: pointer;
 }
 aside {
-  padding: 20px;
+  padding: 24px;
   border-left: 1px solid var(--line);
-  max-height: 70vh;
+  max-height: max(460px, 58vh);
   overflow: auto;
 }
 aside button,
@@ -186,7 +198,198 @@ footer {
 #caption {
   flex: 1 1 270px;
 }
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4%;
+}
+#summary {
+  max-width: 78ch;
+}
+#revision,
+#counter {
+  font:
+    600 12px ui-monospace,
+    monospace;
+}
+#metrics {
+  display: flex;
+  gap: 24px;
+  padding-right: 2%;
+  text-align: right;
+}
+#metrics b {
+  display: block;
+  font: 700 27px/1.2 system-ui;
+  letter-spacing: -0.04em;
+}
+#metrics span,
+#counts {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+#save,
+#play {
+  background: #6d46e5;
+  color: white;
+  border: 1px solid #6d46e5;
+}
+#save option {
+  background: var(--panel);
+  color: var(--ink);
+}
+nav button,
+#versions button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+nav button {
+  border-radius: 0;
+  padding: 6px 2px;
+  margin-right: 20px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+}
+nav button[aria-pressed='true'] {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#versions:not(:empty) {
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 9px;
+  gap: 1px;
+}
+#versions button[aria-pressed='true'] {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 1px 5px #0f173322;
+}
+#versions button {
+  min-height: 28px;
+  padding: 5px 10px;
+}
+#reset {
+  border: 0;
+  color: var(--accent);
+}
+aside strong {
+  display: block;
+  color: var(--tone);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  white-space: pre-wrap;
+}
+aside h2 {
+  font-size: 24px;
+  margin-top: 12px;
+}
+aside .before {
+  color: var(--removed);
+}
+aside .after {
+  color: var(--added);
+}
+aside p {
+  font-size: 14px;
+  color: var(--ink);
+  margin: 5px 0 15px;
+}
+aside code {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 7px 10px;
+  border-radius: 5px;
+}
+aside code + p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 16px 0;
+}
+#guide {
+  margin-top: 30px;
+}
+#guide h2 {
+  margin-bottom: 14px;
+}
+#guide button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30px minmax(140px, 20%) 1fr minmax(150px, 27%);
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 15px 8px;
+  background: transparent;
+}
+#guide button:hover,
+#guide [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--tone) 8%, var(--panel));
+  color: var(--ink);
+}
+#guide b {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  text-align: center;
+  padding: 6px 0;
+  border-radius: 7px;
+}
+#guide span {
+  font-weight: 450;
+  font-size: 14px;
+}
+#guide code {
+  color: var(--muted);
+  font:
+    12px ui-monospace,
+    monospace;
+  text-align: right;
+}
 @media (max-width: 850px) {
+  .intro {
+    display: block;
+  }
+  #metrics {
+    text-align: left;
+    margin-bottom: 16px;
+    gap: 28px;
+  }
+  #metrics b {
+    font-size: 22px;
+  }
+  #guide button {
+    grid-template-columns: 30px 1fr;
+    gap: 6px 12px;
+  }
+  #guide span,
+  #guide code {
+    grid-column: 2;
+    text-align: left;
+  }
+  #counts {
+    font-size: 11px;
+  }
+  #versions button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  #filter {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  #reset {
+    padding: 4px;
+  }
+
   section {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -207,6 +410,6 @@ footer {
     padding: 6px 8px;
   }
   #canvas {
-    min-height: 310px;
+    min-height: 245px;
   }
 }

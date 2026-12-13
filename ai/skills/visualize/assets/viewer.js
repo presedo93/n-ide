@@ -114,6 +114,9 @@ function svg(parent, name, attrs, value) {
   return el;
 }
 
+const tones = ['violet', 'ocean', 'pink', 'teal', 'gold'];
+const number = (node) => String(view.nodes.indexOf(node) + 1).padStart(2, '0');
+const tone = (node) => color(tones[view.nodes.indexOf(node) % tones.length]);
 const center = (n) => [140 + n.at[0] * 314, 88 + n.at[1] * 166];
 function bounds() {
   const points = view.nodes.map(center);
@@ -153,7 +156,8 @@ function draw(path) {
     const endX = u - dx * inset,
       endY = v - dy * inset;
     const active = path ? path.links.has(edge) : filter ? filter === edge.change : true;
-    const stroke = color(edge.change);
+    const stroke =
+      edge.change === 'context' ? tone(view.nodes.find((n) => n.id === edge.from)) : color(edge.change);
     const line = svg(map, 'g', { opacity: active ? 1 : 0.16 });
     svg(line, 'title', {}, [t(changes[edge.change]), t(kinds[edge.kind]), ...edge.refs].join(' · '));
     svg(line, 'line', {
@@ -165,6 +169,30 @@ function draw(path) {
       'stroke-width': path && active ? 4 : 2,
       'stroke-dasharray': edge.kind === 'verified' ? 'none' : edge.kind === 'inferred' ? '7 5' : '2 5',
     });
+    if (edge.label) {
+      const tag = svg(line, 'g', { transform: 'translate(' + (x + u) / 2 + ' ' + (y + v) / 2 + ')' });
+      const text = svg(
+        tag,
+        'text',
+        {
+          'font-family': 'system-ui',
+          'text-anchor': 'middle',
+          y: 3,
+          'font-size': 10,
+          'font-weight': 650,
+          fill: stroke,
+        },
+        t(edge.label),
+      );
+      const width = Math.min(82, text.getComputedTextLength() + 12);
+      if (text.getComputedTextLength() > width - 12) {
+        text.setAttribute('textLength', width - 12);
+        text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      }
+      tag.prepend(
+        svg(tag, 'rect', { x: -width / 2, y: -10, width, height: 20, rx: 6, fill: color('panel') }),
+      );
+    }
     svg(line, 'path', {
       d: 'M0 0 L-11 -5 V5 Z',
       fill: stroke,
@@ -192,39 +220,48 @@ function draw(path) {
         map.querySelector('[aria-pressed=true]').focus();
       }
     };
-    svg(g, 'title', {}, t(node.detail));
-    const stroke = color(node.change);
-    if (selected)
-      svg(g, 'rect', {
-        x: -115,
-        y: -58,
-        width: 230,
-        height: 116,
-        rx: 16,
-        fill: color('accent'),
-        opacity: 0.22,
-      });
+    const previous = version === 'before' && node.beforeDetail;
+    svg(g, 'title', {}, t(previous || node.detail));
+    const ink = tone(node);
+    const frame = { x: -110, y: -53, width: 220, height: 106, rx: 13 };
+    if (selected) svg(g, 'rect', { ...frame, fill: 'none', stroke: ink, 'stroke-width': 9, opacity: 0.18 });
+    svg(g, 'rect', { ...frame, fill: color('panel') });
     svg(g, 'rect', {
-      x: -110,
-      y: -53,
-      width: 220,
-      height: 106,
-      rx: 12,
-      fill: color('panel'),
-      stroke,
-      'stroke-width': selected ? 3 : 1.5,
-      'stroke-dasharray': node.change === 'removed' ? '6 4' : 'none',
+      ...frame,
+      fill: ink,
+      'fill-opacity': dark ? 0.13 : 0.085,
+      stroke: ink,
+      'stroke-opacity': selected ? 1 : 0.4,
+      'stroke-width': selected ? 2 : 1,
+      'stroke-dasharray': node.change === 'removed' ? '5 4' : 'none',
     });
-    const write = (value, y, size, fill) => {
-      const text = svg(g, 'text', { x: -95, y, 'font-size': size, 'font-weight': 600, fill }, value);
-      if (text.getComputedTextLength() > 190) {
-        text.setAttribute('textLength', 190);
+    svg(g, 'rect', { x: -96, y: -41, width: 26, height: 20, rx: 6, fill: ink });
+    svg(
+      g,
+      'text',
+      { x: -83, y: -27, 'text-anchor': 'middle', fill: color('panel'), 'font-size': 11, 'font-weight': 750 },
+      number(node),
+    );
+    const write = (value, y, size, fill, limit = 192) => {
+      const text = svg(
+        g,
+        'text',
+        { x: -96, y, 'font-size': size, 'font-weight': size > 14 ? 700 : 500, fill },
+        value,
+      );
+      if (text.getComputedTextLength() > limit) {
+        text.setAttribute('textLength', limit);
         text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
       }
+      return text;
     };
-    write(t(changes[node.change]), -26, 13, stroke);
-    write(label(node), 6, 18, color('ink'));
-    write(t(kinds[node.kind]), 34, 13, color('muted'));
+    const status = node.change === 'context' ? t(kinds[node.kind]) : t(changes[node.change]);
+    const badge = write(status, -27, 11, node.change === 'context' ? ink : color(node.change), 154);
+    badge.setAttribute('x', 96);
+    badge.setAttribute('text-anchor', 'end');
+    write(label(node), 7, 17, color('ink'));
+    const note = node.note && !previous ? t(node.note) : node.refs.length + t(' sources| fuentes');
+    write(node.kind === 'verified' ? note : t(kinds[node.kind]) + ' · ' + note, 32, 12, color('muted'));
   }
 }
 
@@ -233,14 +270,17 @@ function details(path) {
   panel.replaceChildren();
   const node = nodes().find((n) => n.id === focus);
   if (node) {
-    add(panel, 'code', t(changes[node.change]) + ' · ' + t(kinds[node.kind]));
+    panel.style.setProperty('--tone', tone(node));
+    add(panel, 'strong', number(node) + '  /  ' + t(changes[node.change]) + '  ·  ' + t(kinds[node.kind]));
+
     add(panel, 'h2', label(node));
     if (node.beforeDetail && version !== 'after') {
-      add(panel, 'h3', t(versions.before));
+      add(panel, 'h3', t(versions.before)).className = 'before';
       add(panel, 'p', t(node.beforeDetail));
-      if (version === 'compare') add(panel, 'h3', t(versions.after));
+      if (version === 'compare') add(panel, 'h3', t(versions.after)).className = 'after';
     }
     if (!node.beforeDetail || version !== 'before') add(panel, 'p', t(node.detail));
+    if (node.refs.length) add(panel, 'h3', t('Evidence|Evidencia') + ' · ' + node.refs.length);
     for (const ref of node.refs) add(panel, 'code', ref);
     if (
       edges().length &&
@@ -296,8 +336,63 @@ function details(path) {
       }
     }
   }
+  if (node) return;
   add(panel, 'h3', t('Explore components|Explorar componentes'));
   for (const n of nodes()) button(panel, label(n), () => selectNode(n.id), n === node);
+}
+
+function overview() {
+  const metrics = $('#metrics');
+  metrics.replaceChildren();
+  const items = [...nodes(), ...edges()];
+  const refs = new Set(items.flatMap((item) => item.refs));
+  const stats = report.diff
+    ? [
+        [report.diff.files, report.diff.files === 1 ? t('File|Archivo') : t('Files|Archivos'), 'violet'],
+        [
+          '+' + report.diff.insertions,
+          report.diff.insertions === 1 ? t('Insertion|Adición') : t('Insertions|Adiciones'),
+          'added',
+        ],
+        [
+          '−' + report.diff.deletions,
+          report.diff.deletions === 1 ? t('Deletion|Borrado') : t('Deletions|Borrados'),
+          'removed',
+        ],
+      ]
+    : [
+        [nodes().length, t('Nodes|Nodos'), 'violet'],
+        [edges().length, t('Links|Enlaces'), 'teal'],
+        [refs.size, t('Sources|Fuentes'), 'pink'],
+      ];
+  for (const [value, name, key] of stats) {
+    const metric = add(metrics, 'div', '');
+    add(metric, 'b', value).style.color = color(key);
+    add(metric, 'span', name);
+  }
+  $('#counts').textContent =
+    nodes().length + t(' nodes  ·  | nodos  ·  ') + edges().length + t(' links| enlaces');
+  const guide = $('#guide');
+  guide.replaceChildren();
+  add(guide, 'h2', t('Review guide|Guía de revisión'));
+  view.steps.forEach((item, i) => {
+    const node = view.nodes.find((n) => n.id === item.node);
+    const row = button(
+      guide,
+      '',
+      () => {
+        stop();
+        showStep(i);
+        $('section').scrollIntoView({ block: 'nearest' });
+      },
+      i === step,
+    );
+    row.style.setProperty('--tone', tone(node));
+    add(row, 'b', number(node));
+    add(row, 'strong', Array.isArray(node.label) ? t(node.label) : node.label);
+    add(row, 'span', t(item.text));
+    add(row, 'code', node.refs.at(-1) || t(kinds[node.kind]));
+  });
 }
 
 function render() {
@@ -367,12 +462,15 @@ function render() {
       render();
     },
   );
+  overview();
+  $('#filter').hidden = filters.length < 2;
   const path = trace();
   draw(path);
   details(path);
   $('#play').textContent = timer ? t('Pause|Pausar') : t('Play|Reproducir');
   $('#counter').textContent = step + 1 + ' / ' + view.steps.length;
-  $('#caption').textContent = step < 0 ? t('Guided walkthrough|Recorrido guiado') : t(view.steps[step].text);
+  const current = step < 0 ? view.steps.find((item) => item.node === focus) : view.steps[step];
+  $('#caption').textContent = current ? t(current.text) : t('Guided walkthrough|Recorrido guiado');
   try {
     history.replaceState(null, '', '#view=' + index + '&focus=' + focus);
   } catch {}
@@ -380,12 +478,16 @@ function render() {
 
 function advance(delta) {
   const count = view.steps.length;
-  step = ((step < 0 && delta < 0 ? 0 : step) + delta + count) % count;
+  showStep(((step < 0 && delta < 0 ? 0 : step) + delta + count) % count);
+}
+
+function showStep(i) {
+  step = i;
   focus = view.steps[step].node;
   version = 'compare';
   target = direction = filter = '';
   box = bounds();
-  if (step === count - 1) stop();
+  if (step === view.steps.length - 1) stop();
   render();
 }
 

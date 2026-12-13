@@ -52,3 +52,15 @@ Example structure with illustrative references only:
   Use detail and label for the new version. For a single snapshot use
   context and head references. Trace changed routes in Before or After
   to avoid mixing revisions.
+
+## Reading at a glance
+
+- Write a bilingual node `note` (up to 38 characters per language) describing
+  the concrete responsibility, constraint or result. Keep the label for the
+  name. When a branch depends on a condition, give its edge a short bilingual
+  `label` (up to 14 characters each). Check that labels fit between nodes.
+- For a complete git diff include top-level `"diff": {"files": 1,
+  "insertions": 22, "deletions": 1}` using actual shortstat counts for the
+  pinned range. Omit for partial evidence or non-diff reports.
+- The guide shows every story step with its node and last citation. Put the
+  key reference last. Explain what to verify and why, including test gaps.

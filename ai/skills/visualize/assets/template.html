@@ -8,23 +8,24 @@
 <style>@@style@@</style>
 </head>
 <body>
-<header><strong><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 4h6l6 12-3 6zm10 0h12L15 19l-3-6 2-4z"/></svg>visualize</strong>
+<header><strong><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path fill="#875afa" d="M1 4h6l6 12-3 6z"/><path fill="#16bfaa" d="M11 4h12L15 19l-3-6 2-4z"/></svg>visualize</strong>
 <button id="lang"></button><button id="theme"></button>
 <select id="save"><option value="" data-t="Export|Exportar"></option><option>SVG</option><option>PNG</option><option>HTML</option></select>
 </header>
 <main>
-<code id="revision"></code>
-<h1></h1><p id="summary"></p>
+<div class="intro"><div><code id="revision"></code>
+<h1></h1><p id="summary"></p></div><div id="metrics"></div></div>
 <nav id="views"></nav>
 <section>
 <div class="work">
 <div class="bar"><div id="versions"></div><select id="filter"></select><button id="full">⛶</button></div>
 <div id="canvas"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
-<div class="bar"><button id="minus">−</button><button id="fit"></button><button id="plus">+</button><button id="reset" data-t="Clear focus|Quitar foco"></button></div>
+<div class="bar"><span id="counts"></span><button id="minus">−</button><button id="fit"></button><button id="plus">+</button><button id="reset" data-t="Clear focus|Quitar foco"></button></div>
 </div>
 <aside></aside>
 <footer><button id="prev">‹</button><button id="play"></button><button id="next">›</button><code id="counter"></code><div id="caption" aria-live="polite"></div></footer>
 </section>
+<div id="guide"></div>
 </main>
 <script type="application/json" id="report">@@json@@</script>
 <script>@@script@@</script>
