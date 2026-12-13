@@ -27,6 +27,14 @@ export function validate(data) {
   pair(data.title);
   pair(data.summary);
   text(data.revision);
+  if ('items' in data) {
+    for (const item of list(data.items)) {
+      pair(item.status);
+      pair(item.title);
+      pair(item.detail);
+      list(item.refs, 0).forEach(text);
+    }
+  }
   if ('diff' in data) {
     for (const key of ['files', 'insertions', 'deletions']) {
       const n = data.diff[key];

@@ -64,3 +64,11 @@ test('accepts supported roles and requires both translations of a visible fact',
   item.fact.pop();
   assert.throws(() => validate(data));
 });
+
+test('validates bilingual mobile summaries and preserves plain text', async () => {
+  const item = { status: ['4/5', '4/5'], title: pair, detail: ['</script>', '<code>'], refs: ['src/a.ts:1'] };
+  const html = await render({ ...report, items: [item] });
+  assert.equal(html.match(/<script/g).length, 2);
+  assert.throws(() => validate({ ...report, items: [{ ...item, status: ['4/5'] }] }));
+  assert.throws(() => validate({ ...report, items: [{ ...item, refs: [null] }] }));
+});

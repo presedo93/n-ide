@@ -475,3 +475,50 @@ aside .component:hover {
     max-height: clamp(595px, calc(40vw + 115px), 875px);
   }
 }
+#items:not(:empty) {
+  margin: 8px 0 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#items details + details {
+  border-top: 1px solid var(--line);
+}
+#items summary {
+  cursor: pointer;
+  padding: 14px 16px;
+  font-weight: 650;
+}
+#items b {
+  color: var(--accent);
+  font:
+    700 13px ui-monospace,
+    monospace;
+  margin-right: 12px;
+}
+#items p,
+#items code {
+  display: block;
+  margin: 0 16px 14px;
+}
+#items code {
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  #items summary {
+    padding: 16px 12px;
+  }
+  #items span {
+    display: block;
+    margin-top: 6px;
+  }
+  #items p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  footer button,
+  aside button,
+  header button {
+    min-height: 44px;
+  }
+}
