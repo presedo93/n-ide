@@ -11,8 +11,8 @@ description: >-
 # Multi-Lens Code Review
 
 Read-only review of code changes using parallel blind subagents and a calibrated
-1-5 severity rubric. Never modify repository files unless explicitly asked to
-apply fixes afterward.
+1-5 severity rubric. Keep the reviewed files unchanged unless asked to apply fixes. The lead
+agent may write the untracked HTML report and its input.
 
 ## Modes
 
@@ -33,7 +33,7 @@ apply fixes afterward.
    - `branch` or fixed ref (default when clean on a non-default branch):
      `git diff --merge-base <base>` and `git log <base>..HEAD --oneline`.
    - `PR` or `MR`: `gh pr view` + `gh pr diff`, or `glab mr view` + `glab mr diff`.
-2. Exclude lockfiles and generated files. If the diff is empty, say so and stop.
+2. Exclude lockfiles and generated files. If the diff is empty, report the empty scope and skip to delivery.
 3. Gather repository context once: `AGENTS.md`, `CODING_STANDARDS.md`,
    `CONTRIBUTING.md`, `docs/agents/`, `docs/adr/`, `.scratch/CONTEXT.md`, and
    any originating spec, PRD, issue or PR description.
@@ -90,3 +90,12 @@ estimated removable lines (for Ponytail), and tentative 1-5 score.
    - **Fix**: minimal replacement or deletion.
 3. **Low-severity summary (Score 1-2)**: collapse to 1 short bullet per item
    (or a single count if more than 5 items, unless the user requested `--all`).
+
+### 5. Deliver the mobile report
+
+For every completed review, including a clean or empty scope, the lead agent
+also follows [private HTML delivery](../visualize/references/delivery.md).
+Preserve the chat verdict, finding numbers, scores, tags, causes, fixes and
+citations in the report. Use one mobile item per finding, highest score first.
+For zero findings state the scope and remaining test gaps explicitly.
+Return the verified HTTPS link at the end of the chat result.

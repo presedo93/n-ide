@@ -28,8 +28,7 @@ private payloads or unnecessary source excerpts.
    This validates and writes a sibling HTML file. Never interpolate data into
    the template yourself. Inspect the result for legibility in both languages,
    overlapping routes and stale evidence. Fix the data and render again.
-4. Open the validated file in the default browser (on macOS, `open "<absolute HTML path>"`)
-   unless asked otherwise. In headless environments return a link. Link the
-   HTML, identify the snapshot, and mention coverage gaps. HTML exports
-   include the complete report in both languages, even hidden views.
-   Keep all artifacts local. Never post, upload or attach them.
+4. Follow [private delivery](references/delivery.md) for the rendered report.
+   Always end with the verified mobile link when configured. Open the local
+   file in the default browser on desktop unless asked otherwise. Skip opening
+   the Mac browser for a known mobile or headless session.

@@ -118,3 +118,11 @@ all ephemeral processes and local test state are cleaned up.
 2. Update `.scratch/VERIFICATION.md`: promote newly proven reusable recipes
    (startup commands, ports, seeds, remote read-only smoke checks) and fix or
    remove stale entries immediately.
+
+### 6. Deliver the mobile report
+
+After a verification run, including failed, blocked or partial results, the
+lead agent follows [private HTML delivery](../visualize/references/delivery.md).
+Use one item per check with status, expected vs observed behavior and sanitized
+relative evidence references. Keep raw artifacts local. Include the verified
+HTTPS link at the end of the chat result. Plan-only mode stops before delivery.
