@@ -63,6 +63,18 @@ export function validate(data) {
         );
       }
       if ('beforeDetail' in node) pair(node.beforeDetail);
+      if ('role' in node)
+        assert(
+          ['input', 'action', 'decision', 'fallback', 'check', 'output'].includes(node.role),
+          'Invalid node role',
+        );
+      if ('fact' in node) {
+        pair(node.fact);
+        assert(
+          node.fact.every((s) => s.length <= 36),
+          'Shorten fact for ' + node.id,
+        );
+      }
       if ('note' in node) {
         pair(node.note);
         assert(

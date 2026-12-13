@@ -413,3 +413,65 @@ aside code + p {
     min-height: 245px;
   }
 }
+:root {
+  --cyan: #007692;
+}
+:root.dark {
+  --cyan: #56d9ef;
+  --ocean: #6aafff;
+  --violet: #b38aff;
+  --teal: #44e8b3;
+  --pink: #ff88c1;
+  --gold: #ffbf55;
+}
+aside h3:first-child {
+  margin-top: 0;
+}
+aside .component,
+aside .route {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  gap: 8px;
+  border: 0;
+  border-radius: 6px;
+  margin: 0;
+  padding: 7px 6px;
+  font-size: 13px;
+}
+aside .route {
+  margin-bottom: 5px;
+  background: color-mix(in srgb, var(--tone) 9%, var(--panel));
+  flex-wrap: wrap;
+}
+aside .route span {
+  font-weight: 500;
+  font-size: 12px;
+}
+aside .route strong,
+aside small {
+  margin-left: auto;
+}
+aside b {
+  color: var(--tone);
+  font:
+    700 12px ui-monospace,
+    monospace;
+}
+aside small {
+  color: var(--muted);
+}
+aside .route:hover,
+aside .component:hover {
+  background: color-mix(in srgb, var(--tone) 20%, var(--panel));
+  color: var(--ink);
+}
+@media (min-width: 851px) {
+  #canvas.dense {
+    min-height: clamp(480px, 40vw, 760px);
+  }
+  section:has(.dense) aside {
+    max-height: clamp(595px, calc(40vw + 115px), 875px);
+  }
+}

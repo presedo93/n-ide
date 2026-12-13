@@ -20,7 +20,7 @@ const hash = new URLSearchParams(location.hash.slice(1));
 let index = Number(hash.get('view'));
 if (!Number.isInteger(index) || !report.views[index]) index = 0;
 let view = report.views[index];
-let focus = view.nodes.find((n) => n.id === hash.get('focus'))?.id || view.nodes[0].id;
+let focus = view.nodes.find((n) => n.id === hash.get('focus'))?.id || '';
 let version = 'compare',
   filter = '',
   direction = '',
@@ -78,6 +78,7 @@ function selectNode(id) {
   stop();
   step = -1;
   focus = id;
+  if (!id || matchMedia('(max-width: 600px)').matches) box = focusBounds();
   target = direction = filter = '';
   render();
 }
@@ -114,15 +115,29 @@ function svg(parent, name, attrs, value) {
   return el;
 }
 
+const roles = {
+  input: ['violet', 'Input|Entrada', 'M2 9h12m-5-5 5 5-5 5M15 2h3v14h-3'],
+  action: ['ocean', 'Action|Acción', 'M2 4l5 5-5 5m7 0h8'],
+  decision: ['gold', 'Decision|Decisión', 'M9 1l8 8-8 8-8-8zM9 6v3m0 3v.1'],
+  fallback: ['pink', 'Fallback|Alternativa', 'M2 4h3q4 0 4 5t4 5h4m-4-4 4 4-4 4M9 9q0-5 5-5h3'],
+  check: ['cyan', 'Check|Control', 'M9 1l7 3v5q0 5-7 8-7-3-7-8V4zM5 9l3 3 5-6'],
+  output: ['teal', 'Result|Resultado', 'M2 9l5 5 9-10'],
+};
 const tones = ['violet', 'ocean', 'pink', 'teal', 'gold'];
 const number = (node) => String(view.nodes.indexOf(node) + 1).padStart(2, '0');
-const tone = (node) => color(tones[view.nodes.indexOf(node) % tones.length]);
-const center = (n) => [140 + n.at[0] * 314, 88 + n.at[1] * 166];
+const tone = (node) => color(roles[node.role]?.[0] ?? tones[view.nodes.indexOf(node) % tones.length]);
+const center = (n) => [142 + n.at[0] * 332, 89 + n.at[1] * 194];
 function bounds() {
   const points = view.nodes.map(center);
-  return [0, 0, Math.max(...points.map((p) => p[0])) + 140, Math.max(...points.map((p) => p[1])) + 88];
+  return [0, 0, Math.max(...points.map((p) => p[0])) + 142, Math.max(...points.map((p) => p[1])) + 89];
 }
-let box = bounds();
+function focusBounds() {
+  const node = nodes().find((n) => n.id === focus);
+  if (!node || !matchMedia('(max-width: 600px)').matches) return bounds();
+  const [x, y] = center(node);
+  return [x - 162, y - 106, 324, 212];
+}
+let box = focusBounds();
 function pan(next) {
   box = next;
   map.setAttribute('viewBox', box.join(' '));
@@ -130,6 +145,7 @@ function pan(next) {
 
 function draw(path) {
   map.replaceChildren();
+  $('#canvas').classList.toggle('dense', bounds()[3] > 420);
   if (!nodes().length) {
     const [, , width, height] = bounds();
     svg(
@@ -152,7 +168,7 @@ function draw(path) {
       [u, v] = positions.get(edge.to);
     const dx = u - x,
       dy = v - y;
-    const inset = 1 / Math.max(Math.abs(dx) / 110, Math.abs(dy) / 53);
+    const inset = 1 / Math.max(Math.abs(dx) / 120, Math.abs(dy) / 68);
     const endX = u - dx * inset,
       endY = v - dy * inset;
     const active = path ? path.links.has(edge) : filter ? filter === edge.change : true;
@@ -178,13 +194,13 @@ function draw(path) {
           'font-family': 'system-ui',
           'text-anchor': 'middle',
           y: 3,
-          'font-size': 10,
+          'font-size': 11,
           'font-weight': 650,
           fill: stroke,
         },
         t(edge.label),
       );
-      const width = Math.min(82, text.getComputedTextLength() + 12);
+      const width = Math.min(72, text.getComputedTextLength() + 12);
       if (text.getComputedTextLength() > width - 12) {
         text.setAttribute('textLength', width - 12);
         text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
@@ -223,51 +239,55 @@ function draw(path) {
     const previous = version === 'before' && node.beforeDetail;
     svg(g, 'title', {}, t(previous || node.detail));
     const ink = tone(node);
-    const frame = { x: -110, y: -53, width: 220, height: 106, rx: 13 };
-    if (selected) svg(g, 'rect', { ...frame, fill: 'none', stroke: ink, 'stroke-width': 9, opacity: 0.18 });
+    const frame = { x: -120, y: -68, width: 240, height: 136, rx: 13 };
+    if (selected) svg(g, 'rect', { ...frame, fill: 'none', stroke: ink, 'stroke-width': 10, opacity: 0.27 });
     svg(g, 'rect', { ...frame, fill: color('panel') });
     svg(g, 'rect', {
       ...frame,
       fill: ink,
-      'fill-opacity': dark ? 0.13 : 0.085,
+      'fill-opacity': dark ? 0.14 : 0.08,
       stroke: ink,
-      'stroke-opacity': selected ? 1 : 0.4,
+      'stroke-opacity': selected ? 1 : 0.64,
       'stroke-width': selected ? 2 : 1,
       'stroke-dasharray': node.change === 'removed' ? '5 4' : 'none',
     });
-    svg(g, 'rect', { x: -96, y: -41, width: 26, height: 20, rx: 6, fill: ink });
-    svg(
-      g,
-      'text',
-      { x: -83, y: -27, 'text-anchor': 'middle', fill: color('panel'), 'font-size': 11, 'font-weight': 750 },
-      number(node),
-    );
-    const write = (value, y, size, fill, limit = 192) => {
-      const text = svg(
-        g,
-        'text',
-        { x: -96, y, 'font-size': size, 'font-weight': size > 14 ? 700 : 500, fill },
-        value,
-      );
+    svg(g, 'path', { d: 'M-120 -34V-55Q-120 -68 -107 -68H107Q120 -68 120 -55V-34Z', fill: ink });
+    const write = (value, x, y, size, fill, limit = 212, weight = 550) => {
+      const text = svg(g, 'text', { x, y, 'font-size': size, 'font-weight': weight, fill }, value);
       if (text.getComputedTextLength() > limit) {
         text.setAttribute('textLength', limit);
         text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
       }
       return text;
     };
+    const contrast = color('panel');
+    const role = roles[node.role];
+    if (role)
+      svg(g, 'path', {
+        d: role[2],
+        transform: 'translate(-107 -60)',
+        stroke: contrast,
+        'stroke-width': 1.9,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        fill: 'none',
+      });
+    write(number(node) + (role ? '  ' + t(role[1]) : ''), role ? -82 : -106, -47, 12, contrast, 102, 750);
     const status = node.change === 'context' ? t(kinds[node.kind]) : t(changes[node.change]);
-    const badge = write(status, -27, 11, node.change === 'context' ? ink : color(node.change), 154);
-    badge.setAttribute('x', 96);
-    badge.setAttribute('text-anchor', 'end');
-    write(label(node), 7, 17, color('ink'));
-    const note = node.note && !previous ? t(node.note) : node.refs.length + t(' sources| fuentes');
-    write(node.kind === 'verified' ? note : t(kinds[node.kind]) + ' · ' + note, 32, 12, color('muted'));
+    write(status, 106, -47, 11, contrast, 100, 700).setAttribute('text-anchor', 'end');
+    write(label(node), -106, -9, 17, color('ink'), 212, 720);
+    const note = node.note && !previous ? t(node.note) : previous ? t(versions.before) : t(kinds[node.kind]);
+    write(note, -106, 12, 13, color('ink'));
+    svg(g, 'line', { x1: -106, x2: 106, y1: 25, y2: 25, stroke: ink, opacity: 0.35 });
+    const fact = node.fact && !previous ? t(node.fact) : node.refs.at(-1) || t(kinds[node.kind]);
+    write(node.kind === 'verified' ? fact : t(kinds[node.kind]) + ' · ' + fact, -106, 50, 12, ink, 212, 650);
   }
 }
 
 function details(path) {
   const panel = $('aside');
   panel.replaceChildren();
+  panel.scrollTop = 0;
   const node = nodes().find((n) => n.id === focus);
   if (node) {
     panel.style.setProperty('--tone', tone(node));
@@ -336,9 +356,33 @@ function details(path) {
       }
     }
   }
+  const outgoing = new Map();
+  for (const edge of edges()) outgoing.set(edge.from, (outgoing.get(edge.from) || 0) + 1);
+  const branches = edges().filter((edge) => (node ? edge.from === focus : outgoing.get(edge.from) > 1));
+  if (branches.length) {
+    add(panel, 'h3', t('Routes|Rutas'));
+    const byId = (id) => nodes().find((n) => n.id === id);
+    for (const edge of branches) {
+      const from = byId(edge.from),
+        to = byId(edge.to);
+      const row = button(panel, '', () => selectNode(to.id));
+      row.className = 'route';
+      row.style.setProperty('--tone', tone(to));
+      add(row, 'b', number(from) + ' → ' + number(to));
+      add(row, 'span', edge.label ? t(edge.label) : t(changes[edge.change]));
+      add(row, 'strong', label(to));
+    }
+  }
   if (node) return;
   add(panel, 'h3', t('Explore components|Explorar componentes'));
-  for (const n of nodes()) button(panel, label(n), () => selectNode(n.id), n === node);
+  for (const n of nodes()) {
+    const row = button(panel, '', () => selectNode(n.id));
+    row.className = 'component';
+    row.style.setProperty('--tone', tone(n));
+    add(row, 'b', number(n));
+    add(row, 'span', label(n));
+    add(row, 'small', n.refs.at(-1)?.match(/:\d+$/)?.[0] || t(kinds[n.kind])).title = n.refs.at(-1) || '';
+  }
 }
 
 function overview() {
@@ -430,7 +474,7 @@ function render() {
         view = v;
         box = bounds();
         version = 'compare';
-        selectNode(v.nodes[0].id);
+        selectNode('');
       },
       i === index,
     ),
@@ -486,7 +530,7 @@ function showStep(i) {
   focus = view.steps[step].node;
   version = 'compare';
   target = direction = filter = '';
-  box = bounds();
+  box = focusBounds();
   if (step === view.steps.length - 1) stop();
   render();
 }

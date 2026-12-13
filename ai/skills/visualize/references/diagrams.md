@@ -55,6 +55,22 @@ Example structure with illustrative references only:
 
 ## Reading at a glance
 
+Show the mechanism in the diagram itself. Read it with the inspector closed.
+Split a broad operation when it hides a decision, validation, side effect or
+failure path. Follow the main path through its observable result and show
+where alternatives rejoin or stop. Prefer neighboring cells in a compact
+grid (typically up to three columns). Split independent concerns into views
+before shrinking the text. Do not invent steps to fill empty cells.
+
+- Set node `role` to `input`, `action`, `decision`, `check`, `fallback` or
+  `output` when appropriate. The header color and icon encode this role.
+  Use a question as a decision label and label every outgoing alternative.
+- Add a bilingual `fact` (up to 36 characters per language) with the specific
+  contract, command, guard, payload field or effect that explains this step.
+  Example: `"fact":["Exit 0 may hide missing config","Código 0 sin configuración"]`.
+  Preserve literals in both languages and back each fact with references.
+  Keep longer context in detail. Without a fact, the last reference is shown.
+
 - Write a bilingual node `note` (up to 38 characters per language) describing
   the concrete responsibility, constraint or result. Keep the label for the
   name. When a branch depends on a condition, give its edge a short bilingual

@@ -51,3 +51,16 @@ test('checks optional bilingual annotations and measured diff counts', () => {
   data.views[0].nodes[0].note = ['Only English'];
   assert.throws(() => validate(data));
 });
+
+test('accepts supported roles and requires both translations of a visible fact', () => {
+  const data = structuredClone(report);
+  const item = data.views[0].nodes[0];
+  item.role = 'decision';
+  item.fact = ['Exit code 0', 'Código de salida 0'];
+  validate(data);
+  item.role = 'unknown';
+  assert.throws(() => validate(data));
+  item.role = 'check';
+  item.fact.pop();
+  assert.throws(() => validate(data));
+});
