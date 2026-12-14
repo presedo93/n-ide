@@ -1,6 +1,6 @@
 # n-ide
 
-Personal and work macOS development environment for Fish, Git, Herdr.app,
+Modular macOS development environment for Fish, Git, Herdr.app,
 Neovim and coding agents.
 
 Palettes are intentionally split: Tokyo Night Night in Herdr.app,
@@ -18,9 +18,9 @@ You can also ask a coding agent directly.
 ## Configuration model
 
 - **Base Configuration** lives in this repository. Links point to the Primary Worktree.
-- **Work Configuration** lives in an optional private repository selected by
-  `IDE_PRIVATE`. Work settings take precedence over shared defaults.
-- **Machine Overrides** stay on the Mac. Fish loads `config.local.fish` last.
+- **Private Configuration** lives in an optional private repository selected by
+  `IDE_PRIVATE`. Private settings take precedence over shared defaults.
+- **Local Overrides** stay on the Mac. Fish loads `config.local.fish` last.
   Git reads `~/.gitconfig.local`. Cargo supports a local include.
 
 ## Repository structure
@@ -44,7 +44,7 @@ Configured via `fish/config.fish` and `fish/starship.toml`.
 - **Aliases**: `n` (`nvim`), `lg` (`lazygit`), `ls` (`eza --icons=always --color=always`), `codex` (`codex --sandbox danger-full-access --ask-for-approval never`).
 - **Environment**: exports `EDITOR=nvim` and prepends `~/.local/bin` to `PATH` via `fish_add_path -g ~/.local/bin`.
 - **Prompt**: Starship (`starship init fish | source`) using the `catppuccin_mocha` palette in `fish/starship.toml` (OS, directory with `truncate_to_repo = false` / `truncation_length = 4` so `<repo>/<worktree>` stays visible, git branch/status, language runtimes, time, and command duration).
-- **Fisher plugins** and optional work functions follow the [Fish setup](SETUP.md#4-fish).
+- **Fisher plugins** and optional private functions follow the [Fish setup](SETUP.md#4-fish).
 
 ### Git & Worktrees
 
@@ -93,11 +93,11 @@ Antigravity CLI and Pi.
 
 ### Private mobile reports
 
-HTML reports are local by default. Never enable sharing on a work laptop.
+HTML reports are local by default. Only enable sharing on a personally owned Mac where permitted.
 A defined `IDE_PRIVATE` (even empty or pointing to a missing path) overrides
 the personal opt-in. The scripts also check Fish universal variables.
-The [work profile setup](SETUP.md#work-profile-for-local-reports) creates a persistent
-`~/.local/share/n-ide/reports/work-profile` directory. This blocks sharing
+The [local-only setup](SETUP.md#local-only-reports) creates a persistent
+`~/.local/share/n-ide/reports/local-only` directory. This blocks sharing
 even for GUI processes without the variable and survives unsetting it.
 The report service checks again on each request and stops on denial.
 Neither setup nor rendering enables mobile delivery.

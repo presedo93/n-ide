@@ -14,10 +14,10 @@ starship init fish | source
 fish_add_path -g ~/.local/bin
 
 if set -q IDE_PRIVATE[1]; and test -n "$IDE_PRIVATE"
-    set -l work_config "$IDE_PRIVATE/fish/config.fish"
+    set -l private_config "$IDE_PRIVATE/fish/config.fish"
     # Older installs may already source this file from conf.d.
-    if test -f "$work_config"; and not test "$work_config" -ef "$__fish_config_dir/conf.d/private.fish"
-        source "$work_config"
+    if test -f "$private_config"; and not test "$private_config" -ef "$__fish_config_dir/conf.d/private.fish"
+        source "$private_config"
     end
 end
 

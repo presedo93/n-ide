@@ -11,26 +11,28 @@ Keep existing identities, signing keys, credentials and local settings.
 Skip completed steps. Run shell examples in the indicated shell.
 
 Once Fish is installed, check `IDE_PRIVATE` in Fish, including universal variables.
-On a work Mac, set it only when the private repository is known and available.
+Set it only when the private repository is known and available.
 
 ```fish
-set -Ux IDE_PRIVATE /absolute/path/to/work-repo
+set -Ux IDE_PRIVATE /absolute/path/to/private-repo
 ```
 
 If unset, use the base configuration. If configured but inaccessible,
-preserve existing work settings and links, skip affected changes and
+preserve existing private settings and links, skip affected changes and
 report the problem. Never infer that a failed directory listing is empty.
 
-### Work profile for local reports
+### Local-only reports
 
-On work Macs, create this marker even if the private repo is unavailable.
+Create this marker on any Mac that must keep reports local, including any
+Mac you do not own, even if the private repo is unavailable.
 Also create it whenever Fish defines `IDE_PRIVATE`, including an empty value.
 
 ```fish
-mkdir -p "$HOME/.local/share/n-ide/reports/work-profile"
+mkdir -p "$HOME/.local/share/n-ide/reports/local-only"
 ```
 
-Keep the marker when disconnecting a private repo. It blocks mobile delivery
+Keep all markers, including older ones, when disconnecting a private repo.
+The marker blocks mobile delivery
 for GUI apps and login agents that do not inherit Fish variables. Leave
 [mobile reports](README.md#private-mobile-reports) disabled during setup.
 
@@ -90,7 +92,7 @@ brew install lazygit git-delta git-lfs sem-cli
 brew install glab worktrunk
 ```
 
-Only install work tools on a work Mac.
+Install these optional tools only if needed and permitted.
 
 ```bash
 brew install teleport awscli atlassian/acli/acli 1password-cli
@@ -131,7 +133,7 @@ Use Fish's `$__fish_config_dir` for Fish destinations and
 | `fish/functions/*.fish` | `$__fish_config_dir/functions/<filename>` |
 | `$IDE_PRIVATE/fish/functions/*.fish` | Same destination, private wins |
 
-Skip absent optional function directories. Fish loads the work repository's
+Skip absent optional function directories. Fish loads the private repository's
 `fish/config.fish` after the base and `$__fish_config_dir/config.local.fish`
 last. Leave the local file in place. Install missing plugins with Fisher.
 
@@ -171,7 +173,7 @@ and `herdr-nvim`) lives in [herdr/README.md](herdr/README.md).
 | `git/worktrunk.toml` | `~/.config/worktrunk/config.toml` |
 
 Shared defaults enforce commit and tag signing (`gpgsign = true`). Keep
-per-machine identity, signing keys, and optional work overrides in
+per-machine identity, signing keys, and optional private overrides in
 `~/.gitconfig.local` (included last by `git/gitconfig`):
 
 ```ini
@@ -180,12 +182,26 @@ per-machine identity, signing keys, and optional work overrides in
   email = you@example.com
   signingkey = <key-id-or-ssh-pubkey>
 
-# Optional SSH signing or per-directory work identity:
+# Optional SSH signing or per-directory identity:
 # [gpg]
 #   format = ssh
 # [includeIf "gitdir:~/Work/"]
-#   path = ~/.gitconfig.work
+#   path = ~/.gitconfig.private
 ```
+
+Git requires an explicit identity (`user.useConfigOnly = true`). A global
+identity still applies to every repository that lacks an override. For a
+public repository, pin the intended identity from inside its checkout.
+Use your provider's no-reply address if you want to keep your email private.
+
+```bash
+git config --local user.name "Your Name"
+git config --local user.email "your-public-address@example.com"
+git var GIT_AUTHOR_IDENT
+git var GIT_COMMITTER_IDENT
+```
+
+Check both identities before committing. Keep the output private.
 
 ### 7. Rust
 
@@ -213,15 +229,14 @@ the machine file last. This requires Cargo 1.94 or newer.
 ```toml
 include = [
   "/absolute/path/to/n-ide/master/rust/cargo.toml",
-  { path = "/absolute/path/to/work-repo/rust/cargo.toml", optional = true },
+  { path = "/absolute/path/to/private-repo/rust/cargo.toml", optional = true },
   { path = "config.local.toml", optional = true },
 ]
 ```
 
-Omit the work entry on a personal machine with local overrides. Use the same
-private repo as `IDE_PRIVATE` for shared work settings. Cargo concatenates
-arrays such as `rustflags`. To replace the inherited flags entirely for a
-work environment, set `RUSTFLAGS` there.
+Use the private repo selected by `IDE_PRIVATE` or omit its entry if unset.
+Cargo concatenates arrays such as `rustflags`. To replace the inherited flags entirely for an
+environment, set `RUSTFLAGS` there.
 [Cargo configuration reference](https://doc.rust-lang.org/stable/cargo/reference/config.html#including-extra-configuration-files)
 
 ### 8. Node and Python
@@ -385,8 +400,8 @@ and select **Choose a status line provider** > **Tokyo Night**.
 
 ## Updating an existing machine
 
-Check the [work profile for local reports](#work-profile-for-local-reports)
-on work Macs and whenever `IDE_PRIVATE` is defined.
+Check the [local-only marker](#local-only-reports)
+on Macs that must keep reports local and whenever `IDE_PRIVATE` is defined.
 
 After pulling changes into the Primary Worktree, linked file edits are
 already visible. Restart affected programs to reload settings. For added,
@@ -407,7 +422,7 @@ changes or diverged history and report any failed update.
 - Retire the Fish function link only if it still points to this checkout's
   `fish/functions/n_sync.fish`. Open a new shell afterward.
 - Remove the old `conf.d/private.fish` link only if it points to the
-  configured work repository's `fish/config.fish` and that file is accessible.
+  configured private repository's `fish/config.fish` and that file is accessible.
 - No manifests are required. Ignore old `.n_sync-private` files.
   After moving or disconnecting a private repository, flag links to
   unknown sources for manual review. Preserve them.

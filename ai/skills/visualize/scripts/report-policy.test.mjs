@@ -60,6 +60,10 @@ test('local delivery never calls external programs or starts a listener without 
   await mkdir(join(xdg, 'fish'), { recursive: true });
   await writeFile(join(xdg, 'fish/fish_variables'), 'SETUVAR --export IDE_PRIVATE:\n');
   blocked({ XDG_CONFIG_HOME: xdg });
-  await mkdir(join(root, 'work-profile'));
-  blocked();
+  for (const marker of ['local-only', 'work-profile']) {
+    const path = join(root, marker);
+    await mkdir(path);
+    blocked();
+    await rm(path, { recursive: true });
+  }
 });
