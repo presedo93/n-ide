@@ -17,11 +17,9 @@ You can also ask a coding agent directly.
 
 ## Configuration model
 
-- **Base Configuration** lives in this repository. Links point to the Primary Worktree.
-- **Private Configuration** lives in an optional private repository selected by
-  `IDE_PRIVATE`. Private settings take precedence over shared defaults.
-- **Local Overrides** stay on the Mac. Fish loads `config.local.fish` last.
-  Git reads `~/.gitconfig.local`. Cargo supports a local include.
+Apply Base Configuration, then optional Private Configuration, then Local
+Overrides. See the [configuration policy](SETUP.md#configuration-policy)
+for precedence, conflicts and switching machines.
 
 ## Repository structure
 
@@ -64,7 +62,7 @@ from each checkout and survive removal of a sibling.
   - `e` (edit file): inside Neovim (`$NVIM` set), calls `require("utils.git").return_from_lazygit()` to close the LazyGit float cleanly and opens the file in the originating window; outside Neovim, opens `nvim` directly.
 - **Unified worktrees (`worktrunk` / `wt`):** every repository lives inside a **Repo Container** (`<repo>/`) with its **Primary Worktree** named after `origin`'s default branch (`<repo>/<default-branch>/`, e.g. `main/`, `master/`, or `development/`) and **Sibling Worktrees** created beside it via `wt` (`/` sanitized to `-`).
   - **Flat-clone guard:** `pre-switch` aborts if the **Primary Worktree** folder name does not match the sanitized default branch, preventing sibling pollution from flat clones.
-  - **Shared Scratch Store:** `pre-start` ensures `<default-branch>/.scratch/` exists and links `.scratch -> ../<default-branch>/.scratch` in every **Sibling Worktree**. `git/gitignore` ignores `.scratch` without a trailing slash so Git ignores both the directory and the symlink.
+  - **Shared Scratch Store:** `pre-start` ensures `<default-branch>/.scratch/` exists and uses Python 3 to create `.scratch -> ../<default-branch>/.scratch` in each **Sibling Worktree**. It reuses correct links and stops on conflicts. `git/gitignore` ignores `.scratch` without a trailing slash so Git ignores both the directory and the symlink.
   - **Forge-agnostic review:** switch to GitHub PRs and GitLab MRs with `wt switch pr:N`, `wt switch mr:N`, PR/MR URLs, or `wt switch --prs` (with Delta previews).
 
 ### AI
@@ -88,7 +86,7 @@ Antigravity CLI and Pi.
   - `code-review`: runs a 4-lens parallel review panel (ponytail, spec/standards, correctness/tests, security) scored 1-5.
   - `draft`: cleans commits, runs scoped checks, and opens a draft PR/MR via `gh` or `glab` using proof reports when present.
 - **Connected workflow:** `code-explorer` / `scratch` -> `ponytail` -> `prove` -> `code-review` -> `draft`.
-- **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `<default-branch>/.scratch/`. Inside a **Sibling Worktree**, agents auto-repair `../<default-branch>/.scratch` and `.scratch -> ../<default-branch>/.scratch` if missing, falling back to `<git-root>/.scratch/` in standalone clones. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
+- **Scratch Store & Scratch Tasks:** per-repo notes and tasks live in `<default-branch>/.scratch/`. Inside a **Sibling Worktree**, agents create missing links only. Preserve conflicting files, directories and links and stop before using the store. Standalone clones use `<git-root>/.scratch/`. Place **Scratch Tasks** directly at `.scratch/<NN>_<slug>/` (`snake_case`, 2-digit `max + 1`, no `sessions/` or date prefixes) with unnumbered inner folders (`issues/`, `evidence/`).
 - **Glossary & wiki boundaries:** keep per-repo domain glossaries inside `.scratch/GLOSSARY.md` (never create a tracked root `GLOSSARY.md` unless explicitly asked); keep cross-repo personal notes in the Pi scratch wiki (`wiki/` inside `n-ide/master` by default, overrideable via `PI_SCRATCH_WIKI_DIR`).
 
 ### Private mobile reports

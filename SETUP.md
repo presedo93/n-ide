@@ -10,6 +10,27 @@ Inspect the machine first. Use the Primary Worktree for every source path.
 Keep existing identities, signing keys, credentials and local settings.
 Skip completed steps. Run shell examples in the indicated shell.
 
+## Configuration policy
+
+Use the same precedence for installation, updates and recovery. Later
+layers win for the same setting. Only apply layers supported by the tool.
+
+1. **Base Configuration** comes from the Primary Worktree. Never install
+   links from a Sibling Worktree, which may disappear after review.
+2. **Private Configuration** comes from the optional repository selected
+   by `IDE_PRIVATE`. Fish reads it at startup. Update links and explicit
+   includes when the selected repository changes.
+3. **Local Overrides** stay on this Mac. Preserve unrelated files and
+   settings. Follow the [link rules](#link-rules) for conflicts.
+
+| Tool | How to apply the layers, lowest priority first |
+| --- | --- |
+| [Fish](#4-fish) | Base startup, private startup, then `config.local.fish`. Pick one function per filename. |
+| [Git](#6-git) | Base, optional private include inside `~/.gitconfig.local`, then machine settings in that file. Repository settings still win. |
+| [Cargo](#7-rust) | Base, optional private include, then local settings. Cargo combines arrays. |
+| [Agent skills](#11-ai) | Upstream, base, then private. Pick one directory per name. |
+| [Reports](#local-only-reports) | Local-only restrictions always override personal opt-in. |
+
 Once Fish is installed, check `IDE_PRIVATE` in Fish, including universal variables.
 Set it only when the private repository is known and available.
 
@@ -17,9 +38,14 @@ Set it only when the private repository is known and available.
 set -Ux IDE_PRIVATE /absolute/path/to/private-repo
 ```
 
-If unset, use the base configuration. If configured but inaccessible,
+If unset, skip the private layer. For an empty or inaccessible path,
 preserve existing private settings and links, skip affected changes and
 report the problem. Never infer that a failed directory listing is empty.
+
+When switching or disconnecting, record the old source before changing
+`IDE_PRIVATE`. Recompute winners and review Git and Cargo includes. Retire
+only confirmed old links after a successful scan. Flag unknown targets
+for manual review. Keep local settings and local-only markers.
 
 ### Local-only reports
 
@@ -86,7 +112,7 @@ The main Homebrew packages. Later steps add their own.
 # Shell
 brew install fish fisher starship eza bat fzf ripgrep fd jq direnv
 # Toolchains
-brew install mise uv lld just cmake protobuf go deno pnpm
+brew install uv lld just cmake protobuf go deno pnpm
 # Git
 brew install lazygit git-delta git-lfs sem-cli
 brew install glab worktrunk
@@ -172,21 +198,27 @@ and `herdr-nvim`) lives in [herdr/README.md](herdr/README.md).
 | `git/lazygit.yml` | `~/Library/Application Support/lazygit/config.yml` |
 | `git/worktrunk.toml` | `~/.config/worktrunk/config.toml` |
 
+The Worktrunk hook requires Python 3. Check `python3 --version` before
+linking the configuration. If the hook reports a Scratch Store conflict,
+inspect the existing entry and preserve it.
+
 Shared defaults enforce commit and tag signing (`gpgsign = true`). Keep
 per-machine identity, signing keys, and optional private overrides in
 `~/.gitconfig.local` (included last by `git/gitconfig`):
 
 ```ini
+# Optional private defaults for matching repositories
+# [includeIf "gitdir:~/Work/"]
+#   path = ~/.gitconfig.private
+
 [user]
   name = Your Name
   email = you@example.com
   signingkey = <key-id-or-ssh-pubkey>
 
-# Optional SSH signing or per-directory identity:
+# Optional SSH signing
 # [gpg]
 #   format = ssh
-# [includeIf "gitdir:~/Work/"]
-#   path = ~/.gitconfig.private
 ```
 
 Git requires an explicit identity (`user.useConfigOnly = true`). A global
@@ -241,10 +273,12 @@ environment, set `RUSTFLAGS` there.
 
 ### 8. Node and Python
 
-mise manages node. uv manages Python.
+Use an existing Node 18+ installation with npm or run `brew install node`
+if missing. Open a new Fish shell and check both commands. Use uv for Python.
 
 ```fish
-mise use --global node@lts
+node --version
+npm --version
 mkdir -p "$__fish_config_dir/completions"
 set -l completion "$__fish_config_dir/completions/uv.fish"
 if not test -e "$completion"; and not test -L "$completion"
@@ -254,8 +288,8 @@ end
 
 ### 9. Neovim
 
-Neovim needs node, rust-analyzer and the Treesitter CLI from the steps
-before. Mason installs the other tools on the first start.
+Neovim needs Node, rust-analyzer and the Treesitter CLI. Mason installs
+the other tools on the first start.
 
 ```bash
 brew install neovim tree-sitter-cli
@@ -400,6 +434,7 @@ and select **Choose a status line provider** > **Tokyo Night**.
 
 ## Updating an existing machine
 
+Review the [configuration policy](#configuration-policy) first.
 Check the [local-only marker](#local-only-reports)
 on Macs that must keep reports local and whenever `IDE_PRIVATE` is defined.
 
@@ -429,27 +464,56 @@ changes or diverged history and report any failed update.
 
 ## Verification
 
-Verify every subsystem from `n-ide/master` after setup:
+Open a fresh interactive Fish shell in the Primary Worktree. Check the
+installed destinations against the tables above, including the active
+`STARSHIP_CONFIG` and `WORKTRUNK_CONFIG_PATH` if set. Report differences
+without replacing local files. Run the smoke test with the installed
+configuration. Do not redirect it to files in the checkout.
+
+Check conflicts separately in a disposable Repo Container with the new
+hook installed. Run `wt hook pre-start` twice in a Sibling Worktree and
+verify the same link still resolves to the primary store. In fresh fixtures,
+try a file, directory, unrelated symlink and broken symlink at the sibling
+destination, then a symlink at the primary store. Each conflict must stop
+the hook and leave the existing entry and its contents intact.
 
 ```fish
 # Fish syntax and destination checks
 fish -n fish/config.fish
-test "$__fish_config_dir/config.fish" -ef "$PWD/fish/config.fish"
+type -t wt  # function
+node --version
+npm --version
+python3 --version
+set -l config ~/.config
+set -q XDG_CONFIG_HOME[1]; and set config "$XDG_CONFIG_HOME"
+set -l prompt_config "$config/starship.toml"
+set -q STARSHIP_CONFIG; and set prompt_config "$STARSHIP_CONFIG"
+set -l wt_config ~/.config/worktrunk/config.toml
+set -q WORKTRUNK_CONFIG_PATH; and set wt_config "$WORKTRUNK_CONFIG_PATH"
+test "$__fish_config_dir/config.fish" -ef "$PWD/fish/config.fish"; or echo "Check Fish startup"
+test "$prompt_config" -ef "$PWD/fish/starship.toml"; or echo "Check Starship"
+test "$wt_config" -ef "$PWD/git/worktrunk.toml"; or echo "Check Worktrunk"
+test ~/.config/nvim -ef "$PWD/nvim"; or echo "Check Neovim"
+test ~/Library/Application\ Support/lazygit/config.yml -ef "$PWD/git/lazygit.yml"; or echo "Check LazyGit"
+test ~/.gitconfig -ef "$PWD/git/gitconfig"; or echo "Check Git defaults"
+test ~/.gitignore -ef "$PWD/git/gitignore"; or echo "Check Git ignores"
+test ~/.gitattributes -ef "$PWD/git/.gitattributes"; or echo "Check Git attributes"
+test ~/.config/git/delta.config -ef "$PWD/git/delta.config"; or echo "Check Delta include"
+git config --show-origin --get-regexp '^(core\.(excludesfile|attributesfile)|user\.useconfigonly|commit\.gpgsign|tag\.gpgsign)$'
+git var GIT_AUTHOR_IDENT >/dev/null; and git var GIT_COMMITTER_IDENT >/dev/null
 
 # Git includes, Delta, LazyGit YAML, and Worktrunk config
-git config --list --includes | rg 'delta\.plus-style'
+git config --show-origin --get delta.plus-style
 delta --version
 ruby -ryaml -e 'c = YAML.load_file("git/lazygit.yml")["customCommands"].find { |x| x["key"] == "Z" }["command"]; s = c[/sh -c \x27(.*)\x27/m, 1]; abort unless s && system("sh", "-n", "-c", s)'
 wt config show
 
 # Worktrunk Repo Container, Scratch Store symlink, Starship, and headless Neovim 0.12
-set -l tmp (mktemp -d)
+set -l tmp (mktemp -d); or return 1
 set -l smoke_rc 0
 begin
-  set -lx WORKTRUNK_CONFIG_PATH $PWD/git/worktrunk.toml
   mkdir -p $tmp/demo/main/src/api $tmp/flat/not-main
   git -C $tmp/demo/main init -q -b main
-  and git -C $tmp/demo/main config core.excludesFile $PWD/git/gitignore
   and git -C $tmp/demo/main -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
   and wt -C $tmp/demo/main switch --no-cd -c feat/alpha
   and wt -C $tmp/demo/feat-alpha switch --no-cd -c feat/beta
@@ -467,16 +531,17 @@ begin
   and git -C $tmp/flat/not-main -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
   and not wt -C $tmp/flat/not-main switch --no-cd -c feat/nope
   and not test -e $tmp/flat/feat-nope
-  and STARSHIP_CONFIG=$PWD/fish/starship.toml starship module directory --path $tmp/demo/main/src/api --logical-path $tmp/demo/main/src/api | rg -q 'demo/main/src/api'
+  and starship module directory --path $tmp/demo/main/src/api --logical-path $tmp/demo/main/src/api | rg -q 'demo/main/src/api'
   and nvim --headless -c 'lua local ok, g = pcall(require, "utils.git"); local ok2, sc = pcall(require, "utils.status_context"); if not ok or type(g.return_from_lazygit) ~= "function" or not ok2 then vim.cmd.cq() end; vim.cmd.cd("'$tmp'/demo/main"); if sc.project_name() ~= "demo" then vim.cmd.cq() end; for _, c in ipairs({ { "'$tmp'/demo/main", "demo" }, { "'$tmp'/demo/feat-alpha", "demo" }, { "'$tmp'/flat/not-main", "" } }) do vim.cmd.cd(c[1]); vim.cmd.edit(c[1] .. "/smoke.txt"); if sc.project_name() ~= c[2] then vim.cmd.cq() end end' +q
 end; or set smoke_rc 1
 rm -rf $tmp
-test $smoke_rc -eq 0
+test $smoke_rc -eq 0; or echo "Worktree smoke test failed" >&2
 
-# Rust compiler wrapper (kache) and Apple Silicon linker (ld64.lld)
-set -l rust_tmp (mktemp -d)
-cargo init --quiet --name smoke $rust_tmp; and cargo run --quiet --manifest-path $rust_tmp/Cargo.toml
-set -l rust_rc $status; rm -rf $rust_tmp; test $rust_rc -eq 0
+# Check for kache and ld64.lld in the compiler command. A successful build alone is insufficient.
+set -l rust_tmp (mktemp -d); or return 1
+cargo init --quiet --name smoke $rust_tmp; and cargo run -vv --manifest-path $rust_tmp/Cargo.toml
+set -l rust_rc $status; rm -rf $rust_tmp
+test $smoke_rc -eq 0; and test $rust_rc -eq 0
 ```
 
 For each installed agent, compare the rules link and every expected skill

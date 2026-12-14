@@ -92,7 +92,8 @@ explicit project and technical conventions.
   verified facts with `file:line` citations in project docs.
 - **Scratch Store**: share the primary worktree's `.scratch` with sibling
   worktrees via `.scratch -> ../<default-branch>/.scratch`. Use
-  `<git-root>/.scratch/` in standalone clones. Never stage `.scratch`.
+  `<git-root>/.scratch/` in standalone clones. Preserve conflicting entries and stop before
+  using the store. Never stage `.scratch`.
 - **Scratch Tasks**: place task folders directly at `.scratch/<NN>_<slug>/`
   using `snake_case` and 2-digit `max + 1` numbering (no gap-filling, no
   intermediate sessions folder, no dates). Keep fixed inner folders unnumbered
