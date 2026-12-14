@@ -470,8 +470,12 @@ installed destinations against the tables above, including the active
 without replacing local files. Run the smoke test with the installed
 configuration. Do not redirect it to files in the checkout.
 
-Run `sh git/test-scratch.sh` separately to test the repository hook against
-conflicting entries in a disposable Repo Container.
+Check conflicts separately in a disposable Repo Container with the new
+hook installed. Run `wt hook pre-start` twice in a Sibling Worktree and
+verify the same link still resolves to the primary store. In fresh fixtures,
+try a file, directory, unrelated symlink and broken symlink at the sibling
+destination, then a symlink at the primary store. Each conflict must stop
+the hook and leave the existing entry and its contents intact.
 
 ```fish
 # Fish syntax and destination checks
