@@ -17,11 +17,9 @@ You can also ask a coding agent directly.
 
 ## Configuration model
 
-- **Base Configuration** lives in this repository. Links point to the Primary Worktree.
-- **Private Configuration** lives in an optional private repository selected by
-  `IDE_PRIVATE`. Private settings take precedence over shared defaults.
-- **Local Overrides** stay on the Mac. Fish loads `config.local.fish` last.
-  Git reads `~/.gitconfig.local`. Cargo supports a local include.
+Apply Base Configuration, then optional Private Configuration, then Local
+Overrides. See the [configuration policy](SETUP.md#configuration-policy)
+for precedence, conflicts and switching machines.
 
 ## Repository structure
 
