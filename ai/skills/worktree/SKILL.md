@@ -41,7 +41,7 @@ leave global settings unchanged. For this checkout only:
    worktree's parent directory. Pass that absolute path as a single
    `--path` argument to `wt switch`.
 3. Verify the sibling path with `git worktree list` and check that
-   `.scratch` resolves to the primary Scratch Store. Apply the missing-link
+   `.scratch` resolves to the primary Scratch Store. Apply the Scratch Store
    fallback below if needed.
 
 ## Non-Interactive Agent Commands
@@ -68,10 +68,13 @@ Agents run in subshells where directory-changing wrappers do not persist; pass
 
 ## Fallbacks & Safeguards
 
-- **Missing `.scratch` link**: inside a sibling worktree whose
-  `git rev-parse --git-common-dir` points to `../<default-branch>/.git`, ensure
-  `mkdir -p ../<default-branch>/.scratch && ln -sfn ../<default-branch>/.scratch .scratch`
-  before reading or writing `.scratch/`. Keep `.scratch` unstaged.
+- **Scratch Store**: verify the primary `.scratch` is a real directory
+  before using it. Create it only if absent. In a sibling, reuse a symlink
+  resolving to that directory. If the destination is absent, create
+  `.scratch -> ../<primary-folder>/.scratch` without force and verify it.
+  Inspect symlinks even when broken. On any conflict, preserve the entry,
+  report its path and stop before using the store. A failed hook may leave
+  the worktree in place. Inspect it before retrying.
 - **Flat clone or sandbox boundary**: `wt`'s `pre-switch` hook aborts when the
   primary worktree folder does not match `<default-branch>`, and agent
   sandboxes rooted at one worktree may block writes to `../`. For ephemeral

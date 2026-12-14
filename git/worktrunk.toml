@@ -1,7 +1,26 @@
 # $HOME/.config/worktrunk/config.toml
 worktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"
 pre-switch = "test \"$(basename -- {{ primary_worktree_path }})\" = {{ default_branch | sanitize }}"
-pre-start = "mkdir -p -- {{ primary_worktree_path }}/.scratch && ([ {{ worktree_path }} = {{ primary_worktree_path }} ] || ln -sfn -- ../{{ default_branch | sanitize }}/.scratch {{ worktree_path }}/.scratch)"
+pre-start = '''
+python3 -I -c '
+from pathlib import Path
+import sys
+
+primary, current = map(Path, sys.argv[1:])
+store = primary / ".scratch"
+if store.is_symlink() or (store.exists() and not store.is_dir()):
+    sys.exit(f"Scratch Store conflict: expected a directory at {store}")
+store.mkdir(exist_ok=True)
+if current != primary:
+    link = current / ".scratch"
+    target = Path("..") / primary.name / ".scratch"
+    try:
+        link.symlink_to(target)
+    except FileExistsError:
+        if not link.is_symlink() or not link.exists() or not link.samefile(store):
+            sys.exit(f"Scratch Store conflict: expected {link} -> {target}")
+' {{ primary_worktree_path }} {{ worktree_path }}
+'''
 
 [switch.picker]
 pager = "delta --paging=never --width=$COLUMNS"
