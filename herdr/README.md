@@ -335,6 +335,49 @@ and return an empty `div()` when none apply.
 
 Run `herdr-app check` on both `mods/floating-tools` and `mods/floating-tabs`.
 
+## Program icons
+
+After first launch, choose one command from the repository root. The installer
+uses Python 3.9+ and works offline. Run the other command to switch themes.
+
+- The Lord of the Rings: `python3 herdr/icons/install.py lotr`
+- Star Wars: `python3 herdr/icons/install.py star-wars`
+
+| Program | The Lord of the Rings | Star Wars |
+| --- | --- | --- |
+| Codex | Aragorn | Darth Vader |
+| Claude Code | Gandalf | Yoda |
+| Shell | One Ring | Death Star |
+| OpenCode | Gollum | Grogu |
+| Gemini | Galadriel | Leia |
+| Copilot | Legolas | Ahsoka |
+| LazyGit | Gollum variant | Grogu variant |
+
+Each theme covers 124 program IDs with 21 designs and color variants. See
+[lotr.txt](icons/lotr.txt) and [star-wars.txt](icons/star-wars.txt) for the
+full mappings. Each header lists the design and its program IDs. The first
+ID uses the original colors. Each following ID gets a different hue.
+
+The installer writes SVGs under `n-ide-icons/<theme>/` in the Herdr home
+(`~/.config/herdr-app` by default, or `HERDR_APP_HOME` when set). It updates
+only `icon` and `tint` for those IDs in `programs.json`. It keeps custom launch
+commands and other settings. If an existing configuration changes, the
+installer prints the path to a backup. Keep the first backup to undo all
+theme switches. If the installer reports a conflicting SVG, move that file
+aside before retrying. It also refuses to replace a symlinked configuration.
+
+Herdr reloads the file live. Check `herdr-app status` for errors and switch
+between Codex and a shell in the Spaces list. Mods that use `program.icon`
+follow the theme. Fixed icons such as the floating tool indicators in
+section 9 keep their original artwork.
+
+To undo the change, save any later edits and copy the desired backup over
+`programs.json`. If there was no file before installation, move the new file
+aside. The SVGs can stay in place.
+
+Run `python3 -B -m unittest discover -s herdr/icons` from the repository root
+to verify both themes in temporary directories.
+
 ## Theme values
 
 Create `themes/tokyo-night-night.json` and `themes/eldritch.json`.
