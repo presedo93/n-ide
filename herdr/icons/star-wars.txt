@@ -1,4 +1,4 @@
-Darth Vader | codex cursor vim ssh rg go swift fastapi
+Darth Vader | codex cursor nvim ssh rg go swift fastapi
 ....aaaaaa....
 ...atappkpa...
 ..atappkkkpa..
@@ -169,7 +169,7 @@ bbpsfrrffspbb.
 ..hwwwhhwwwh..
 .hwwwwwwwwwwh.
 
-Chewbacca | hermes nvim node deno biome mongosh
+Chewbacca | hermes vim node deno biome mongosh
 ....bbbbbb....
 ...bggbbggb...
 ..bbgbbgbgbb..
