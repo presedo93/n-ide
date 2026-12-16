@@ -187,6 +187,10 @@ installed versions. [Herdr installation guide](https://github.com/herdrdev/herdr
 The full configuration (themes, preferences, layout `rene`, custom mods, keys
 and `herdr-nvim`) lives in [herdr/README.md](herdr/README.md).
 
+Optionally [choose a pixel art icon theme](herdr/README.md#program-icons)
+for Herdr programs and agents. Both The Lord of the Rings and Star Wars
+work with the same terminal palette.
+
 ### 6. Git
 
 | Source | Destination |
