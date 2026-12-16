@@ -346,12 +346,13 @@ uses Python 3.9+ and works offline. Run the other command to switch themes.
 | Program | The Lord of the Rings | Star Wars |
 | --- | --- | --- |
 | Codex | Aragorn | Darth Vader |
+| Neovim | Frodo | Luke |
+| Antigravity | Legolas | Ahsoka |
 | Claude Code | Gandalf | Yoda |
-| Shell | One Ring | Death Star |
-| OpenCode | Gollum | Grogu |
-| Gemini | Galadriel | Leia |
-| Copilot | Legolas | Ahsoka |
-| LazyGit | Gollum variant | Grogu variant |
+| LazyGit | Gimli | Mandalorian |
+| Fish (shell) | Galadriel | Leia |
+
+Herdr groups Fish and other shells under the same `shell` ID.
 
 Each theme covers 124 program IDs with 21 designs and color variants. See
 [lotr.txt](icons/lotr.txt) and [star-wars.txt](icons/star-wars.txt) for the
@@ -374,9 +375,6 @@ section 9 keep their original artwork.
 To undo the change, save any later edits and copy the desired backup over
 `programs.json`. If there was no file before installation, move the new file
 aside. The SVGs can stay in place.
-
-Run `python3 -B -m unittest discover -s herdr/icons` from the repository root
-to verify both themes in temporary directories.
 
 ## Theme values
 

@@ -1,4 +1,4 @@
-Darth Vader | codex cursor nvim ssh rg go swift fastapi
+Darth Vader | codex cursor pi ssh rg go swift fastapi
 ....aaaaaa....
 ...atappkpa...
 ..atappkkkpa..
@@ -29,7 +29,7 @@ mlmllmllmllmlm
 .hhhwwmmwwhhh.
 .hhhhwwwwhhhh.
 
-Grogu | opencode lazygit less htop perl lua wrangler
+Grogu | opencode amp less htop perl lua wrangler
 ....llllll....
 ...llllllll...
 llllmllllmllll
@@ -43,7 +43,7 @@ lsllhllllhllsl
 ..bbbbffbbbb..
 ..bbblfflbbb..
 
-Death Star | shell
+Death Star | gemini
 ....tttttt....
 ..tthhhhttaa..
 .thhaaaatttaa.
@@ -74,7 +74,7 @@ rrppprpprppprr
 ...rprrrrpr...
 ....rrpprr....
 
-Luke | pi goose git bun ruby uv yarn
+Luke | nvim goose git bun ruby uv yarn
 ....gggggg....
 ..ggyyyyyygg..
 .gyyyywwyyyyg.
@@ -90,7 +90,7 @@ sgffggffggffgs
 whhhhwwwwhhhhw
 hhhhhwwwhhhhhh
 
-Ahsoka | copilot hx dart zig flutter vite fly
+Ahsoka | antigravity hx dart zig flutter vite fly
 ..h........h..
 .hwh......hwh.
 .huuh....huuh.
@@ -106,7 +106,7 @@ huuhhoooohhuuh
 hwwh.pppp.hwwh
 huh..pppp..huh
 
-Mandalorian | amp make cmake cargo gradle mvn esbuild
+Mandalorian | lazygit make cmake cargo gradle mvn esbuild
 ....tttttt....
 ..tthhhtttaa..
 .thhhhttttaaa.
@@ -153,7 +153,7 @@ thwhhkkkkhhwht
 ..hhhtkkthhh..
 .....tttt.....
 
-Leia | gemini muse prettier scala kotlin poetry
+Leia | shell muse prettier scala kotlin poetry
 ....bbbbbb....
 ...bppbbppb...
 ..bppbffbppb..
@@ -233,7 +233,7 @@ th..........ht
 ta..........at
 .a..........a.
 
-Rebel Alliance | antigravity astro expo tauri electron vercel netlify
+Rebel Alliance | copilot astro expo tauri electron vercel netlify
 ......oo......
 .....orro.....
 ....orrrro....

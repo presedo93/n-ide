@@ -1,4 +1,4 @@
-Aragorn | codex cursor nvim ssh rg go swift fastapi
+Aragorn | codex cursor pi ssh rg go swift fastapi
 ....bbbbbb....
 ..bbppbbppbb..
 .bpppbbpppppb.
@@ -30,7 +30,7 @@ atttttttttttta
 ....thhhht....
 .....thh......
 
-Gollum | opencode lazygit less htop perl lua wrangler
+Gollum | opencode amp less htop perl lua wrangler
 ....ssssss....
 ..ssffpfffs...
 .sffpffffpfs..
@@ -46,7 +46,7 @@ swhkkcffckkhws
 ..ssffffffss..
 .ss..ssss..ss.
 
-One Ring | shell
+One Ring | gemini
 ..........w...
 ....gggg.www..
 ..gyyyyyyywyg.
@@ -75,7 +75,7 @@ oywwygkkgywwyo
 .or...oo...ro.
 rr..........rr
 
-Frodo | pi goose git bun ruby uv yarn
+Frodo | nvim goose git bun ruby uv yarn
 ...bb..bbb....
 ..bppbbpppb...
 .bppbpppbppbb.
@@ -91,7 +91,7 @@ sfpffpffpffpfs
 mmlmmmggmmmlmm
 mmmmpgyygpmmmm
 
-Legolas | copilot hx dart zig flutter vite fly
+Legolas | antigravity hx dart zig flutter vite fly
 ....yyyyyy....
 ..yywwyywwyy..
 .ywwyygyyywwy.
@@ -107,7 +107,7 @@ sfyfkkffkkfyfs
 myygmlttlmgyym
 mmgmmmgymmmgmm
 
-Gimli | amp make cmake cargo gradle mvn esbuild
+Gimli | lazygit make cmake cargo gradle mvn esbuild
 .....yyyy.....
 ...ggyaaygg...
 ..gtayaayatg..
@@ -155,7 +155,7 @@ atattattattata
 ..apkaaaakpa..
 ...p..aa..p...
 
-Galadriel | gemini muse prettier scala kotlin poetry
+Galadriel | shell muse prettier scala kotlin poetry
 .....hhhhh....
 ...hhwwwwhh...
 ..hwwwyywwwh..
@@ -235,7 +235,7 @@ Mount Doom | mastracode turbo webpack ffmpeg apt
 aaooapppppaaar
 arooorrrrroooo
 
-Evenstar | antigravity astro expo tauri electron vercel netlify
+Evenstar | copilot astro expo tauri electron vercel netlify
 ......hh......
 ......ww......
 .h....ww....h.
