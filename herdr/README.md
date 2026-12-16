@@ -365,9 +365,9 @@ An underscore marks the outline. Each header lists the character and its
 program IDs. The first ID uses the original colors. Each following ID gets
 a different hue.
 
-To upgrade from any earlier icon set, run the command for your
+To upgrade from the portraits or 16 × 16 icons, run the command for your
 current theme. The installer keeps the earlier files and writes new SVGs under
-`n-ide-icons/<theme>-48-v2/` in the Herdr home
+`n-ide-icons/<theme>-48/` in the Herdr home
 (`~/.config/herdr-app` by default, or `HERDR_APP_HOME` when set). It updates
 only `icon` and `tint` for those IDs in `programs.json`. It keeps custom launch
 commands and other settings. If an existing configuration changes, the
