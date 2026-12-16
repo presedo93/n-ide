@@ -82,7 +82,7 @@ def install(home, theme):
     if not isinstance(data, dict) or not isinstance(data.setdefault("programs", {}), dict):
         raise ValueError("Expected a programs.json object with a programs object")
 
-    folder = home / "n-ide-icons" / f"{theme}-48"
+    folder = home / "n-ide-icons" / f"{theme}-48-v2"
     assets = icons(theme)
     for key in assets:
         entry = data["programs"].setdefault(key, {})
