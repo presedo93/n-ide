@@ -358,13 +358,16 @@ uses Python 3.9+ and works offline. Run any command again to switch themes.
 
 Herdr groups Fish and other shells under the same `shell` ID.
 
-Each theme covers 124 program IDs with 21 full-body designs on a 16 × 16
-grid. Each header lists the character and its program IDs. The first ID
-uses the original colors. Each following ID gets a different hue.
+Each theme covers 124 program IDs with 21 full-body designs on a 48 × 48
+grid. A dot marks a transparent pixel. Lowercase letters set base colors,
+uppercase letters add shadows, and digits and symbols add highlights.
+An underscore marks the outline. Each header lists the character and its
+program IDs. The first ID uses the original colors. Each following ID gets
+a different hue.
 
-To upgrade from the portrait icons, run the command for your current theme.
-The installer keeps the earlier files and writes the new SVGs under
-`n-ide-icons/<theme>-full/` in the Herdr home
+To upgrade from the portraits or 16 × 16 icons, run the command for your
+current theme. The installer keeps the earlier files and writes new SVGs under
+`n-ide-icons/<theme>-48/` in the Herdr home
 (`~/.config/herdr-app` by default, or `HERDR_APP_HOME` when set). It updates
 only `icon` and `tint` for those IDs in `programs.json`. It keeps custom launch
 commands and other settings. If an existing configuration changes, the
