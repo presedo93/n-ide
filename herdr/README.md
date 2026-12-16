@@ -338,28 +338,33 @@ Run `herdr-app check` on both `mods/floating-tools` and `mods/floating-tabs`.
 ## Program icons
 
 After first launch, choose one command from the repository root. The installer
-uses Python 3.9+ and works offline. Run the other command to switch themes.
+uses Python 3.9+ and works offline. Run any command again to switch themes.
 
-- The Lord of the Rings: `python3 herdr/icons/install.py lotr`
-- Star Wars: `python3 herdr/icons/install.py star-wars`
-
-| Program | The Lord of the Rings | Star Wars |
+| Theme | Install | Program mapping |
 | --- | --- | --- |
-| Codex | Aragorn | Darth Vader |
-| Neovim | Frodo | Luke |
-| Antigravity | Legolas | Ahsoka |
-| Claude Code | Gandalf | Yoda |
-| LazyGit | Gimli | Mandalorian |
-| Fish (shell) | Galadriel | Leia |
+| The Lord of the Rings | `python3 herdr/icons/install.py lotr` | [lotr.txt](icons/lotr.txt) |
+| Star Wars | `python3 herdr/icons/install.py star-wars` | [star-wars.txt](icons/star-wars.txt) |
+| Pokémon Gen I | `python3 herdr/icons/install.py pokemon` | [pokemon.txt](icons/pokemon.txt) |
+| Digimon | `python3 herdr/icons/install.py digimon` | [digimon.txt](icons/digimon.txt) |
+
+| Program | The Lord of the Rings | Star Wars | Pokémon Gen I | Digimon |
+| --- | --- | --- | --- | --- |
+| Codex | Aragorn | Darth Vader | Pikachu | Agumon |
+| Neovim | Frodo | Luke Skywalker | Charizard | Gabumon |
+| Antigravity | Legolas | Ahsoka | Bulbasaur | Patamon |
+| Claude Code | Gandalf | Yoda | Squirtle | Gatomon |
+| LazyGit | Gimli | Mandalorian | Gengar | Greymon |
+| Fish (shell) | Galadriel | Leia | Eevee | Gomamon |
 
 Herdr groups Fish and other shells under the same `shell` ID.
 
-Each theme covers 124 program IDs with 21 designs and color variants. See
-[lotr.txt](icons/lotr.txt) and [star-wars.txt](icons/star-wars.txt) for the
-full mappings. Each header lists the design and its program IDs. The first
-ID uses the original colors. Each following ID gets a different hue.
+Each theme covers 124 program IDs with 21 full-body designs on a 16 × 16
+grid. Each header lists the character and its program IDs. The first ID
+uses the original colors. Each following ID gets a different hue.
 
-The installer writes SVGs under `n-ide-icons/<theme>/` in the Herdr home
+To upgrade from the portrait icons, run the command for your current theme.
+The installer keeps the earlier files and writes the new SVGs under
+`n-ide-icons/<theme>-full/` in the Herdr home
 (`~/.config/herdr-app` by default, or `HERDR_APP_HOME` when set). It updates
 only `icon` and `tint` for those IDs in `programs.json`. It keeps custom launch
 commands and other settings. If an existing configuration changes, the

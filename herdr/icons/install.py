@@ -100,7 +100,7 @@ def install(home, theme):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("theme", choices=("lotr", "star-wars"))
+    parser.add_argument("theme", choices=("lotr", "star-wars", "pokemon", "digimon"))
     args = parser.parse_args()
     root = Path(os.environ.get("HERDR_APP_HOME") or Path.home() / ".config/herdr-app")
     try:
