@@ -1,43 +1,14 @@
 # Neovim
 
-A custom Neovim config, built step by step from the spec below. Inspired by
+A keyboard-driven setup for editing code, reviewing Git changes and sharing
+precise locations with coding agents. Inspired by
 [Effective Neovim setup for agentic coding](https://www.devas.life/effective-neovim-setup-for-agentic-coding-towards-2027/).
 
-## Goal
+## Installation
 
-- Use Neovim 0.13 built-ins first: `vim.pack`, `vim.lsp.enable`, the ui2 message UI
-  and `:restart`.
-- Add a plugin only when a built-in cannot do the job.
-- Review agent code fast: diffs, hunks, blame, file paths for prompts.
-- Load needed plugins at startup. No lazy loading.
-
-## Layout
-
-```text
-nvim/
-├── AGENTS.md                # agent workflow for this spec
-├── README.md                # full Neovim specification
-├── init.lua                 # loads config, then plugins
-├── nvim-pack-lock.json      # vim.pack lockfile, not committed
-├── stylua.toml              # 2 spaces, 120 columns
-├── after/lsp/<server>.lua   # per-server LSP settings
-└── lua/
-    ├── utils/               # shared helper modules
-    ├── config/              # options, keymaps, autocmds, commands
-    └── plugins/
-        ├── init.lua         # one vim.pack.add call, then each group
-        ├── <group>.lua      # setup calls, no keymaps
-        └── keymaps.lua      # all plugin keymaps, loaded last
-```
-
-## 0. Prerequisites
-
-### 0.1 Neovim
-
-- Neovim 0.13 or newer.
-  - `messagesopt` controls the ui2 message timeout and pager key.
-
-### 0.2 CLI tools
+Follow [the setup guide](../SETUP.md#9-neovim) to link this directory from
+the primary worktree to `~/.config/nvim`. Use Neovim 0.13 or newer, a Nerd
+Font and the following tools.
 
 | Tool                         | Why                                              |
 | ---------------------------- | ------------------------------------------------ |
@@ -48,135 +19,31 @@ nvim/
 | ripgrep and fd               | Back the text search and the file finder         |
 | lazygit and git-delta        | The git UI and its diff renderer                 |
 
-### 0.3 Font
+Install rust-analyzer through rustup for Rust projects. On first launch,
+`vim.pack` installs plugins and Mason installs the configured tools.
+The generated `nvim-pack-lock.json` stays local to each machine.
 
-- A Nerd Font. I use Dank Mono.
-  - Icons appear in the tabline, statusline, completion menu, and file explorer,
-    so a plain font shows boxes.
+## Configuration map
 
-### 0.4 Git
+[init.lua](init.lua) loads options, core keymaps and autocommands before
+[plugins](lua/plugins/init.lua). Register plugins in the single `vim.pack.add`
+call. The plugin groups load at startup, with their keymaps last.
 
-- The config folder is a git repository.
-- `.gitignore` lists nvim-pack-lock.json.
+| Location | Responsibility |
+| --- | --- |
+| [lua/config](lua/config/) | Editor settings, commands, autocommands and core mappings |
+| [lua/plugins](lua/plugins/) | UI, navigation, syntax, language tools and Git |
+| [after/lsp](after/lsp/) | Server overrides merged with nvim-lspconfig defaults |
+| [lua/utils](lua/utils/) | Buffers, clipboard, Git and project context |
 
-## 1. Foundation
+See [AGENTS.md](AGENTS.md) for editing conventions. The two shortcut
+references are [core keymaps](lua/config/keymaps.lua) and
+[plugin keymaps](lua/plugins/keymaps.lua).
 
-### 1.1 Layout
+## Everyday editing
 
-- `nvim/`: the config root folder, linked as `~/.config/nvim`.
-- `init.lua`: enables `vim.loader` for faster startup, then requires these
-  modules directly, in order:
-  - `config.options`, `config.keymaps`, `config.autocmds`.
-  - `plugins`.
-- `lua/`: my config lives here.
-  - `utils/`: shared helpers.
-    - `init.lua`: returns a table of helper modules, such as `buffers`.
-  - `config/`: plain Neovim settings, one file per name above. Later steps
-    add `commands.lua` and `workarounds.lua` when they need them.
-  - `plugins/`
-    - `init.lua`: installs every plugin in one `vim.pack.add` call, then
-      requires each group file.
-    - Each plugin group gets its own file next to it (e.g. `ui.lua`), which
-      configures its plugins with `require("<plugin>").setup({ ... })`.
-    - `keymaps.lua`: every keymap that uses a plugin, required last so all
-      plugins are set up first. Group files hold no keymaps. The first step
-      with a plugin keymap adds it.
-- Lua files use 2 spaces, formatted by stylua with `stylua.toml`.
-
-### 1.2 Leader and basics
-
-- Leader and local leader are Space.
-- Mouse is on in all modes (`mouse = "a"`).
-- Clipboard is `unnamedplus`, so yank and paste go through the system clipboard.
-- Indent is 2 spaces:
-  - `tabstop`, `shiftwidth`, and `softtabstop` are all 2.
-  - `expandtab` and `smartindent` are on.
-- `-` counts as part of a word, so `foo-bar` is one word.
-  - Fits CSS classes and kebab-case names.
-
-### 1.3 Look of the buffer
-
-- Hybrid line numbers: `number` + `relativenumber` on, so the cursor line
-  shows its real number.
-- `cursorline` on. No `wrap`, `scrolloff` 10, `sidescrolloff` 8.
-- `signcolumn` always on.
-  - Text doesn't jump when git or diagnostic marks appear.
-- `cmdheight` 0 and one global statusline (`laststatus` 3).
-  - Maximizes vertical space.
-- Rounded borders on every float (`winborder`).
-- Popup menu: at most 10 rows, slightly see-through (`pumheight` 10,
-  `pumblend` 10).
-- Matching brackets flash briefly (`showmatch` on, `matchtime` 2).
-- `title` on, so the terminal tab shows the file name.
-- Diagonal `╱` fill in empty diff areas.
-
-### 1.4 Search, files, undo
-
-- `ignorecase` + `smartcase` on: case-insensitive until a capital letter is
-  typed.
-- `path` adds `**`, so `:find` searches subfolders.
-- `:` completion:
-  - `wildmode` is `longest:full,full`.
-  - `wildignore` skips `*/node_modules/*`, `*.o`, `*.obj`, `*.pyc`, `*.class`,
-    `*.jar`.
-- `swapfile` and `writebackup` off.
-- Persistent undo (`undofile` on) lives in `stdpath("cache")/undodir`.
-  - Undo survives closing the file. Swap files only get in the way.
-- Snappier timing: `updatetime` 300, `timeoutlen` 500, `ttimeoutlen` 0.
-  - Faster `CursorHold` events, and key sequences resolve without lag.
-
-Try it:
-
-- `/vim` in `init.lua`, then `/Vim`.
-- `:find opt<Tab>`.
-- Edit `init.lua`, `:wq`, reopen it, then `u`.
-
-### 1.5 Splits and folds
-
-- New splits open below and to the right.
-- Folds come from Treesitter, with `foldlevel` 99.
-  - Only in file buffers with a Treesitter parser (`utils/fold.lua`). Plugin
-    and empty buffers get no folds.
-  - Everything starts unfolded, and folds can still be closed by syntax.
-
-Try it:
-
-- `:split`, `:vsplit`.
-- `:e $VIMRUNTIME/lua/vim/keymap.lua`, then `zc` / `zo` inside a function.
-- `zM` / `zR`.
-
-### 1.6 Messages
-
-- Neovim 0.13's experimental ui2 handles messages. It's turned on at the end
-  of `config/options.lua`.
-  - Short messages: corner popup up to 30% of the screen tall, gone after 5
-    seconds.
-  - Long output (errors, `:ls`, `:verbose`, shell commands, progress): a
-    scrollable pager up to half the screen.
-  - Search count, search pattern, completion, `:` completion list, and confirm
-    prompts stay in the command line.
-  - Output of a command I type goes to the command line too, whatever its kind.
-    - It expands over the bottom of the screen until the next key.
-    - Enter moves it into the pager.
-- tiny-cmdline.nvim shows the `:` command line as a floating box, centered
-  left to right, 20% from the top. It's set up in `plugins/ui.lua`.
-  - With `cmdheight` 0, the command line needs somewhere to appear, and near
-    the top is where the eyes already are.
-
-Try it:
-
-- `:echo "hi"`
-- `:lua print("hi")`
-- `:foo`
-- `:!ls`
-- `:verbose set ts?`
-
-### 1.7 Autocmds
-
-- Yanked text flashes briefly.
-- Only the active window shows the cursorline.
-
-### 1.8 Core keymaps
+`<leader>` is Space. Press `<leader>?` to see mappings for the current
+buffer. Shortcuts use Normal mode unless another mode is listed.
 
 | Keys                                  | Action                                       |
 | ------------------------------------- | -------------------------------------------- |
@@ -193,258 +60,97 @@ Try it:
 | `st` / `sT`                           | Close the tab / every other tab              |
 | `<C-m>`                               | Jumps forward in the jump list               |
 | `<leader>o` / `<leader>O`             | Open a line below / above, no comment leader |
+| `<leader>bd` | Close hidden buffers except those with unsaved edits |
+| `<C-s>` | Save in Normal, Insert or Visual mode and return to Normal |
+| `<leader>q` | Quit all windows with confirmation for unsaved changes |
 
-- `<leader>d`, `<leader>c`, `<leader>p` keep the yanked text safe while editing
-  around it.
-- The `s` keys give short, home-row window and tab control.
-  - None of them asks about unsaved changes. The buffers stay open.
-- `<C-m>` jumps forward because `<C-i>` is the same key as `Tab` in the
-  terminal, and `Tab` is taken by tab switching.
-- `<leader>o` / `<leader>O` run `o<Esc>^Da`.
+Tab switching takes over the terminal's `<C-i>` binding, so `<C-m>` moves
+forward in the jump list. Normal-mode `q` disables accidental macro
+recording. Plugin windows can still map `q` to close.
 
-### 1.9 Close hidden buffers
+### Jumps and text objects
 
-- `<leader>bd` closes every hidden buffer, except unsaved ones.
+| Keys | Mode                     | Action                                 |
+| ---- | ------------------------ | -------------------------------------- |
+| `f`  | Normal, Visual, Operator | Jumps to any visible spot with a label |
+| `F`  | Normal, Visual, Operator | Selects a Treesitter node with a label |
 
-## 2. Look & feel
+Flash uses two search characters before showing labels. Use `dF` to
+delete a syntax node. The native `t`, `T`, `;` and `,` motions remain available.
+Use `]]` and `[[` to jump between references to the current word.
 
-### 2.1 Colorscheme
+mini.ai finds objects around or ahead of the cursor within 500 lines.
 
-- eldritch, transparent background.
-  - The terminal's blur shows through.
-- rust-analyzer unresolved references have no underline.
-  - Proc macro code shows them often, and they are not real errors.
+| Object | Selects                                     |
+| ------ | ------------------------------------------- |
+| `q`    | Any quote: `"`, `'` or `` ` ``              |
+| `b`    | Any bracket: `()`, `[]` or `{}`             |
+| `a`    | A function argument, with its comma in `aa` |
+| `?`    | Between two delimiters typed after it       |
 
-### 2.2 Icons
+For example, `ciq` changes the content of a quoted string and `daa` deletes
+an argument with its separator.
 
-- mini.icons, also mocking nvim-web-devicons.
-  - One icon source for every plugin.
-
-### 2.3 Tabline
-
-- A custom tabline in `utils/tabline.lua`, with no plugin.
-- Shown only when there are 2 or more tabs.
-- Each tab shows the active window's file name with its icon, padded with 3
-  spaces, between rounded separators.
-- Both edges are round, so each tab is a pill, the same shape as the lualine
-  sections.
-- Colors from the eldritch palette:
-  - Active tab: bold `bg_dark` text on `yellow`.
-  - Inactive tab: `fg_dark` on `bg_highlight`.
-  - The icon takes the tab's text color.
-  - The separators take the tab's color on a transparent background, and so
-    does the empty area after the last tab.
-- Names longer than 20 characters are cut to 17 plus `…`.
-- Unsaved tabs show `[+]` before the icon.
-- Terminals show `[Terminal]` and empty buffers `[No Name]`, with no icon.
-
-### 2.4 Statusline
-
-- lualine, one global bar, theme `auto`.
-- Rounded section edges (`\u{e0b4}` and `\u{e0b6}`) and thin angled
-  separators between components (`\u{e0b1}` and `\u{e0b3}`).
-
-| Section | Content                                                                                                   |
-| ------- | --------------------------------------------------------------------------------------------------------- |
-| a       | Mode                                                                                                      |
-| b       | Git branch                                                                                                |
-| c       | Project name (Repo Container name, or project root when it differs from cwd), filetype icon, code context |
-| x       | LSP loading icon, diagnostics, git diff counts                                                            |
-| y       | Progress                                                                                                  |
-| z       | `line:column`                                                                                             |
-
-- The project root is found by searching upward for `.git`, `lua`,
-  `package.json`, `Makefile`, `Cargo.toml`, `go.mod`, or `pyproject.toml`.
-- Inside a Repo Container (a Primary Worktree named after `origin`'s default
-  branch, or a Sibling Worktree whose common Git dir resolves to it), the
-  project name always shows the Repo Container folder name, including on an
-  empty buffer or when the project root matches cwd. Outside a Repo Container,
-  it shows the project root basename only when it differs from cwd.
-- The code context replaces the file path. incline already shows the file name.
-  - It starts with the module path in Rust files and the relative folder in
-    other files.
-    - The module path comes from the file path under `src/`:
-      `src/card/order.rs` gives `card::order`.
-    - `lib.rs` and `main.rs` give the crate name, and `mod.rs` gives its folder.
-  - Then come the LSP document symbols that hold the cursor, joined by `›`:
-    modules, types, `impl` blocks, traits, functions, and methods.
-    - Inline modules show, so `card::order › tests › creates_order`.
-    - Fields, variables, and constants do not show.
-  - The symbols refresh on LSP attach, LSP progress, save, insert leave, and
-    text change (debounced), not on each redraw.
-    - rust-analyzer returns no symbols while it loads the project.
-  - With no LSP, only the module path or folder shows.
-- Refreshes on cursor move and LSP progress.
-
-### 2.5 Window labels
-
-- incline.nvim shows a filename tag with an icon in the top-right corner of
-  each window, plus `[+]` when unsaved.
-  - With a single global statusline, each split still needs to say which file
-    it holds.
-- The tag hides when the cursor reaches its line.
-
-### 2.6 Snacks
-
-- snacks.nvim provides the notifier, indent guides, statuscolumn, and word
-  highlighting.
-  - Later steps turn on more of it, like the picker and the lazygit
-    integration.
-- Words: the word under the cursor is highlighted everywhere. `]]` / `[[` jump
-  between occurrences.
-  - It needs a language server, so it works after step 5.1.
-- Smooth scroll is off.
-  - Scrolling should feel instant.
-
-## 3. Navigating
-
-### 3.1 Picker
-
-- The snacks.nvim picker.
+## Finding files
 
 | Keys | Action                             |
 | ---- | ---------------------------------- |
 | `;f` | Finds files, including hidden ones |
 | `;r` | Live-greps, including hidden files |
 | `;;` | Reopens the last picker            |
-| `\\` | Lists open buffers                 |
+| `\` | Lists open buffers                 |
 | `;e` | Lists diagnostics                  |
 | `;n` | Shows notification history         |
-| `;h` | Lists git hunks                    |
+| `;h` | Lists Git hunks                    |
 
-- `;f` includes hidden files because dotfiles like `.github/` and
-  `.env.example` are part of real projects.
-- `\\` jumps to a window that already shows the buffer.
+The Snacks picker can return to an existing window showing the selected
+buffer. Use `;;` to resume a search after inspecting a result.
 
-### 3.2 File explorer
-
-- oil.nvim replaces netrw and shows hidden files.
-  - The directory is a buffer, so renaming, moving, and deleting files is plain
-    text editing followed by `:w`.
-- Columns: icon, permissions, size, modified time.
-- Renaming a file asks the LSP to update imports and saves those edits
-  automatically.
-- In the tabline (2.3), an oil tab shows its directory (`~/foo`) with no icon.
-  - Paths longer than 20 characters are cut from the left to `…` plus the last 17.
+### Editing directories
 
 | Keys | Action                                            |
 | ---- | ------------------------------------------------- |
-| `sf` | Opens oil as a centered float with a live preview |
+| `sf` | Opens Oil as a centered float with a live preview |
 | `h`  | Goes to the parent directory                      |
-| `q`  | Closes oil                                        |
+| `q`  | Closes Oil                                        |
 
-- The `sf` float is at most 200 columns wide, with rounded corners.
+Oil replaces netrw and shows hidden files. Edit the directory buffer and
+write it with `:w` to apply renames, moves or deletions. Oil requests import
+updates from the language server and saves the resulting edits.
 
-## 4. Syntax
+## Reading the interface
 
-### 4.1 Treesitter
+Eldritch uses a transparent background. The tabline identifies tabs and
+Oil directories. Incline shows the filename, leaving room in the global
+status line for project and symbol context.
 
-- nvim-treesitter, `main` branch.
-- Ensures 39 parsers:
-  - astro, bash, c, cmake, cpp, css, diff, dockerfile, fish, gitignore, go,
-    graphql, html, http, java, javascript, jsdoc, json, lua, luadoc, luap,
-    markdown, markdown_inline, php, printf, python, query, regex, rust, scss,
-    sql, svelte, toml, tsx, typescript, vim, vimdoc, xml, yaml.
-- A `FileType` autocmd starts highlighting and Treesitter indent whenever a
-  parser exists.
-- `:TSUpdate` runs on the `PackChanged` event.
-  - Parsers stay in sync with the plugin version.
+- In a Worktrunk repo container, the primary and sibling worktrees show
+  the same container name. Elsewhere the project name appears when the
+  project root differs from the current directory.
+- Rust files show their module path. For example, `src/card/order.rs`
+  becomes `card::order`. Other files show the relative directory.
+- When the language server supplies document symbols, the status line
+  adds the enclosing types and functions, such as
+  `card::order › tests › creates_order`. The path appears alone during indexing.
 
-### 4.2 Small highlights
+See [status_context.lua](lua/utils/status_context.lua) for project detection
+and symbol caching.
 
-- todo-comments.nvim highlights `TODO`, `FIXME`, and the like, with defaults.
-- nvim-highlight-colors paints hex, rgb, hsl, ANSI, and CSS variable colors as
-  backgrounds. Tailwind is off.
-- Neovim's LSP document colors are turned off, so colors aren't painted twice.
+### Messages
 
-## 5. Code smarts
+Neovim's ui2 shows short messages for five seconds and routes errors and
+long output to a scrollable pager. Press Enter to move typed command output
+into the pager. Search counts and completion stay on the command line.
+Use `;n` to revisit Snacks notifications.
 
-### 5.1 Language servers
+## Language tools
 
-- Mason + mason-tool-installer install on start, and never auto-update:
-  - Servers: lua-language-server, vtsls, eslint-lsp, oxlint, biome,
-    tailwindcss-language-server, css-lsp, ty, ruff, json-lsp,
-    yaml-language-server, taplo, marksman, dockerfile-language-server,
-    docker-compose-language-service.
-  - Formatters: prettier, prettierd, oxfmt, stylua, shfmt, sqlfluff.
-- nvim-lspconfig supplies defaults.
-- Servers are turned on with `vim.lsp.enable`: eslint, oxlint, biome, lua_ls,
-  cssls, vtsls, tailwindcss, ty, ruff, jsonls, yamlls, taplo, marksman,
-  dockerls, docker_compose_language_service.
-- Rust has its own plugin (5.8), so `rust_analyzer` is not enabled here.
-- Every server gets file-rename support (`didRename` / `willRename`).
-- Inlay hints are on for every server that supports them.
-- LSP progress shows as one snacks notification with a spinner, updated in
-  place.
-  - Large workspaces index for a while, and nothing else shows it.
+[Treesitter](lua/plugins/syntax.lua) enables highlighting and indentation
+when a parser exists. The plugin update hook runs `:TSUpdate` to keep parsers
+in sync. [code.lua](lua/plugins/code.lua) lists installed tools and enabled
+servers. Mason installs missing tools at startup without automatic upgrades.
 
-### 5.2 Diagnostics look
-
-- Underlined, not updated while typing, sorted by severity.
-- Inline text: `● message`, with the source only when there are several.
-- Gutter icons come from the shared icon set.
-
-Example: typing `const x: number = 'a'` in a TSX file.
-
-- The error is underlined, with `● Type 'string' is not assignable…` inline
-  and an icon in the gutter.
-- The line also has a "never read" hint, but the gutter shows the error icon,
-  since they are sorted by severity.
-- oxlint flags the unused `x` too, so each message shows its source (`ts`,
-  `oxc`).
-
-### 5.3 Per-server settings
-
-- Per-server settings live in `after/lsp/<name>.lua`.
-  - Neovim 0.13 merges these automatically, so there's no setup boilerplate.
-- vtsls:
-  - Uses the workspace TypeScript and updates imports on file move.
-  - Server-side fuzzy matching and function-call completion.
-  - Inlay hints are short: no variable types, 30 characters max.
-- lua_ls: knows the Neovim runtime, shows param-type hints, silences a few
-  noisy checks.
-- cssls: ignores empty rules.
-- oxlint: starts with `oxlint --lsp`.
-
-### 5.4 Completion
-
-- blink.cmp, version `^1`, `enter` preset: Enter accepts.
-- Every language server from 5.1 also gets blink.cmp's completion
-  capabilities.
-- Auto-brackets after functions. Docs pop up after 200 ms.
-- Menu items are colorized by Treesitter, with kind icons from the shared icon
-  set.
-- Ghost text is on.
-- In the command line, the menu opens by itself for `:` commands only, with
-  nothing preselected.
-
-### 5.5 Pairs
-
-- mini.pairs with defaults, in insert and command mode.
-
-### 5.6 Formatting
-
-- conform.nvim formats on save with a 1000 ms timeout, falling back to the
-  LSP.
-- Formatters per filetype:
-  - js, ts, jsx, tsx, json, css, scss, less, html, markdown, mdx, yaml:
-    biome, then oxfmt, then prettierd, then prettier (first available).
-  - lua: stylua.
-  - python: ruff.
-  - toml: taplo.
-  - sql: sqlfluff.
-  - sh: shfmt.
-  - fish: fish_indent.
-  - rust: rustfmt, through rust-analyzer.
-- biome runs only when the project has a `biome.json` or `biome.jsonc`.
-- oxfmt runs only when the project has an oxfmt config, like `.oxfmtrc.json`
-  or a Vite+ `vite.config.ts`.
-  - Projects using prettier keep their own formatter.
-- `:ToggleFormatter` turns format-on-save off or back on for the current
-  buffer, with a notification.
-  - The command lives in `config/commands.lua`.
-
-### 5.7 LSP keymaps
+### Navigation and refactoring
 
 | Keys                    | Action                                                   |
 | ----------------------- | -------------------------------------------------------- |
@@ -463,25 +169,42 @@ Example: typing `const x: number = 'a'` in a TSX file.
 | `<leader>f`             | Formats now                                              |
 | `<leader>cl`            | Shows LSP info                                           |
 
-- `gd`, `gD`, `gy` and `gr` go through the picker.
-- In TypeScript, `gI` skips the `.d.ts` to reach the real code. In other
-  languages it goes to the implementation.
+In TypeScript, `gI` requests the source behind a declaration. It falls back
+to the implementation picker when no source is available. Multiple source
+locations open in quickfix.
 
-### 5.8 Rust
+Save the current file before using `<leader>cR`. The rename refuses an
+existing destination. Use `<leader>ca` in Visual mode to request actions
+for a selection.
 
-- rustaceanvim runs rust-analyzer. The binary comes from rustup, not Mason.
-  - It matches the project toolchain.
-- rust-analyzer settings:
-  - `checkOnSave` off.
-  - `cargo.targetDir` on, so it does not block `cargo` in the terminal.
-  - `cargo.features` is `{ "db_test" }`, with no all features and no all
-    targets.
-  - Proc macros on.
-- rust-analyzer skips `target`, `.git`, `node_modules` and similar folders.
-  - Scanning them takes minutes in large workspaces.
-- Diagnostics come from rust-analyzer. No bacon_ls.
-- `:RustCheck` and `:RustClippy` run a fly check with `cargo check` or
-  `cargo clippy --no-deps` (no workspace).
+### Completion
+
+Blink uses Enter to accept a suggestion and adds brackets for functions.
+The command-line menu opens automatically for `:` commands with nothing
+preselected. mini.pairs handles pairs in Insert mode and on the command line.
+
+### Formatting
+
+Conform formats on save with a one-second timeout and falls back to the
+language server. `:ToggleFormatter` toggles automatic formatting for the
+current buffer. Manual formatting with `<leader>f` remains available.
+
+| Files | Formatter |
+| --- | --- |
+| JavaScript, TypeScript, JSON, stylesheets, HTML, Markdown and YAML | First available of Biome, oxfmt, prettierd and Prettier |
+| Lua, Python, TOML and SQL | StyLua, Ruff, Taplo and SQLFluff respectively |
+| Shell and Fish | shfmt and fish_indent respectively |
+| Rust | rustfmt through rust-analyzer |
+
+Biome requires a project configuration file. oxfmt requires its own
+configuration or a Vite configuration with a `fmt` field. These checks let
+projects using Prettier keep their formatter.
+
+### Rust
+
+rustaceanvim runs the toolchain's rust-analyzer. It uses a separate Cargo
+target directory to avoid blocking terminal builds. Check-on-save is off.
+Run checks explicitly in the current crate with rust-analyzer attached.
 
 | Keys         | Action                 |
 | ------------ | ---------------------- |
@@ -489,14 +212,13 @@ Example: typing `const x: number = 'a'` in a TSX file.
 | `<leader>rx` | Runs `:RustClippy`     |
 | `<leader>rr` | Restarts rust-analyzer |
 
-## 6. Git
+The [Cargo commands](lua/config/commands.lua) and rust-analyzer enable
+the project-specific `db_test` feature. Check that the crate defines it
+before using these commands. Results open in quickfix when available.
 
-- Since I mostly review code written by my agent now, this is the part of the
-  setup I use the most.
+## Reviewing Git changes
 
-### 6.1 Signs and blame
-
-- gitsigns.nvim with defaults.
+### Blame and staging
 
 | Keys         | Action                                                        |
 | ------------ | ------------------------------------------------------------- |
@@ -506,86 +228,39 @@ Example: typing `const x: number = 'a'` in a TSX file.
 | `<leader>gs` | Stages the buffer, or unstages it if nothing is left to stage |
 | `<leader>gh` | Stages or unstages the hunk                                   |
 
-- `<leader>go` opens the file in a new tab.
-  - Shows the context of an old change without leaving the editor.
+`<leader>go` uses the line under the cursor to open a read-only historical
+snapshot in a new tab. It follows the original filename and line number
+reported by Git. An uncommitted line has no snapshot.
 
-### 6.2 Diff overlay
+### Comparing changes
 
-- mini.diff from the `craftzdog/mini.diff` fork, branch `feat/grouping`, with
-  `view.overlay_style = "hunk"`.
-  - The fork groups changes into whole hunks, the way `git diff` shows them.
-
-| Keys         | Action              |
-| ------------ | ------------------- |
-| `<leader>gd` | Toggles the overlay |
-| `]c` / `[c`  | Jump between hunks  |
-
-### 6.3 Diff view
-
-- codediff.nvim for inline diffs and history.
-  - I use it when my agent makes a lot of changes in the codebase.
-- Lime green additions are brighter than the muted red deletions. The
-  backgrounds simulate translucency by mixing the accent into Eldritch
-  (`#212337`). CodeDiff also shows `+` and `-` in the gutter.
-
-| Highlight     | Color     |
-| ------------- | --------- |
-| `line_insert` | `#405834` |
-| `char_insert` | `#577f31` |
-| `line_delete` | `#3a2c3e` |
-| `char_delete` | `#533546` |
-
-- Delta and native Git diff use the same colors from
-  `git/delta.config`. Neovim's native diff, mini.diff, and Gitsigns share
-  the addition and deletion highlights.
-- Explorer: tree view, 50 columns wide, opens files as the cursor moves, shows
-  `+`/`-` line stats.
-- Compact mode: only changes plus 8 context lines, with folds synced across
-  panes.
+Use `;h` to find changed hunks. The mini.diff fork groups inline changes
+into whole hunks. CodeDiff provides a file tree, history and a compact view
+with eight lines of surrounding context.
 
 | Keys         | Action                                       |
 | ------------ | -------------------------------------------- |
+| `<leader>gd` | Toggles the overlay |
+| `]c` / `[c`  | Jump between hunks  |
 | `<leader>dv` | Toggles the diff view                        |
 | `<leader>dh` | Shows the current file's history             |
 | `<leader>dH` | Shows the repo history                       |
 | `<leader>dm` | Shows the changes against `master` or `main` |
 
-- `<leader>dm` compares the working tree with the merge base of `master`
-  (`:CodeDiff master...`), the same diff an MR shows.
-  - Without a `master` branch, it uses `main`.
+`<leader>dm` looks for a merge base with `master`, then `main`. See
+[Git helpers](lua/utils/git.lua) for branch selection and snapshot handling.
 
-### 6.4 Lazygit
+### LazyGit
 
-- `;g` opens lazygit in a float through snacks.nvim, with the theme synced and
-  the active border in the `WarningMsg` color.
-- Pressing `e` on a file closes lazygit and opens the file in the window it was
-  launched from, through `$NVIM` and `nvim --server --remote`.
-  - `;g` remembers the current window.
-  - `e` quits lazygit, focuses that window with `--remote-send`, then opens
-    the file, so the cursor ends up in the file.
-  - It quits lazygit by sending it `q`, so lazygit exits with code 0 and
-    snacks.nvim closes the float. Killing the job leaves the float open with
-    an exit code error.
-  - Not a new tab and not a nested Neovim. Outside Neovim, it just runs
-    `nvim <file>`.
-  - The edit command is written in fish syntax.
-- Lazygit's own config is `git/lazygit.yml` in this repo, linked to
-  `~/Library/Application Support/lazygit/config.yml`. snacks.nvim loads it
-  together with the synced theme. It holds:
-  - The eldritch theme.
-  - Diffs rendered with `delta --paging=never`.
-  - The `e` edit command, so it works in every lazygit, inside Neovim or
-    not.
+`;g` opens LazyGit in a floating window. Press `e` on a file to close
+the float and edit the file in the originating window. The Fish command in
+[lazygit.yml](../git/lazygit.yml) uses `$NVIM` to contact that editor.
+Outside Neovim it launches a new editor.
 
-## 7. Agentic coding
+## Sharing context with agents
 
-- Small helpers that pass context from Neovim to an agent.
-- Everything goes to the system clipboard and shows the copied text in a
-  notification.
-- Relative paths start from the current working directory. Paths start with
-  `@`, and lines and columns follow as `:L<line>:C<col>`.
-
-### 7.1 Copy locations
+The [context helpers](lua/utils/context.lua) copy to the system clipboard.
+Relative paths start at the current working directory.
 
 | Keys         | Mode   | Copies              |
 | ------------ | ------ | ------------------- |
@@ -593,28 +268,19 @@ Example: typing `const x: number = 'a'` in a TSX file.
 | `<leader>yF` | Normal | The absolute path   |
 | `<leader>yp` | Normal | The cursor position |
 | `<leader>yp` | Visual | The selected range  |
-
-- Examples:
-  - `@lua/config/options.lua`
-  - `@/Users/me/.config/nvim/lua/config/options.lua`
-  - `@lua/config/options.lua :L12:C3`
-  - `@lua/config/options.lua :L12:C3-L20:C5`
-- Pasting a location into an agent's prompt points it at the exact code.
-
-### 7.2 Copy context
-
-| Keys         | Mode   | Copies                                   |
-| ------------ | ------ | ---------------------------------------- |
 | `<leader>ys` | Visual | The range, then the text in a code block |
 | `<leader>yd` | Normal | The buffer's diagnostics                 |
 | `<leader>yd` | Visual | The diagnostics in the selection         |
 
-- `<leader>ys` gives the agent the code even when it cannot read the file.
-  - The code block is fenced and tagged with the buffer's language.
-- `<leader>yd` writes one diagnostic per line, each with its location:
-  `[ERROR] Cannot find name 'foo'. vtsls 2304 @src/app.ts :L4:C7-L4:C10`.
+Use `<leader>yp` for a location an agent can open directly, such as
+`@lua/config/options.lua :L12:C3-L20:C5`. Use `<leader>ys` when the agent
+needs the actual code. The clipboard then includes a fenced block tagged
+with the buffer language.
 
-### 7.3 Project manifest
+Diagnostics include severity, source and location. For example,
+`[ERROR] Cannot find name 'foo'. vtsls 2304 @src/app.ts :L4:C7-L4:C10`.
+
+### Project manifests
 
 | Keys        | Action                                               |
 | ----------- | ---------------------------------------------------- |
@@ -626,84 +292,3 @@ Example: typing `const x: number = 'a'` in a TSX file.
   - In a Rust workspace, that is the crate's `Cargo.toml`.
 - The workspace root is the outermost `Cargo.toml` above the file.
 - `q` or `Esc` closes the float. Both keys work only in the float.
-
-## 8. Comfort
-
-- Faster jumps, a key hint popup and shorter keys for the things I do all
-  day.
-
-### 8.1 Jump
-
-- flash.nvim, set up in `plugins/navigation.lua`.
-
-| Keys | Mode                     | Action                                 |
-| ---- | ------------------------ | -------------------------------------- |
-| `f`  | Normal, Visual, Operator | Jumps to any visible spot with a label |
-| `F`  | Normal, Visual, Operator | Selects a Treesitter node with a label |
-
-- `f` replaces the native `f` motion, so the flash char mode is off.
-  - `t`, `T`, `;` and `,` keep their native behavior.
-- Labels show after 2 typed characters, in the eldritch colors.
-
-Try it:
-
-- `f` then `op` in `init.lua`, then a label.
-- `dF` inside a function call, then a label.
-
-### 8.2 Key hints
-
-- which-key.nvim with the `modern` preset, set up in `plugins/ui.lua`.
-  - A wide popup at the bottom, with rounded borders and icons from
-    mini.icons.
-- Named groups:
-
-| Prefix      | Group           |
-| ----------- | --------------- |
-| `<leader>b` | Buffers         |
-| `<leader>c` | Code            |
-| `<leader>d` | Diff            |
-| `<leader>g` | Git             |
-| `<leader>r` | Rust            |
-| `<leader>y` | Copy for agents |
-| `;`         | Pick            |
-
-- `<leader>?` shows the keymaps of the current buffer.
-
-### 8.3 Save and quit
-
-| Keys        | Mode                   | Action                                |
-| ----------- | ---------------------- | ------------------------------------- |
-| `<C-s>`     | Normal, Insert, Visual | Saves the buffer, then goes to Normal |
-| `<leader>q` | Normal                 | Quits Neovim                          |
-
-- `<leader>q` runs `:confirm qa`, so it asks before it drops unsaved changes.
-- `<C-s>` runs `:silent write`, so the "written" message does not open the
-  ui2 pager. Errors still show.
-
-### 8.4 No macro recording
-
-- `q` does nothing in Normal mode, so a stray `q` never starts recording.
-  - Floats and plugin windows keep their own `q` to close.
-- The lualine `recording` component goes away.
-
-### 8.5 Text objects
-
-- mini.ai, set up in `plugins/navigation.lua` with its defaults and
-  `n_lines` 500.
-  - It finds the text object around or ahead of the cursor, also on other
-    lines.
-
-| Object | Selects                                     |
-| ------ | ------------------------------------------- |
-| `q`    | Any quote: `"`, `'` or `` ` ``              |
-| `b`    | Any bracket: `()`, `[]` or `{}`             |
-| `a`    | A function argument, with its comma in `aa` |
-| `?`    | Between two delimiters typed after it       |
-
-- Works with every operator: `ciq`, `daa`, `yib`, `vi?|`.
-- No Treesitter objects. `F` selects functions and blocks.
-
-Try it:
-
-- `ciq` with the cursor before a string on the same line.
-- `daa` on the second argument of a call, then `.`.
