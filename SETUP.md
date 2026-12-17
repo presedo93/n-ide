@@ -29,7 +29,6 @@ layers win for the same setting. Only apply layers supported by the tool.
 | [Git](#6-git) | Base, optional private include inside `~/.gitconfig.local`, then machine settings in that file. Repository settings still win. |
 | [Cargo](#7-rust) | Base, optional private include, then local settings. Cargo combines arrays. |
 | [Agent skills](#11-ai) | Upstream, base, then private. Pick one directory per name. |
-| [Reports](#local-only-reports) | Local-only restrictions always override personal opt-in. |
 
 Once Fish is installed, check `IDE_PRIVATE` in Fish, including universal variables.
 Set it only when the private repository is known and available.
@@ -45,22 +44,7 @@ report the problem. Never infer that a failed directory listing is empty.
 When switching or disconnecting, record the old source before changing
 `IDE_PRIVATE`. Recompute winners and review Git and Cargo includes. Retire
 only confirmed old links after a successful scan. Flag unknown targets
-for manual review. Keep local settings and local-only markers.
-
-### Local-only reports
-
-Create this marker on any Mac that must keep reports local, including any
-Mac you do not own, even if the private repo is unavailable.
-Also create it whenever Fish defines `IDE_PRIVATE`, including an empty value.
-
-```fish
-mkdir -p "$HOME/.local/share/n-ide/reports/local-only"
-```
-
-Keep all markers, including older ones, when disconnecting a private repo.
-The marker blocks mobile delivery
-for GUI apps and login agents that do not inherit Fish variables. Leave
-[mobile reports](#private-mobile-reports) disabled during setup.
+for manual review. Keep local settings.
 
 ## Link rules
 
@@ -422,8 +406,6 @@ and select **Choose a status line provider** > **Tokyo Night**.
 ## Updating an existing machine
 
 Review the [configuration policy](#configuration-policy) first.
-Check the [local-only marker](#local-only-reports)
-on Macs that must keep reports local and whenever `IDE_PRIVATE` is defined.
 
 After pulling changes into the Primary Worktree, linked file edits are
 already visible. Restart affected programs to reload settings. For added,
@@ -451,46 +433,3 @@ Open a fresh interactive Fish shell and verify the installed configuration.
 - Confirm that repeating the setup requires no changes.
 
 Report changed paths, skipped steps, conflicts and failed checks.
-
-## Private mobile reports
-
-HTML reports are local by default. Only enable sharing on a personally owned Mac where permitted.
-A defined `IDE_PRIVATE` (even empty or pointing to a missing path) overrides
-the personal opt-in. The scripts also check Fish universal variables.
-The [local-only setup](#local-only-reports) creates a persistent
-`~/.local/share/n-ide/reports/local-only` directory. This blocks sharing
-even for GUI processes without the variable and survives unsetting it.
-The report service checks again on each request and stops on denial.
-Neither setup nor rendering enables mobile delivery.
-
-Skip this section unless the owner explicitly requests mobile sharing.
-On a personal Mac with Node 18+, sign in to Tailscale.app and enable HTTPS.
-Verify that Serve port 443 is free and Funnel is disabled. Install
-once from the trusted checkout. Use a stable Node path for login sessions.
-
-```sh
-mkdir -p -m 700 ~/.local/share/n-ide/reports
-echo personal > ~/.local/share/n-ide/reports/mobile-enabled
-REPORT_NODE="$(command -v node)" node ai/skills/visualize/scripts/install-reports.mjs &&
-  /Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg --https=443 --set-path=/r http://127.0.0.1:49371
-```
-
-The login agent runs a copy of the HTTP handler on loopback. Serve supplies
-the owner identity and HTTPS. Only matching Tailscale users with the URL can
-read snapshots remotely. The owner login is shared across their devices.
-Keep the Mac awake, signed in and connected. The service stores individual
-HTML copies under `~/.local/share/n-ide/reports/html/` until removed. It
-does not serve checkout or scratch paths. Never publish sensitive inputs.
-Only an explicit `$visualize` invocation generates HTML. It can use the output
-of any workflow step, including reviews, verification runs and drafts. It
-returns a private link in chat or the local HTML path if delivery fails.
-
-To stop sharing, remove the local `mobile-enabled` flag, disable the dedicated
-route and unload the login agent.
-Keep the snapshots if you need the same links later. Remove the launch
-plist from LaunchAgents as well to prevent a restart at the next login.
-
-```sh
-/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --https=443 --set-path=/r off
-launchctl bootout "gui/$(id -u)/dev.n-ide.reports"
-```

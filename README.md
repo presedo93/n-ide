@@ -43,5 +43,5 @@ for precedence, conflicts and switching machines.
 | [operator](ai/skills/operator/SKILL.md) | Coordinate agents in Herdr panes with `$operator`. |
 | [visualize](ai/skills/visualize/SKILL.md) | Invoke `$visualize` to explore changes or workflow results in offline HTML. |
 
-See the [agent rules](ai/AGENTS.md), [installation steps](SETUP.md#11-ai)
-and [optional mobile reports](SETUP.md#private-mobile-reports).
+See the [agent rules](ai/AGENTS.md) and [installation steps](SETUP.md#11-ai).
+Visualize generates a local HTML file that adapts to desktop and mobile screens.
