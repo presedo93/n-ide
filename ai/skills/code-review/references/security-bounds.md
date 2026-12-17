@@ -32,8 +32,4 @@ risks, never generic security checklists.
 - **2**: Defense-in-depth improvement on an internal boundary.
 - **1**: Informational security note.
 
-## Output
-
-Return each finding with `path/to/file:line`, tag (`security`, `trust-boundary`
-or `secrets`), concrete attack/exposure path, minimal fix and tentative 1-5
-score (or `CLEAN` if none).
+Tag findings `security`, `trust-boundary` or `secrets` and trace the exposure path.

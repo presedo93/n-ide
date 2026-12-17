@@ -46,8 +46,5 @@ A documented repository standard always overrides the smell baseline.
 - **2**: Minor local naming or convention drift.
 - **1**: Optional judgement-call smell with low impact.
 
-## Output
-
-Report `Spec: <Pass|Fail|N/A>` and `Standards: <Pass|Fail>` separately, followed
-by findings with `path/to/file:line`, tag (`spec` or `standards`), rule/spec
-citation, minimal fix and tentative 1-5 score.
+Report `Spec: <Pass|Fail|N/A>` and `Standards: <Pass|Fail>` separately.
+Tag findings `spec` or `standards` and cite the relevant rule.

@@ -4,7 +4,7 @@ description: >-
   Creates, updates and organizes local project context, architecture notes,
   glossaries and scratch specs (CONTEXT.md, GLOSSARY.md or .scratch/).
   Use whenever the user asks to save findings, document
-  repo context locally, maintain a scratch wiki or persist session knowledge.
+  repo context locally, or persist session knowledge.
 ---
 
 # Scratch Context
@@ -30,10 +30,8 @@ committing scratch notes.
 - `<topic>.md`: split subsystem or feature deep-dives into topic files once
   `CONTEXT.md` or `VERIFICATION.md` exceeds ~150 lines, keeping the top-level
   file as the index linking each topic.
-- `<NN>_<slug>/`: per-task scratch folder directly under `.scratch/` using
-  `snake_case` and 2-digit `max + 1` numbering (no gap-filling, no intermediate
-  sessions folder, no dates) for `spec.md`, `verify.md`, `verify-report.md`,
-  and unnumbered inner folders (`issues/`, `evidence/`).
+- `<NN>_<slug>/`: follow the Scratch Tasks rule in the global agent instructions.
+  Keep the spec, verification plan, report and evidence together here.
 
 ## Authoring Rules
 

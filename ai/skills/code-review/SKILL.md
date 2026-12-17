@@ -39,8 +39,8 @@ Read-only review of code changes using parallel blind subagents and a calibrated
 
 ### 2. Run 4 blind read-only subagents in parallel
 
-Spawn 4 read-only subagents concurrently with fresh contexts so findings do not
-cross-contaminate. Pass each subagent the diff target, changed file list,
+In full-panel mode, spawn four read-only subagents with fresh contexts.
+In single-lens mode, use only the selected reviewer. Pass each subagent the diff target, changed file list,
 gathered context paths, and **only** its assigned lens file:
 
 1. **Ponytail Reviewer**: [ponytail-review.md](./references/ponytail-review.md)
@@ -48,11 +48,11 @@ gathered context paths, and **only** its assigned lens file:
 3. **Correctness & Tests Reviewer**: [correctness-tests.md](./references/correctness-tests.md)
 4. **Security & Boundaries Reviewer**: [security-bounds.md](./references/security-bounds.md)
 
-Instruct every subagent to inspect connected callers, callees and types via LSP,
-`sem` (`sem impact`, `sem find`) or `rg` (never only raw diff hunks) and return
-findings with exact
-`path/to/file:line`, tag, concrete mechanism, minimal fix or deletion,
-estimated removable lines (for Ponytail), and tentative 1-5 score.
+Pass this instruction to every reviewer, including in single-lens mode.
+Inspect connected callers, callees and types via LSP, `sem` or `rg`. For each
+finding give `path/to/file:line`, a tag, the concrete failure or cost, a minimal
+fix and a tentative 1-5 score. Report `CLEAN` if none. Include the extra
+details required by the assigned lens.
 
 ### 3. Judge and calibrate (main agent)
 
