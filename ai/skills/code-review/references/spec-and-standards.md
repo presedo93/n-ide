@@ -19,7 +19,7 @@ no spec source exists, report `Spec: N/A` and skip Axis 1.
 ## Axis 2: Standards (`standards`)
 
 1. **Documented repo rules (hard violations)**: check `AGENTS.md`,
-   `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `docs/agents/`, `docs/adr/` and
+   `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `docs/` and
    recent `git log` conventions. Cite the exact rule file and section.
 2. **Design smell baseline (judgement calls)**: apply only when not overridden
    by repo standards and not already enforced by linters/formatters:

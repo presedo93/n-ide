@@ -118,8 +118,9 @@ read snapshots remotely. The owner login is shared across their devices.
 Keep the Mac awake, signed in and connected. The service stores individual
 HTML copies under `~/.local/share/n-ide/reports/html/` until removed. It
 does not serve checkout or scratch paths. Never publish sensitive inputs.
-Visualize, review, verification runs and drafts return a private link in chat
-or the Mac-only HTML path if delivery fails.
+Only an explicit `$visualize` invocation generates HTML. It can use the output
+of any workflow step, including reviews, verification runs and drafts. It
+returns a private link in chat or the local HTML path if delivery fails.
 
 To stop sharing, remove the local `mobile-enabled` flag, disable the dedicated
 route and unload the login agent.
