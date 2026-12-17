@@ -1,0 +1,5 @@
+interface:
+  display_name: "Operator workflow"
+  short_description: "Orchestrate multi-agent delivery across stacked Herdr panes"
+policy:
+  allow_implicit_invocation: false
