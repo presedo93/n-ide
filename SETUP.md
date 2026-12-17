@@ -462,93 +462,13 @@ changes or diverged history and report any failed update.
 
 ## Verification
 
-Open a fresh interactive Fish shell in the Primary Worktree. Check the
-installed destinations against the tables above, including the active
-`STARSHIP_CONFIG` and `WORKTRUNK_CONFIG_PATH` if set. Report differences
-without replacing local files. Run the smoke test with the installed
-configuration. Do not redirect it to files in the checkout.
+Open a fresh interactive Fish shell and verify the installed configuration.
 
-Check conflicts separately in a disposable Repo Container with the new
-hook installed. Run `wt hook pre-start` twice in a Sibling Worktree and
-verify the same link still resolves to the primary store. In fresh fixtures,
-try a file, directory, unrelated symlink and broken symlink at the sibling
-destination, then a symlink at the primary store. Each conflict must stop
-the hook and leave the existing entry and its contents intact.
+- Check that managed symlinks resolve to their expected sources.
+- Confirm that Fish, Starship, Git, LazyGit and Worktrunk load correctly.
+- Start Neovim and check for startup errors.
+- Verify the Rust compiler wrapper and linker when configured.
+- Check agent rules, skills, private overrides and status lines.
+- Confirm that repeating the setup requires no changes.
 
-```fish
-# Fish syntax and destination checks
-fish -n fish/config.fish
-type -t wt  # function
-node --version
-npm --version
-python3 --version
-set -l config ~/.config
-set -q XDG_CONFIG_HOME[1]; and set config "$XDG_CONFIG_HOME"
-set -l prompt_config "$config/starship.toml"
-set -q STARSHIP_CONFIG; and set prompt_config "$STARSHIP_CONFIG"
-set -l wt_config ~/.config/worktrunk/config.toml
-set -q WORKTRUNK_CONFIG_PATH; and set wt_config "$WORKTRUNK_CONFIG_PATH"
-test "$__fish_config_dir/config.fish" -ef "$PWD/fish/config.fish"; or echo "Check Fish startup"
-test "$prompt_config" -ef "$PWD/fish/starship.toml"; or echo "Check Starship"
-test "$wt_config" -ef "$PWD/git/worktrunk.toml"; or echo "Check Worktrunk"
-test ~/.config/nvim -ef "$PWD/nvim"; or echo "Check Neovim"
-test ~/Library/Application\ Support/lazygit/config.yml -ef "$PWD/git/lazygit.yml"; or echo "Check LazyGit"
-test ~/.gitconfig -ef "$PWD/git/gitconfig"; or echo "Check Git defaults"
-test ~/.gitignore -ef "$PWD/git/gitignore"; or echo "Check Git ignores"
-test ~/.gitattributes -ef "$PWD/git/.gitattributes"; or echo "Check Git attributes"
-test ~/.config/git/delta.config -ef "$PWD/git/delta.config"; or echo "Check Delta include"
-git config --show-origin --get-regexp '^(core\.(excludesfile|attributesfile)|user\.useconfigonly|commit\.gpgsign|tag\.gpgsign)$'
-git var GIT_AUTHOR_IDENT >/dev/null; and git var GIT_COMMITTER_IDENT >/dev/null
-
-# Git includes, Delta, LazyGit YAML, and Worktrunk config
-git config --show-origin --get delta.plus-style
-delta --version
-ruby -ryaml -e 'c = YAML.load_file("git/lazygit.yml")["customCommands"].find { |x| x["key"] == "Z" }["command"]; s = c[/sh -c \x27(.*)\x27/m, 1]; abort unless s && system("sh", "-n", "-c", s)'
-wt config show
-
-# Worktrunk Repo Container, Scratch Store symlink, Starship, and headless Neovim 0.13
-set -l tmp (mktemp -d); or return 1
-set -l smoke_rc 0
-begin
-  mkdir -p $tmp/demo/main/src/api $tmp/flat/not-main
-  git -C $tmp/demo/main init -q -b main
-  and git -C $tmp/demo/main -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
-  and wt -C $tmp/demo/main switch --no-cd -c feat/alpha
-  and wt -C $tmp/demo/feat-alpha switch --no-cd -c feat/beta
-  and mkdir -p $tmp/demo/main/.scratch/01_smoke
-  and touch $tmp/demo/main/.scratch/01_smoke/spec.md
-  and test (readlink $tmp/demo/feat-alpha/.scratch) = ../main/.scratch
-  and test (readlink $tmp/demo/feat-beta/.scratch) = ../main/.scratch
-  and test -z (git -C $tmp/demo/main status --porcelain | string collect)
-  and test -z (git -C $tmp/demo/feat-alpha status --porcelain | string collect)
-  and wt -C $tmp/demo/main remove --foreground -y feat/beta
-  and test -f $tmp/demo/main/.scratch/01_smoke/spec.md
-  and wt -C $tmp/demo/main switch --no-cd -c master
-  and test -d $tmp/demo/master
-  and git -C $tmp/flat/not-main init -q -b main
-  and git -C $tmp/flat/not-main -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
-  and not wt -C $tmp/flat/not-main switch --no-cd -c feat/nope
-  and not test -e $tmp/flat/feat-nope
-  and starship module directory --path $tmp/demo/main/src/api --logical-path $tmp/demo/main/src/api | rg -q 'demo/main/src/api'
-  and nvim --headless -c 'lua local ok, g = pcall(require, "utils.git"); local ok2, sc = pcall(require, "utils.status_context"); if not ok or type(g.return_from_lazygit) ~= "function" or not ok2 then vim.cmd.cq() end; vim.cmd.cd("'$tmp'/demo/main"); if sc.project_name() ~= "demo" then vim.cmd.cq() end; for _, c in ipairs({ { "'$tmp'/demo/main", "demo" }, { "'$tmp'/demo/feat-alpha", "demo" }, { "'$tmp'/flat/not-main", "" } }) do vim.cmd.cd(c[1]); vim.cmd.edit(c[1] .. "/smoke.txt"); if sc.project_name() ~= c[2] then vim.cmd.cq() end end' +q
-end; or set smoke_rc 1
-rm -rf $tmp
-test $smoke_rc -eq 0; or echo "Worktree smoke test failed" >&2
-
-# Check for kache and ld64.lld in the compiler command. A successful build alone is insufficient.
-set -l rust_tmp (mktemp -d); or return 1
-cargo init --quiet --name smoke $rust_tmp; and cargo run -vv --manifest-path $rust_tmp/Cargo.toml
-set -l rust_rc $status; rm -rf $rust_tmp
-test $smoke_rc -eq 0; and test $rust_rc -eq 0
-```
-
-For each installed agent, compare the rules link and every expected skill
-link with the winning source. Check Fish functions the same way. Confirm
-that private overrides win and that a second inspection proposes no changes.
-
-For each configured status line, restart the CLI and check the model and
-reasoning level. Send a prompt and check that the token count updates.
-Each filled block represents roughly 10% of the context window. If colors
-are missing, check `NO_COLOR` and try a true-color terminal.
-
-Report changed paths, skipped optional steps, conflicts and failed checks.
+Report changed paths, skipped steps, conflicts and failed checks.
