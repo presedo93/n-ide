@@ -141,7 +141,7 @@ Full rebuild spec and verification checklist: [herdr/README.md](herdr/README.md)
 
 ### Neovim
 
-Custom Neovim 0.12 configuration built around built-ins (`vim.pack`,
+Custom Neovim 0.13 configuration built around built-ins (`vim.pack`,
 `vim.lsp.enable`, ui2, `:restart`), Eldritch theme, Snacks picker/LazyGit,
 Oil, Treesitter, Blink, Conform, Rust (`rustaceanvim`), inline/side-by-side
 diff review (`gitsigns`, `mini.diff`, `codediff`), and agent context copy

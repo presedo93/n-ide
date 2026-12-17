@@ -52,12 +52,7 @@ vim.opt.wildignore:append({ "*/node_modules/*", "*.o", "*.obj", "*.pyc", "*.clas
 vim.opt.fillchars:append({ diff = "╱" })
 vim.fn.mkdir(options.undodir, "p")
 
-local popup = { height = 0.3 }
-if vim.fn.has("nvim-0.13") == 1 then
-  vim.opt.messagesopt:append({ timeout = "5000", pager = "<CR>" })
-else
-  popup.timeout = 5000
-end
+vim.opt.messagesopt:append({ timeout = "5000", pager = "<CR>" })
 
 require("vim._core.ui2").enable({
   msg = {
@@ -82,7 +77,7 @@ require("vim._core.ui2").enable({
       shell_ret = "pager",
       progress = "pager",
     },
-    msg = popup,
+    msg = { height = 0.3 },
     pager = { height = 0.5 },
   },
 })

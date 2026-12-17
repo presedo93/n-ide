@@ -5,7 +5,7 @@ A custom Neovim config, built step by step from the spec below. Inspired by
 
 ## Goal
 
-- Use Neovim 0.12 built-ins first: `vim.pack`, `vim.lsp.enable`, the ui2 message UI
+- Use Neovim 0.13 built-ins first: `vim.pack`, `vim.lsp.enable`, the ui2 message UI
   and `:restart`.
 - Add a plugin only when a built-in cannot do the job.
 - Review agent code fast: diffs, hunks, blame, file paths for prompts.
@@ -34,9 +34,8 @@ nvim/
 
 ### 0.1 Neovim
 
-- Neovim 0.12 or newer.
-  - The config relies on built-ins that landed in 0.12: `vim.pack`,
-    `vim.lsp.enable`, and the ui2 message UI.
+- Neovim 0.13 or newer.
+  - `messagesopt` controls the ui2 message timeout and pager key.
 
 ### 0.2 CLI tools
 
@@ -148,7 +147,7 @@ Try it:
 
 ### 1.6 Messages
 
-- Neovim 0.12's experimental ui2 handles messages. It's turned on at the end
+- Neovim 0.13's experimental ui2 handles messages. It's turned on at the end
   of `config/options.lua`.
   - Short messages: corner popup up to 30% of the screen tall, gone after 5
     seconds.
@@ -397,7 +396,7 @@ Example: typing `const x: number = 'a'` in a TSX file.
 ### 5.3 Per-server settings
 
 - Per-server settings live in `after/lsp/<name>.lua`.
-  - Neovim 0.12 merges these automatically, so there's no setup boilerplate.
+  - Neovim 0.13 merges these automatically, so there's no setup boilerplate.
 - vtsls:
   - Uses the workspace TypeScript and updates imports on file move.
   - Server-side fuzzy matching and function-call completion.

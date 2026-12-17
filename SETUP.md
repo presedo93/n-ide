@@ -285,11 +285,12 @@ end
 
 ### 9. Neovim
 
-Neovim needs Node, rust-analyzer and the Treesitter CLI. Mason installs
+Neovim 0.13 or newer needs Node, rust-analyzer and the Treesitter CLI. Mason installs
 the other tools on the first start.
 
 ```bash
 brew install neovim tree-sitter-cli
+nvim --clean --headless +'if !has("nvim-0.13") | cquit | endif' +qa
 brew install TheZoraiz/ascii-image-converter/ascii-image-converter
 ```
 
@@ -505,7 +506,7 @@ delta --version
 ruby -ryaml -e 'c = YAML.load_file("git/lazygit.yml")["customCommands"].find { |x| x["key"] == "Z" }["command"]; s = c[/sh -c \x27(.*)\x27/m, 1]; abort unless s && system("sh", "-n", "-c", s)'
 wt config show
 
-# Worktrunk Repo Container, Scratch Store symlink, Starship, and headless Neovim 0.12
+# Worktrunk Repo Container, Scratch Store symlink, Starship, and headless Neovim 0.13
 set -l tmp (mktemp -d); or return 1
 set -l smoke_rc 0
 begin

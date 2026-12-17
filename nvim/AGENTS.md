@@ -6,4 +6,4 @@ Follow [README.md](README.md). Keep plain editor settings in
 plugin keymaps in `lua/plugins/keymaps.lua`.
 
 Use two-space indentation and the local StyLua config. Validate changes with
-Neovim 0.12, including a headless startup when the plugins are available.
+Neovim 0.13, including a headless startup when the plugins are available.
