@@ -2,6 +2,10 @@ if status is-interactive
     command -sq wt; and wt config shell init fish | source
 end
 
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias .....='cd ../../../..'
+alias ......='cd ../../../../..'
 alias n='nvim'
 alias lg='lazygit'
 alias ls='eza --icons=always --color=always'

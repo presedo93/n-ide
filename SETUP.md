@@ -91,16 +91,15 @@ curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh \
   | /bin/bash
 ```
 
-Log in to GitHub and clone this repo into `n-ide/master`. The **Repo Container**
+Clone this repo into `n-ide/master`. The **Repo Container**
 (`n-ide/`) holds the **Primary Worktree** (`master/`) and any **Sibling Worktrees**
 created beside it. Run the remaining setup steps from `n-ide/master` so the
 configuration symlinks point to the primary checkout.
 
 ```bash
 brew install gh
-gh auth login
 mkdir -p n-ide
-gh repo clone presedo93/n-ide n-ide/master
+git clone https://github.com/presedo93/n-ide.git n-ide/master
 cd n-ide/master
 ```
 
@@ -116,12 +115,6 @@ brew install uv lld just cmake protobuf go deno pnpm
 # Git
 brew install lazygit git-delta git-lfs sem-cli
 brew install glab worktrunk
-```
-
-Install these optional tools only if needed and permitted.
-
-```bash
-brew install teleport awscli atlassian/acli/acli 1password-cli
 ```
 
 ### 3. Fonts

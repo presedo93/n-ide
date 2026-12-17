@@ -39,9 +39,9 @@ for precedence, conflicts and switching machines.
 Configured via `fish/config.fish` and `fish/starship.toml`.
 
 - **Worktrunk integration**: in interactive shells, loads `wt config shell init fish | source` when `wt` is installed so `wt switch` changes directories directly.
-- **Aliases**: `n` (`nvim`), `lg` (`lazygit`), `ls` (`eza --icons=always --color=always`), `codex` (`codex --sandbox danger-full-access --ask-for-approval never`).
+- **Aliases**: `...` through `......` move up two through five directories, respectively. Other aliases include `n` (`nvim`), `lg` (`lazygit`), `ls` (`eza --icons=always --color=always`), `codex` (`codex --sandbox danger-full-access --ask-for-approval never`).
 - **Environment**: exports `EDITOR=nvim` and prepends `~/.local/bin` to `PATH` via `fish_add_path -g ~/.local/bin`.
-- **Prompt**: Starship (`starship init fish | source`) using the `catppuccin_mocha` palette in `fish/starship.toml` (OS, directory with `truncate_to_repo = false` / `truncation_length = 4` so `<repo>/<worktree>` stays visible, git branch/status, language runtimes, time, and command duration).
+- **Prompt**: Starship (`starship init fish | source`) using the `eldritch` palette (`catppuccin_mocha` is also available) in `fish/starship.toml` (OS, directory with `truncate_to_repo = false` / `truncation_length = 4` so `<repo>/<worktree>` stays visible, git branch/status, language runtimes, time, and command duration).
 - **Fisher plugins** and optional private functions follow the [Fish setup](SETUP.md#4-fish).
 
 ### Git & Worktrees
@@ -58,7 +58,6 @@ from each checkout and survive removal of a sibling.
 - **Diff palette**. Delta renders diffs in Git, LazyGit, and the `wt switch` picker. Native Git diffs and Neovim share the same addition and deletion colors.
 - **LazyGit custom bindings:**
   - `Z` (`localBranches`): prompts for a branch, `pr:N` / `mr:N`, or URL and runs `wt switch --no-cd` (passing `--create` only when the input is not a `pr:`/`mr:`/URL reference or an existing local/remote ref).
-  - `C` (`files`): interactive commitizen prompt that formats Conventional Commits (`type(scope)!: description`).
   - `e` (edit file): inside Neovim (`$NVIM` set), calls `require("utils.git").return_from_lazygit()` to close the LazyGit float cleanly and opens the file in the originating window; outside Neovim, opens `nvim` directly.
 - **Unified worktrees (`worktrunk` / `wt`):** every repository lives inside a **Repo Container** (`<repo>/`) with its **Primary Worktree** named after `origin`'s default branch (`<repo>/<default-branch>/`, e.g. `main/`, `master/`, or `development/`) and **Sibling Worktrees** created beside it via `wt` (`/` sanitized to `-`).
   - **Flat-clone guard:** `pre-switch` aborts if the **Primary Worktree** folder name does not match the sanitized default branch, preventing sibling pollution from flat clones.
