@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 # Operator
 
-Coordinate the full `n-ide` flow across fresh interactive TUI panes (`agy`, `codex`, `claude`) stacked top-to-bottom in the current Herdr tab. The origin pane stays alive and wakes reactively via `hc send`.
+Coordinate the full flow across fresh interactive TUI panes (`agy`, `codex`, `claude`) stacked top-to-bottom in the current Herdr tab. The origin pane stays alive and wakes reactively via `hc send`.
 
 ## Guardrails and Flags
 
@@ -62,10 +62,10 @@ When `<hc from="...">` wakes the origin pane:
    - `prove`: `.scratch/<NN>_<slug>/verify-report.md` exists and its on-disk `Verdict:` is authoritative (`VERIFIED`, `PARTIAL`, `FAILED`, `BLOCKED`).
 3. **Stamp header**: `herdr-app do pane.rename` -> `<NN> · <label> · <cli> · <VERDICT>`.
 4. **Transition** (update `operator.md`, then end turn):
-   - `implement (DONE)` -> `review` (`code-review` + `review-r1.md` + HTML).
-   - `review (CLEAN)` -> `prove` (`prove` + `verify-report.md` + HTML).
+   - `implement (DONE)` -> `review` (`code-review` + `review-r1.md`).
+   - `review (CLEAN)` -> `prove` (`prove` + `verify-report.md`).
    - `review (NEEDS_ATTENTION | BLOCKED)` -> if `review_fixes < 2`, record `HEAD`, increment `review_fixes`, spawn `fix` -> `re-review`; else `PAUSED`.
-   - `prove (VERIFIED)` -> `COMPLETED` if `--no-pr`, else `draft` (`draft` + `verify-report.md` `PR Summary` + HTML).
+   - `prove (VERIFIED)` -> `COMPLETED` if `--no-pr`, else `draft` (`draft` + `verify-report.md` `PR Summary`).
    - `prove (FAILED)` -> if `prove_fixes < 2`, record `HEAD`, increment `prove_fixes`, spawn `fix` -> `re-prove`; else `PAUSED`.
-   - `draft (DONE)` -> `COMPLETED` (report draft URL + HTML links).
+   - `draft (DONE)` -> `COMPLETED` (report draft URL).
    - Any other `PARTIAL`, `BLOCKED`, `FAILED`, or unexpected verdict -> `PAUSED` and ask user.

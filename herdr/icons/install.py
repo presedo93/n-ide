@@ -51,6 +51,8 @@ def icons(theme):
         ):
             raise ValueError(f"Invalid pixel grid for {name}")
         for index, key in enumerate(keys.split()):
+            if key == "-":
+                continue
             if not re.fullmatch(r"[A-Za-z0-9-]+", key) or key in result:
                 raise ValueError(f"Invalid or duplicate program ID: {key}")
             result[key] = render(rows, SHIFTS[index])

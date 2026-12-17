@@ -30,8 +30,4 @@ leads to this wrong result"); drop vague worries.
 - **2**: Non-critical edge-case test or minor micro-optimization.
 - **1**: Informational note only.
 
-## Output
-
-Return each finding with `path/to/file:line`, tag (`bug`, `concurrency`, `perf`
-or `test-gap`), concrete failing input/scenario, minimal fix and tentative 1-5
-score (or `CLEAN` if none).
+Tag findings `bug`, `concurrency`, `perf` or `test-gap` and give a failing scenario.

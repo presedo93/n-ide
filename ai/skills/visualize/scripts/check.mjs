@@ -20,7 +20,7 @@ export async function check(path) {
   }
   const profile = await mkdtemp(join(tmpdir(), 'visualize-'));
   try {
-    for (const width of [390, 1340]) {
+    for (const width of [320, 390, 1340]) {
       const { stdout } = await promisify(execFile)(
         chrome,
         [

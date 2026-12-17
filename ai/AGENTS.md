@@ -4,9 +4,6 @@ Personal rules for Rene's agents across all projects. They take precedence over
 skills and over ambiguous repo rules; a repository's own `AGENTS.md` wins on
 explicit project and technical conventions.
 
-- Never use the em dash "—". Use "-".
-- Never hand-edit `CHANGELOG.md` or files marked as auto-generated, unless
-  explicitly asked.
 - Favor quality, simplicity, robustness and maintainability over short-term
   speed.
 - Launch up to 20 subagents or workflow agents freely. Above 20, explain the
@@ -21,19 +18,19 @@ explicit project and technical conventions.
 - Start every reply with `***Rendres*** 🐤` followed by a newline.
 - Mark a few key lines with a leading emoji, never filler, only in chat:
   ℹ️ info, ✅ good news, ⚠️ caution or tradeoff, 🚨 read or act now.
-- End every reply with an "Esperando tu respuesta" footer: list open asks for
-  me (questions or actions only I can take), numbered A1, A2... per session,
-  never reused, one line each with a default. Drop answered, superseded or
-  completed asks. When nothing is pending, say so. It may use ❓ and ✅.
+- End every reply with a footer listing open questions or actions only I can
+  take. Number them A1, A2... per session, never reuse numbers, and include
+  a default for each. Drop resolved or superseded items. Say when none remain.
 
 ## Tooling and version control
 
 - Before editing tracked files, use the `worktree` skill to create or reuse a
   sibling worktree on a feature branch.
-- Prefer authenticated CLIs (such as `gh`, `glab`, `acli`) over MCPs when both
+- Prefer authenticated CLIs (such as `gh` or `glab`) over MCPs when both
   are available, and use them freely for read-only operations.
-- Ask before external writes (issues, comments, PR/MR updates), except creating
-  draft PRs/MRs (share the URL). Never merge a PR/MR automatically.
+- Create draft PRs/MRs and update our own PRs/MRs without asking. Share the
+  draft URL. Ask before other external writes, including issues, comments
+  and updates to others' PRs/MRs. Never merge automatically.
 - Commit, amend, rebase, squash and push freely on task-owned feature
   branches, including rewriting published history with
   `git push --force-with-lease`. Never use plain `--force`.
@@ -86,8 +83,7 @@ explicit project and technical conventions.
 ## Skills and project docs
 
 - Activate matching installed skills instead of improvising workflows.
-- Read repo agent guides (`docs/agents/`), ADRs (`docs/adr/`), and existing
-  scratch context (`.scratch/`) before exploring.
+- Read `docs/` and existing `.scratch/` context before exploring.
 - Keep scratch notes and context files out of the repo root, and record only
   verified facts with `file:line` citations in project docs.
 - **Scratch Store**: share the primary worktree's `.scratch` with sibling
@@ -96,9 +92,7 @@ explicit project and technical conventions.
   using the store. Never stage `.scratch`.
 - **Scratch Tasks**: place task folders directly at `.scratch/<NN>_<slug>/`
   using `snake_case` and 2-digit `max + 1` numbering (no gap-filling, no
-  intermediate sessions folder, no dates). Keep fixed inner folders unnumbered
-  (`issues/`, `evidence/`). This overrides upstream `mattpocock/skills` (such
-  as `to-spec` and `to-tickets`).
+  intermediate sessions folder, no dates).
 - **Glossary**: keep domain glossaries in `.scratch/GLOSSARY.md`; never create
   a tracked root `GLOSSARY.md` unless explicitly asked. This overrides upstream
   `domain-modeling` and `setup-matt-pocock-skills` defaults.

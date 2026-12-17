@@ -12,16 +12,9 @@ description: >-
 Manage linked checkouts through `wt` under the **Repo Container** layout;
 reserve raw `git worktree` only for the flat-clone or sandbox fallback below.
 
-## Topology Invariants
-
-- **Repo Container (`<repo>/`)**: parent directory holding the **Primary
-  Worktree** and every **Sibling Worktree** as peers.
-- **Primary Worktree (`<repo>/<default-branch>/`)**: named on disk after
-  `origin`'s default branch (`main`, `master`, `development`); owns `.git/` and
-  the canonical `<default-branch>/.scratch/` store.
-- **Sibling Worktrees (`<repo>/<sanitized-branch>/`)**: created beside
-  `<default-branch>/` (`/` -> `-`) with `.scratch -> ../<default-branch>/.scratch`
-  linked automatically by `wt`'s `pre-start` hook.
+The Repo Container holds the Primary Worktree (`<repo>/<default-branch>/`,
+named for the default branch on `origin`) and its siblings (`<repo>/<sanitized-branch>/`,
+with `/` replaced by `-`). The primary owns `.git/` and the shared Scratch Store.
 
 ## Before Creating a Worktree
 

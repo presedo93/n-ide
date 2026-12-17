@@ -19,7 +19,7 @@ no spec source exists, report `Spec: N/A` and skip Axis 1.
 ## Axis 2: Standards (`standards`)
 
 1. **Documented repo rules (hard violations)**: check `AGENTS.md`,
-   `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `docs/agents/`, `docs/adr/` and
+   `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `docs/` and
    recent `git log` conventions. Cite the exact rule file and section.
 2. **Design smell baseline (judgement calls)**: apply only when not overridden
    by repo standards and not already enforced by linters/formatters:
@@ -46,8 +46,5 @@ A documented repository standard always overrides the smell baseline.
 - **2**: Minor local naming or convention drift.
 - **1**: Optional judgement-call smell with low impact.
 
-## Output
-
-Report `Spec: <Pass|Fail|N/A>` and `Standards: <Pass|Fail>` separately, followed
-by findings with `path/to/file:line`, tag (`spec` or `standards`), rule/spec
-citation, minimal fix and tentative 1-5 score.
+Report `Spec: <Pass|Fail|N/A>` and `Standards: <Pass|Fail>` separately.
+Tag findings `spec` or `standards` and cite the relevant rule.

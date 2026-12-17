@@ -131,7 +131,7 @@ test('compares stable IDs without treating omitted findings as resolved', async 
   assert.equal(current.previous.files.length, 2);
 });
 
-test('renders grouped cycles, long labels and the three delivery modes', async (t) => {
+test('checks mobile and desktop layouts for grouped cycles, long labels and workflow results', async (t) => {
   const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
   const { join } = await import('node:path');
   const { tmpdir } = await import('node:os');
@@ -149,6 +149,7 @@ test('renders grouped cycles, long labels and the three delivery modes', async (
   const fixture = {
     ...report,
     lang: 'both',
+    items: [{ title: 'Run', status: 'Blocked', detail: 'No credentials', kind: 'unknown' }],
     sections: [
       { ...section, id: 'access' },
       { type: 'architecture', title: 'Cycle', ref: 'fixture', nodes, edges },
@@ -163,7 +164,9 @@ test('renders grouped cycles, long labels and the three delivery modes', async (
     ],
   };
   const path = join(dir, 'report.html');
-  await writeFile(path, await render(fixture));
+  const page = await render(fixture);
+  assert.match(page, /name="viewport" content="width=device-width/);
+  await writeFile(path, page);
   await check(path);
   for (const mode of ['prove', 'draft', 'code-review']) {
     const html = await render({

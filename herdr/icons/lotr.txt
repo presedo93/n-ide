@@ -1,4 +1,4 @@
-Aragorn | codex cursor pi ssh rg go swift fastapi
+Aragorn | codex cursor - ssh rg go swift fastapi
 ....bbbbbb....
 ..bbppbbppbb..
 .bpppbbpppppb.

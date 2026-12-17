@@ -11,8 +11,7 @@ description: >-
 # Multi-Lens Code Review
 
 Read-only review of code changes using parallel blind subagents and a calibrated
-1-5 severity rubric. Keep the reviewed files unchanged unless asked to apply fixes. The lead
-agent may write the untracked HTML report and its input.
+1-5 severity rubric. Keep the reviewed files unchanged unless asked to apply fixes.
 
 ## Modes
 
@@ -33,15 +32,15 @@ agent may write the untracked HTML report and its input.
    - `branch` or fixed ref (default when clean on a non-default branch):
      `git diff --merge-base <base>` and `git log <base>..HEAD --oneline`.
    - `PR` or `MR`: `gh pr view` + `gh pr diff`, or `glab mr view` + `glab mr diff`.
-2. Exclude lockfiles and generated files. If the diff is empty, report the empty scope and skip to delivery.
+2. Exclude lockfiles and generated files. If the diff is empty, report the empty scope and stop.
 3. Gather repository context once: `AGENTS.md`, `CODING_STANDARDS.md`,
-   `CONTRIBUTING.md`, `docs/agents/`, `docs/adr/`, `.scratch/CONTEXT.md`, and
+   `CONTRIBUTING.md`, `docs/`, `.scratch/CONTEXT.md`, and
    any originating spec, PRD, issue or PR description.
 
 ### 2. Run 4 blind read-only subagents in parallel
 
-Spawn 4 read-only subagents concurrently with fresh contexts so findings do not
-cross-contaminate. Pass each subagent the diff target, changed file list,
+In full-panel mode, spawn four read-only subagents with fresh contexts.
+In single-lens mode, use only the selected reviewer. Pass each subagent the diff target, changed file list,
 gathered context paths, and **only** its assigned lens file:
 
 1. **Ponytail Reviewer**: [ponytail-review.md](./references/ponytail-review.md)
@@ -49,11 +48,11 @@ gathered context paths, and **only** its assigned lens file:
 3. **Correctness & Tests Reviewer**: [correctness-tests.md](./references/correctness-tests.md)
 4. **Security & Boundaries Reviewer**: [security-bounds.md](./references/security-bounds.md)
 
-Instruct every subagent to inspect connected callers, callees and types via LSP,
-`sem` (`sem impact`, `sem find`) or `rg` (never only raw diff hunks) and return
-findings with exact
-`path/to/file:line`, tag, concrete mechanism, minimal fix or deletion,
-estimated removable lines (for Ponytail), and tentative 1-5 score.
+Pass this instruction to every reviewer, including in single-lens mode.
+Inspect connected callers, callees and types via LSP, `sem` or `rg`. For each
+finding give `path/to/file:line`, a tag, the concrete failure or cost, a minimal
+fix and a tentative 1-5 score. Report `CLEAN` if none. Include the extra
+details required by the assigned lens.
 
 ### 3. Judge and calibrate (main agent)
 
@@ -90,13 +89,3 @@ estimated removable lines (for Ponytail), and tentative 1-5 score.
    - **Fix**: minimal replacement or deletion.
 3. **Low-severity summary (Score 1-2)**: collapse to 1 short bullet per item
    (or a single count if more than 5 items, unless the user requested `--all`).
-
-### 5. Deliver the mobile report
-
-For every completed review, including a clean or empty scope, the lead agent
-also follows [private HTML delivery](../visualize/references/delivery.md) with `mode` set to `code-review`.
-Preserve the chat verdict, finding numbers, scores, tags, causes, fixes and
-citations in the report. Use one mobile item per finding, highest score first.
-For zero findings state the scope and remaining test gaps explicitly.
-End with a local HTML link by default and always in local-only mode. Only an
-opted-in personal Mac may return a verified HTTPS link.

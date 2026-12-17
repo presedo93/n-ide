@@ -14,8 +14,8 @@ Map code accurately without modifying repository files.
 
 ## Workflow
 
-1. **Read existing context first**: Check `AGENTS.md`, `docs/agents/`
-   or `docs/adr/` before scanning source files.
+1. **Read existing context first**: Check `AGENTS.md`, `docs/`,
+   and `.scratch/` before scanning source files.
 2. **Locate boundaries**: Inspect manifests (`Cargo.toml`, `package.json`,
    `go.mod`, `pyproject.toml`), top-level layout (`fd -d 3`), and entry points
    before diving into implementation files.

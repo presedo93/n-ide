@@ -44,8 +44,4 @@ Verify every claim against real callers via LSP or `rg` before reporting:
 - **2**: Local simplification saving <10 LOC.
 - **1**: Minor micro-shortening.
 
-## Output
-
-Return each finding with `path/to/file:line`, tag, concrete reason, minimal
-deletion/replacement, estimated removable LOC, and tentative 1-5 score. End with
-`net: -<N> lines possible` or `Lean already`.
+Estimate removable lines per finding. End with `net: -<N> lines possible` or `Lean already`.

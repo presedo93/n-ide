@@ -354,10 +354,11 @@ uses Python 3.9+ and works offline. Run the other command to switch themes.
 
 Herdr groups Fish and other shells under the same `shell` ID.
 
-Each theme covers 124 program IDs with 21 designs and color variants. See
+Each theme covers 123 program IDs with 21 designs and color variants. See
 [lotr.txt](icons/lotr.txt) and [star-wars.txt](icons/star-wars.txt) for the
 full mappings. Each header lists the design and its program IDs. The first
 ID uses the original colors. Each following ID gets a different hue.
+A `-` reserves a color slot so existing icons keep their hues.
 
 The installer writes SVGs under `n-ide-icons/<theme>/` in the Herdr home
 (`~/.config/herdr-app` by default, or `HERDR_APP_HOME` when set). It updates
@@ -425,26 +426,14 @@ occupy indices 8 through 15.
 
 ## Verify the replica
 
-Run `herdr-app check ~/.config/herdr-app/mods/space-switcher`. Open the
-popup in the app as well. The checker validates the initial render. Run
-`herdr-app status` and check for layout `rene`, zoom `1`, font size `13`
-and an empty `errors` array.
-
-| Try | Expected result |
-| --- | --- |
-| Press `Cmd+B` twice | The rounded sidebar opens centered on the right with a 12 px inset and a 268 px width at 100% zoom. It covers 92% of the window height. It disappears completely on the second press. The terminal keeps its width and keyboard focus. |
-| Click the bottom-right chevron in the open sidebar, then press `Cmd+B` | The click hides the sidebar. The shortcut opens it again. |
-| Split with `Cmd+D`, then press `Cmd+H` and `Cmd+L` | A 1 px pastel yellow border follows keyboard focus. A single pane has no frame. |
-| Move focus between a Codex pane and a Neovim pane, then switch spaces | The Spaces row follows focus with the Codex or Neovim icon. When you leave the space, its row keeps the last focused pane's program icon. |
-| Open `Cmd+O` and press Enter | The row marked `->` starts highlighted. Enter keeps you in that space. Reopen, move to another row and press Enter to switch. |
-| Press `Cmd+Y`, switch tabs and return | Neovim opens with Files hidden. The tree stays hidden when you return. |
-| In Neovim, press Space then `e` (`<leader>e`). Repeat with the tree focused. | The native Files tree opens, then closes. Neovim stays open. |
-| With a file open in Neovim, press `Cmd+E`, then `Cmd+Y` | The tree takes focus on that file. The second shortcut closes both the tree and the editor pane. |
-| Filter to zero matches, press Enter, then Esc | Enter leaves the popup open. Esc returns focus to the previous pane. |
-| Press `Cmd+P`, then try `Cmd+←/→` in a focused terminal after dismissal | The full picker opens. The arrows with Cmd switch tabs when at least two tabs exist. |
-| Run `printf '%s\n' '-> => !='` in a terminal | DankMono joins the operators. A cursor or selection within an operator can break its ligature. |
-| Press `Cmd+G` twice | The floating tabs hide and reappear at the bottom. The terminal keeps its height and the sidebar keeps its visibility. |
-| Work in another pane while an agent finishes | Its notice appears at the top center. Typing continues in the current pane. Click the notice to focus the agent, or wait five seconds for it to clear. |
-| Open LazyGit in A, switch to B in the same worktree, then open LazyGit there | B starts without an icon and gets a separate session. Returning to A restores its original dialog. |
-| Hide LazyGit, open it in a second worktree in A, then close A | One icon counts both sessions in A. Closing A ends both and keeps B's session alive. |
-| Zoom a split with `Cmd+Z`, open and hide a shell, then switch tabs | The zoom icon follows the zoomed tab. The shell icon stays in the space. Click the zoom icon on return to restore the split. |
+- Run `herdr-app check ~/.config/herdr-app/mods/space-switcher` and
+  `herdr-app status`. Expect layout `rene`, zoom `1`, font size `13` and no errors.
+- Toggle the sidebar and floating tabs. Check that the terminal keeps its
+  size and focus. Dismiss the space switcher with Esc to restore focus.
+- Switch spaces and panes. Check that each space remembers its last program
+  icon and that agent notifications leave keyboard focus alone.
+- Open Neovim with Cmd+Y. Toggle Files with `<leader>e`, reveal the current
+  file with Cmd+E and close both with Cmd+Y.
+- Open LazyGit in two spaces and two worktrees. Closing one space must
+  preserve the other space's session. Check that shell and zoom indicators
+  follow their space and tab respectively.

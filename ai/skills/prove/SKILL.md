@@ -31,9 +31,8 @@ reproducible recipes and raw evidence under `.scratch/`.
    the `worktree` skill). Never stage `.scratch`.
 2. Locate `.scratch/VERIFICATION.md` (create it from the skeleton in
    [harnesses.md](./references/harnesses.md) when absent).
-3. Resolve `.scratch/<NN>_<slug>/` from a passed task/slug argument, an
-   existing matching task folder, or a new `<NN>_<slug>` (`snake_case`, 2-digit
-   `max + 1`, no gap-filling, no intermediate sessions folder or dates).
+3. Use the requested or matching task in `.scratch/`. For a new task, follow
+   the Scratch Tasks rule in the global agent instructions.
 4. Read existing `verify.md`, `spec.md`, `.scratch/CONTEXT.md`, and repo
    manifests or task runners (`package.json`, `Cargo.toml`, `justfile`,
    `Makefile`, `pyproject.toml`).
@@ -118,12 +117,3 @@ all ephemeral processes and local test state are cleaned up.
 2. Update `.scratch/VERIFICATION.md`: promote newly proven reusable recipes
    (startup commands, ports, seeds, remote read-only smoke checks) and fix or
    remove stale entries immediately.
-
-### 6. Deliver the mobile report
-
-After a verification run, including failed, blocked or partial results, the
-lead agent follows [private HTML delivery](../visualize/references/delivery.md) with `mode` set to `prove`.
-Use one item per check with status, expected vs observed behavior and sanitized
-relative evidence references. Keep raw artifacts local. End with a local HTML link by
-default and always in local-only mode. Only an opted-in personal Mac may
-return a verified HTTPS link. Plan-only mode stops before delivery.

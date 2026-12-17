@@ -29,7 +29,6 @@ layers win for the same setting. Only apply layers supported by the tool.
 | [Git](#6-git) | Base, optional private include inside `~/.gitconfig.local`, then machine settings in that file. Repository settings still win. |
 | [Cargo](#7-rust) | Base, optional private include, then local settings. Cargo combines arrays. |
 | [Agent skills](#11-ai) | Upstream, base, then private. Pick one directory per name. |
-| [Reports](#local-only-reports) | Local-only restrictions always override personal opt-in. |
 
 Once Fish is installed, check `IDE_PRIVATE` in Fish, including universal variables.
 Set it only when the private repository is known and available.
@@ -45,22 +44,7 @@ report the problem. Never infer that a failed directory listing is empty.
 When switching or disconnecting, record the old source before changing
 `IDE_PRIVATE`. Recompute winners and review Git and Cargo includes. Retire
 only confirmed old links after a successful scan. Flag unknown targets
-for manual review. Keep local settings and local-only markers.
-
-### Local-only reports
-
-Create this marker on any Mac that must keep reports local, including any
-Mac you do not own, even if the private repo is unavailable.
-Also create it whenever Fish defines `IDE_PRIVATE`, including an empty value.
-
-```fish
-mkdir -p "$HOME/.local/share/n-ide/reports/local-only"
-```
-
-Keep all markers, including older ones, when disconnecting a private repo.
-The marker blocks mobile delivery
-for GUI apps and login agents that do not inherit Fish variables. Leave
-[mobile reports](README.md#private-mobile-reports) disabled during setup.
+for manual review. Keep local settings.
 
 ## Link rules
 
@@ -91,16 +75,15 @@ curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh \
   | /bin/bash
 ```
 
-Log in to GitHub and clone this repo into `n-ide/master`. The **Repo Container**
+Clone this repo into `n-ide/master`. The **Repo Container**
 (`n-ide/`) holds the **Primary Worktree** (`master/`) and any **Sibling Worktrees**
 created beside it. Run the remaining setup steps from `n-ide/master` so the
 configuration symlinks point to the primary checkout.
 
 ```bash
 brew install gh
-gh auth login
 mkdir -p n-ide
-gh repo clone presedo93/n-ide n-ide/master
+git clone https://github.com/presedo93/n-ide.git n-ide/master
 cd n-ide/master
 ```
 
@@ -116,12 +99,6 @@ brew install uv lld just cmake protobuf go deno pnpm
 # Git
 brew install lazygit git-delta git-lfs sem-cli
 brew install glab worktrunk
-```
-
-Install these optional tools only if needed and permitted.
-
-```bash
-brew install teleport awscli atlassian/acli/acli 1password-cli
 ```
 
 ### 3. Fonts
@@ -292,11 +269,12 @@ end
 
 ### 9. Neovim
 
-Neovim needs Node, rust-analyzer and the Treesitter CLI. Mason installs
+Neovim 0.13 or newer needs Node, rust-analyzer and the Treesitter CLI. Mason installs
 the other tools on the first start.
 
 ```bash
 brew install neovim tree-sitter-cli
+nvim --clean --headless +'if !has("nvim-0.13") | cquit | endif' +qa
 brew install TheZoraiz/ascii-image-converter/ascii-image-converter
 ```
 
@@ -330,7 +308,6 @@ to `skills/<name>` under the corresponding directory.
 | --- | --- | --- |
 | `claude` | `~/.claude` | `CLAUDE.md` |
 | `codex` | `~/.codex` | `AGENTS.md` |
-| `pi` | `~/.pi/agent` (also detect `~/.pi`) | `AGENTS.md` |
 | `agy` | `~/.gemini/config` | `AGENTS.md` |
 
 For installed agents, clone the upstream skills once if missing.
@@ -347,9 +324,6 @@ The last matching source wins.
 3. `$IDE_PRIVATE/ai/skills/*` when configured. Use `$IDE_PRIVATE/skills/*`
    only when the private `ai/skills` directory is absent.
 
-The Pi scratch wiki defaults to `wiki/` inside `n-ide/master` (gitignored).
-Set `PI_SCRATCH_WIKI_DIR` to store it elsewhere.
-
 #### Tokyo Night status line for AI CLIs
 
 `gpt-6.3 (astra) - medium ████░░░░░░ 84,000 tokens (42%)`
@@ -363,7 +337,7 @@ Configure the footer for each installed CLI from the Primary Worktree.
 Skip matching settings. Preserve custom status lines and report any
 conflicts. Codex, Claude Code and Antigravity share a
 [Python 3 script](ai/statusline/tokyo.py#L21-L72) that uses only the standard
-library. Pi uses a [footer extension](ai/statusline/pi.ts#L8-L32).
+library.
 
 ##### Claude Code and Antigravity CLI
 
@@ -396,13 +370,6 @@ Run `echo "$PWD/ai/statusline/tokyo.py"` in Fish. Replace
 
 Both commands use the current input count, including cache reads and writes.
 They read the CLI's JSON payload directly and never open the transcript.
-
-##### Pi
-
-Follow the [link rules](#link-rules) to link `ai/statusline/pi.ts` to
-`~/.pi/agent/extensions/tokyo-night.ts`. Pi loads the
-[extension](https://docs.pi.dev/latest/extensions) at startup and replaces
-the built-in footer. Tested with Pi 1.10.0.
 
 ##### Codex CLI
 
@@ -439,8 +406,6 @@ and select **Choose a status line provider** > **Tokyo Night**.
 ## Updating an existing machine
 
 Review the [configuration policy](#configuration-policy) first.
-Check the [local-only marker](#local-only-reports)
-on Macs that must keep reports local and whenever `IDE_PRIVATE` is defined.
 
 After pulling changes into the Primary Worktree, linked file edits are
 already visible. Restart affected programs to reload settings. For added,
@@ -456,105 +421,15 @@ origin and working tree first. With a clean checkout tracking the expected
 remote, use `git pull --ff-only` there and rescan skills. Preserve local
 changes or diverged history and report any failed update.
 
-### Migrating from n_sync
-
-- Retire the Fish function link only if it still points to this checkout's
-  `fish/functions/n_sync.fish`. Open a new shell afterward.
-- Remove the old `conf.d/private.fish` link only if it points to the
-  configured private repository's `fish/config.fish` and that file is accessible.
-- No manifests are required. Ignore old `.n_sync-private` files.
-  After moving or disconnecting a private repository, flag links to
-  unknown sources for manual review. Preserve them.
-
 ## Verification
 
-Open a fresh interactive Fish shell in the Primary Worktree. Check the
-installed destinations against the tables above, including the active
-`STARSHIP_CONFIG` and `WORKTRUNK_CONFIG_PATH` if set. Report differences
-without replacing local files. Run the smoke test with the installed
-configuration. Do not redirect it to files in the checkout.
+Open a fresh interactive Fish shell and verify the installed configuration.
 
-Check conflicts separately in a disposable Repo Container with the new
-hook installed. Run `wt hook pre-start` twice in a Sibling Worktree and
-verify the same link still resolves to the primary store. In fresh fixtures,
-try a file, directory, unrelated symlink and broken symlink at the sibling
-destination, then a symlink at the primary store. Each conflict must stop
-the hook and leave the existing entry and its contents intact.
+- Check that managed symlinks resolve to their expected sources.
+- Confirm that Fish, Starship, Git, LazyGit and Worktrunk load correctly.
+- Start Neovim and check for startup errors.
+- Verify the Rust compiler wrapper and linker when configured.
+- Check agent rules, skills, private overrides and status lines.
+- Confirm that repeating the setup requires no changes.
 
-```fish
-# Fish syntax and destination checks
-fish -n fish/config.fish
-type -t wt  # function
-node --version
-npm --version
-python3 --version
-set -l config ~/.config
-set -q XDG_CONFIG_HOME[1]; and set config "$XDG_CONFIG_HOME"
-set -l prompt_config "$config/starship.toml"
-set -q STARSHIP_CONFIG; and set prompt_config "$STARSHIP_CONFIG"
-set -l wt_config ~/.config/worktrunk/config.toml
-set -q WORKTRUNK_CONFIG_PATH; and set wt_config "$WORKTRUNK_CONFIG_PATH"
-test "$__fish_config_dir/config.fish" -ef "$PWD/fish/config.fish"; or echo "Check Fish startup"
-test "$prompt_config" -ef "$PWD/fish/starship.toml"; or echo "Check Starship"
-test "$wt_config" -ef "$PWD/git/worktrunk.toml"; or echo "Check Worktrunk"
-test ~/.config/nvim -ef "$PWD/nvim"; or echo "Check Neovim"
-test ~/Library/Application\ Support/lazygit/config.yml -ef "$PWD/git/lazygit.yml"; or echo "Check LazyGit"
-test ~/.gitconfig -ef "$PWD/git/gitconfig"; or echo "Check Git defaults"
-test ~/.gitignore -ef "$PWD/git/gitignore"; or echo "Check Git ignores"
-test ~/.gitattributes -ef "$PWD/git/.gitattributes"; or echo "Check Git attributes"
-test ~/.config/git/delta.config -ef "$PWD/git/delta.config"; or echo "Check Delta include"
-git config --show-origin --get-regexp '^(core\.(excludesfile|attributesfile)|user\.useconfigonly|commit\.gpgsign|tag\.gpgsign)$'
-git var GIT_AUTHOR_IDENT >/dev/null; and git var GIT_COMMITTER_IDENT >/dev/null
-
-# Git includes, Delta, LazyGit YAML, and Worktrunk config
-git config --show-origin --get delta.plus-style
-delta --version
-ruby -ryaml -e 'c = YAML.load_file("git/lazygit.yml")["customCommands"].find { |x| x["key"] == "Z" }["command"]; s = c[/sh -c \x27(.*)\x27/m, 1]; abort unless s && system("sh", "-n", "-c", s)'
-wt config show
-
-# Worktrunk Repo Container, Scratch Store symlink, Starship, and headless Neovim 0.12
-set -l tmp (mktemp -d); or return 1
-set -l smoke_rc 0
-begin
-  mkdir -p $tmp/demo/main/src/api $tmp/flat/not-main
-  git -C $tmp/demo/main init -q -b main
-  and git -C $tmp/demo/main -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
-  and wt -C $tmp/demo/main switch --no-cd -c feat/alpha
-  and wt -C $tmp/demo/feat-alpha switch --no-cd -c feat/beta
-  and mkdir -p $tmp/demo/main/.scratch/01_smoke
-  and touch $tmp/demo/main/.scratch/01_smoke/spec.md
-  and test (readlink $tmp/demo/feat-alpha/.scratch) = ../main/.scratch
-  and test (readlink $tmp/demo/feat-beta/.scratch) = ../main/.scratch
-  and test -z (git -C $tmp/demo/main status --porcelain | string collect)
-  and test -z (git -C $tmp/demo/feat-alpha status --porcelain | string collect)
-  and wt -C $tmp/demo/main remove --foreground -y feat/beta
-  and test -f $tmp/demo/main/.scratch/01_smoke/spec.md
-  and wt -C $tmp/demo/main switch --no-cd -c master
-  and test -d $tmp/demo/master
-  and git -C $tmp/flat/not-main init -q -b main
-  and git -C $tmp/flat/not-main -c user.name=smoke -c user.email=smoke@local -c commit.gpgsign=false commit -q --allow-empty -m init
-  and not wt -C $tmp/flat/not-main switch --no-cd -c feat/nope
-  and not test -e $tmp/flat/feat-nope
-  and starship module directory --path $tmp/demo/main/src/api --logical-path $tmp/demo/main/src/api | rg -q 'demo/main/src/api'
-  and nvim --headless -c 'lua local ok, g = pcall(require, "utils.git"); local ok2, sc = pcall(require, "utils.status_context"); if not ok or type(g.return_from_lazygit) ~= "function" or not ok2 then vim.cmd.cq() end; vim.cmd.cd("'$tmp'/demo/main"); if sc.project_name() ~= "demo" then vim.cmd.cq() end; for _, c in ipairs({ { "'$tmp'/demo/main", "demo" }, { "'$tmp'/demo/feat-alpha", "demo" }, { "'$tmp'/flat/not-main", "" } }) do vim.cmd.cd(c[1]); vim.cmd.edit(c[1] .. "/smoke.txt"); if sc.project_name() ~= c[2] then vim.cmd.cq() end end' +q
-end; or set smoke_rc 1
-rm -rf $tmp
-test $smoke_rc -eq 0; or echo "Worktree smoke test failed" >&2
-
-# Check for kache and ld64.lld in the compiler command. A successful build alone is insufficient.
-set -l rust_tmp (mktemp -d); or return 1
-cargo init --quiet --name smoke $rust_tmp; and cargo run -vv --manifest-path $rust_tmp/Cargo.toml
-set -l rust_rc $status; rm -rf $rust_tmp
-test $smoke_rc -eq 0; and test $rust_rc -eq 0
-```
-
-For each installed agent, compare the rules link and every expected skill
-link with the winning source. Check Fish functions the same way. Confirm
-that private overrides win and that a second inspection proposes no changes.
-
-For each configured status line, restart the CLI and check the model and
-reasoning level. Send a prompt and check that the token count updates.
-Each filled block represents roughly 10% of the context window. If colors
-are missing, check `NO_COLOR` and try a true-color terminal.
-
-Report changed paths, skipped optional steps, conflicts and failed checks.
+Report changed paths, skipped steps, conflicts and failed checks.
