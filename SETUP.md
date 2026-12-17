@@ -60,7 +60,7 @@ mkdir -p "$HOME/.local/share/n-ide/reports/local-only"
 Keep all markers, including older ones, when disconnecting a private repo.
 The marker blocks mobile delivery
 for GUI apps and login agents that do not inherit Fish variables. Leave
-[mobile reports](README.md#private-mobile-reports) disabled during setup.
+[mobile reports](#private-mobile-reports) disabled during setup.
 
 ## Link rules
 
@@ -324,7 +324,6 @@ to `skills/<name>` under the corresponding directory.
 | --- | --- | --- |
 | `claude` | `~/.claude` | `CLAUDE.md` |
 | `codex` | `~/.codex` | `AGENTS.md` |
-| `pi` | `~/.pi/agent` (also detect `~/.pi`) | `AGENTS.md` |
 | `agy` | `~/.gemini/config` | `AGENTS.md` |
 
 For installed agents, clone the upstream skills once if missing.
@@ -341,9 +340,6 @@ The last matching source wins.
 3. `$IDE_PRIVATE/ai/skills/*` when configured. Use `$IDE_PRIVATE/skills/*`
    only when the private `ai/skills` directory is absent.
 
-The Pi scratch wiki defaults to `wiki/` inside `n-ide/master` (gitignored).
-Set `PI_SCRATCH_WIKI_DIR` to store it elsewhere.
-
 #### Tokyo Night status line for AI CLIs
 
 `gpt-6.3 (astra) - medium ████░░░░░░ 84,000 tokens (42%)`
@@ -357,7 +353,7 @@ Configure the footer for each installed CLI from the Primary Worktree.
 Skip matching settings. Preserve custom status lines and report any
 conflicts. Codex, Claude Code and Antigravity share a
 [Python 3 script](ai/statusline/tokyo.py#L21-L72) that uses only the standard
-library. Pi uses a [footer extension](ai/statusline/pi.ts#L8-L32).
+library.
 
 ##### Claude Code and Antigravity CLI
 
@@ -390,13 +386,6 @@ Run `echo "$PWD/ai/statusline/tokyo.py"` in Fish. Replace
 
 Both commands use the current input count, including cache reads and writes.
 They read the CLI's JSON payload directly and never open the transcript.
-
-##### Pi
-
-Follow the [link rules](#link-rules) to link `ai/statusline/pi.ts` to
-`~/.pi/agent/extensions/tokyo-night.ts`. Pi loads the
-[extension](https://docs.pi.dev/latest/extensions) at startup and replaces
-the built-in footer. Tested with Pi 1.10.0.
 
 ##### Codex CLI
 
@@ -450,16 +439,6 @@ origin and working tree first. With a clean checkout tracking the expected
 remote, use `git pull --ff-only` there and rescan skills. Preserve local
 changes or diverged history and report any failed update.
 
-### Migrating from n_sync
-
-- Retire the Fish function link only if it still points to this checkout's
-  `fish/functions/n_sync.fish`. Open a new shell afterward.
-- Remove the old `conf.d/private.fish` link only if it points to the
-  configured private repository's `fish/config.fish` and that file is accessible.
-- No manifests are required. Ignore old `.n_sync-private` files.
-  After moving or disconnecting a private repository, flag links to
-  unknown sources for manual review. Preserve them.
-
 ## Verification
 
 Open a fresh interactive Fish shell and verify the installed configuration.
@@ -472,3 +451,46 @@ Open a fresh interactive Fish shell and verify the installed configuration.
 - Confirm that repeating the setup requires no changes.
 
 Report changed paths, skipped steps, conflicts and failed checks.
+
+## Private mobile reports
+
+HTML reports are local by default. Only enable sharing on a personally owned Mac where permitted.
+A defined `IDE_PRIVATE` (even empty or pointing to a missing path) overrides
+the personal opt-in. The scripts also check Fish universal variables.
+The [local-only setup](#local-only-reports) creates a persistent
+`~/.local/share/n-ide/reports/local-only` directory. This blocks sharing
+even for GUI processes without the variable and survives unsetting it.
+The report service checks again on each request and stops on denial.
+Neither setup nor rendering enables mobile delivery.
+
+Skip this section unless the owner explicitly requests mobile sharing.
+On a personal Mac with Node 18+, sign in to Tailscale.app and enable HTTPS.
+Verify that Serve port 443 is free and Funnel is disabled. Install
+once from the trusted checkout. Use a stable Node path for login sessions.
+
+```sh
+mkdir -p -m 700 ~/.local/share/n-ide/reports
+echo personal > ~/.local/share/n-ide/reports/mobile-enabled
+REPORT_NODE="$(command -v node)" node ai/skills/visualize/scripts/install-reports.mjs &&
+  /Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg --https=443 --set-path=/r http://127.0.0.1:49371
+```
+
+The login agent runs a copy of the HTTP handler on loopback. Serve supplies
+the owner identity and HTTPS. Only matching Tailscale users with the URL can
+read snapshots remotely. The owner login is shared across their devices.
+Keep the Mac awake, signed in and connected. The service stores individual
+HTML copies under `~/.local/share/n-ide/reports/html/` until removed. It
+does not serve checkout or scratch paths. Never publish sensitive inputs.
+Only an explicit `$visualize` invocation generates HTML. It can use the output
+of any workflow step, including reviews, verification runs and drafts. It
+returns a private link in chat or the local HTML path if delivery fails.
+
+To stop sharing, remove the local `mobile-enabled` flag, disable the dedicated
+route and unload the login agent.
+Keep the snapshots if you need the same links later. Remove the launch
+plist from LaunchAgents as well to prevent a restart at the next login.
+
+```sh
+/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --https=443 --set-path=/r off
+launchctl bootout "gui/$(id -u)/dev.n-ide.reports"
+```
