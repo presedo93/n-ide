@@ -28,6 +28,7 @@ Map code accurately without modifying repository files.
    scopes. Keep narrow single-module lookups inline.
 5. **Report verified facts**:
    - Summarize components and responsibilities concisely.
-   - Include a short trace or diagram (ASCII or Mermaid) for non-trivial flows.
+   - Include a short trace or ASCII diagram for non-trivial flows.
+     Put diagrams in fenced `text` blocks to preserve alignment in terminals.
    - Cite exact `path/to/file:line` for every structural or behavioral claim.
    - Flag unknowns or dynamic indirection instead of guessing.

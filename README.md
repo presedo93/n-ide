@@ -33,7 +33,7 @@ for precedence, conflicts and switching machines.
 
 | Skill | Purpose |
 | --- | --- |
-| [code-explorer](ai/skills/code-explorer/SKILL.md) | Trace code with file and line references. |
+| [code-explorer](ai/skills/code-explorer/SKILL.md) | Trace code with ASCII diagrams and file and line references. |
 | [scratch](ai/skills/scratch/SKILL.md) | Maintain local project notes and task folders. |
 | [worktree](ai/skills/worktree/SKILL.md) | Manage sibling worktrees and shared scratch storage. |
 | [ponytail](ai/skills/ponytail/SKILL.md) | Adjust how aggressively the agent simplifies code. |
