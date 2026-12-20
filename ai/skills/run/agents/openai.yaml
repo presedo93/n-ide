@@ -1,5 +1,5 @@
 interface:
   display_name: "Run workflow"
-  short_description: "Orchestrate multi-agent delivery across stacked Herdr panes"
+  short_description: "Orchestrate multi-agent delivery one Herdr stage at a time"
 policy:
   allow_implicit_invocation: false
