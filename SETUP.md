@@ -28,7 +28,7 @@ layers win for the same setting. Only apply layers supported by the tool.
 | [Fish](#4-fish) | Base startup, private startup, then `config.local.fish`. Pick one function per filename. |
 | [Git](#6-git) | Base, optional private include inside `~/.gitconfig.local`, then machine settings in that file. Repository settings still win. |
 | [Cargo](#7-rust) | Base, optional private include, then local settings. Cargo combines arrays. |
-| [Agent skills](#11-ai) | Upstream, base, then private. Pick one directory per name. |
+| [Agent skills](#11-ai) | Install Rendres as a plugin. Private links take precedence over upstream links. |
 
 Once Fish is installed, check `IDE_PRIVATE` in Fish, including universal variables.
 Set it only when the private repository is known and available.
@@ -301,8 +301,7 @@ colima start
 
 Install the agent CLIs you use. Include an agent if its command or its
 configuration directory exists. For `agy`, also check `~/.gemini/antigravity-cli`.
-Link `ai/AGENTS.md` to each rules file and each winning skill directory
-to `skills/<name>` under the corresponding directory.
+Link `ai/AGENTS.md` to each rules file under the corresponding directory.
 
 | Command | Directory | Rules file |
 | --- | --- | --- |
@@ -316,13 +315,48 @@ For installed agents, clone the upstream skills once if missing.
 git clone --depth 1 https://github.com/mattpocock/skills.git ~/.local/share/n-ide/mattpocock-skills
 ```
 
-Choose skills by directory name. Require a `SKILL.md` in each directory.
-The last matching source wins.
+#### Rendres plugin
+
+Run the commands for each installed CLI from the Primary Worktree root.
+Keep private files outside `ai/` because clients can copy the entire plugin
+directory. Preserve unrelated marketplaces and plugins with conflicting names.
+
+```sh
+# Codex
+codex plugin marketplace add "$PWD"
+codex plugin add rendres@n-ide
+
+# Claude Code
+claude plugin marketplace add "$PWD"
+claude plugin install rendres@n-ide
+
+# Antigravity
+agy plugin install "$PWD/ai"
+```
+
+Restart the client and check `codex plugin list`, `claude plugin list` or
+`agy plugin list`. Confirm all nine [skills](README.md#available-skills).
+Try `$rendres:explore` in Codex or `/rendres:explore` in Claude Code.
+Use the short name if the client omits the prefix.
+
+After verifying each install, retire standalone links targeting the matching
+`ai/skills/<name>` in the Primary Worktree, including the former names
+`code-explorer`, `code-review`, `operator`, `ponytail`, `scratch`, `visualize`
+and `worktree`. Follow the [link rules](#link-rules), including for broken
+links. For clients without plugin support, link `ai/skills/*` by short name.
+
+#### Standalone skills
+
+Link directories containing `SKILL.md` to each client's `skills/<name>`.
+Choose one source per name in this order, with later sources taking priority.
 
 1. `~/.local/share/n-ide/mattpocock-skills/skills/{engineering,productivity}/*`
-2. `ai/skills/*` in the Primary Worktree
-3. `$IDE_PRIVATE/ai/skills/*` when configured. Use `$IDE_PRIVATE/skills/*`
-   only when the private `ai/skills` directory is absent.
+2. `ai/skills/*` only for clients without plugin support
+3. `$IDE_PRIVATE/ai/skills/*` when configured, falling back to
+   `$IDE_PRIVATE/skills/*` only when the former directory is absent
+
+Private skills stay separate from the `rendres:` namespace. A private skill
+named `review` does not replace `rendres:review`.
 
 #### Tokyo Night status line for AI CLIs
 
@@ -415,6 +449,10 @@ Check for missing packages before installing anything. Skip bootstrap.
 For a new CLI or a changed provider path, revisit the
 [status line](#tokyo-night-status-line-for-ai-clis) settings.
 Finish with [Verification](#verification).
+
+Repeat the [Rendres plugin commands](#rendres-plugin) after changing public
+skills or installing a CLI. Clients may cache plugin files. Recheck standalone
+links when changing the private layer.
 
 Refresh upstream skills only when requested. Check the cached repository's
 origin and working tree first. With a clean checkout tracking the expected

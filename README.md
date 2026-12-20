@@ -31,17 +31,21 @@ for precedence, conflicts and switching machines.
 
 ## Available skills
 
+[Install the local Rendres plugin](SETUP.md#rendres-plugin) to use
+`$rendres:review` in Codex or `/rendres:review` in Claude Code.
+Use the short name when a client omits the prefix.
+
 | Skill | Purpose |
 | --- | --- |
-| [code-explorer](ai/skills/code-explorer/SKILL.md) | Trace code with ASCII diagrams and file and line references. |
-| [scratch](ai/skills/scratch/SKILL.md) | Maintain local project notes and task folders. |
-| [worktree](ai/skills/worktree/SKILL.md) | Manage sibling worktrees and shared scratch storage. |
-| [ponytail](ai/skills/ponytail/SKILL.md) | Adjust how aggressively the agent simplifies code. |
-| [code-review](ai/skills/code-review/SKILL.md) | Review changes from four perspectives. |
-| [prove](ai/skills/prove/SKILL.md) | Plan checks and collect evidence from real runs. |
-| [draft](ai/skills/draft/SKILL.md) | Prepare commits and open a draft PR or MR. |
-| [operator](ai/skills/operator/SKILL.md) | Coordinate agents in Herdr panes with `$operator`. |
-| [visualize](ai/skills/visualize/SKILL.md) | Invoke `$visualize` to explore changes or workflow results in offline HTML. |
+| [rendres:explore](ai/skills/explore/SKILL.md) | Trace code with ASCII diagrams and file and line references. |
+| [rendres:notes](ai/skills/notes/SKILL.md) | Maintain local project notes and task folders. |
+| [rendres:wt](ai/skills/wt/SKILL.md) | Manage sibling worktrees and shared scratch storage. |
+| [rendres:pony](ai/skills/pony/SKILL.md) | Adjust how aggressively the agent simplifies code. |
+| [rendres:review](ai/skills/review/SKILL.md) | Review changes from four perspectives. |
+| [rendres:prove](ai/skills/prove/SKILL.md) | Plan checks and collect evidence from real runs. |
+| [rendres:draft](ai/skills/draft/SKILL.md) | Prepare commits and open a draft PR or MR. |
+| [rendres:run](ai/skills/run/SKILL.md) | Coordinate agents in Herdr panes with `$rendres:run`. |
+| [rendres:viz](ai/skills/viz/SKILL.md) | Invoke `$rendres:viz` to explore changes or workflow results in offline HTML. |
 
 See the [agent rules](ai/AGENTS.md) and [installation steps](SETUP.md#11-ai).
 Visualize generates a local HTML file that adapts to desktop and mobile screens.

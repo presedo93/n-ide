@@ -1,11 +1,11 @@
 ---
-name: code-review
+name: review
 description: >-
   Runs a multi-lens code review using parallel isolated subagents (ponytail
   minimalism, spec and repo standards, correctness and tests, security and
   trust boundaries) and scores verified findings from 1 to 5 (5 = most
   critical). Use whenever the user asks to review code, uncommitted or staged
-  diffs, a branch, or a PR/MR, or invokes code-review or ponytail-review.
+  diffs, a branch, or a PR/MR, or invokes rendres:review or ponytail-review.
 ---
 
 # Multi-Lens Code Review

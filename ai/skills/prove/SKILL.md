@@ -28,7 +28,7 @@ reproducible recipes and raw evidence under `.scratch/`.
 ### 1. Resolve task folder and recipe index
 
 1. Resolve `.scratch/` at the worktree root (repair a missing sibling link via
-   the `worktree` skill). Never stage `.scratch`.
+   the `rendres:wt` skill). Never stage `.scratch`.
 2. Locate `.scratch/VERIFICATION.md` (create it from the skeleton in
    [harnesses.md](./references/harnesses.md) when absent).
 3. Use the requested or matching task in `.scratch/`. For a new task, follow
@@ -113,7 +113,7 @@ all ephemeral processes and local test state are cleaned up.
      `./evidence/<artifact>` link.
    - `Teardown:` stopped processes and cleaned local state.
    - `PR Summary:` 2-5 self-contained bullets describing what was verified and
-     how (no local `.scratch/` links), ready for `draft`.
+     how (no local `.scratch/` links), ready for `rendres:draft`.
 2. Update `.scratch/VERIFICATION.md`: promote newly proven reusable recipes
    (startup commands, ports, seeds, remote read-only smoke checks) and fix or
    remove stale entries immediately.

@@ -1,6 +1,6 @@
 ---
-name: visualize
-description: Explore PRs, MRs, Git changes, workflow results, architecture, flows and plans in an interactive offline HTML report. Only on explicit invocation of $visualize.
+name: viz
+description: Explore PRs, MRs, Git changes, workflow results, architecture, flows and plans in an interactive offline HTML report. Only on explicit invocation of $rendres:viz or /rendres:viz.
 disable-model-invocation: true
 ---
 

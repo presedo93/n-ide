@@ -1,0 +1,6 @@
+{
+  "name": "rendres",
+  "version": "1.0.0",
+  "description": "Personal n-ide skills",
+  "skills": "./skills/"
+}
