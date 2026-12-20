@@ -1,0 +1,3 @@
+interface:
+  display_name: "Manage project notes"
+  short_description: "Organize local notes, glossaries and specs"

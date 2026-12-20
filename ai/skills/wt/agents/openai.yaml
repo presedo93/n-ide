@@ -1,0 +1,3 @@
+interface:
+  display_name: "Manage worktrees"
+  short_description: "Create, switch and remove Git worktrees with Worktrunk"

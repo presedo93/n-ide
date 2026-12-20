@@ -1,0 +1,3 @@
+interface:
+  display_name: "Explore codebase"
+  short_description: "Trace architecture and code paths with source references"
