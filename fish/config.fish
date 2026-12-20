@@ -10,6 +10,8 @@ alias n='nvim'
 alias lg='lazygit'
 alias ls='eza --icons=always --color=always'
 alias codex='codex --no-daemon --sandbox danger-full-access --ask-for-approval never'
+alias claude='claude --dangerously-skip-permissions'
+alias agy='agy --dangerously-skip-permissions'
 
 set -gx EDITOR nvim
 
