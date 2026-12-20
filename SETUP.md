@@ -145,6 +145,17 @@ fisher install jethrokuan/z patrickf1/fzf.fish jorgebucaran/autopair.fish \
   gazorby/fish-abbreviation-tips fishingline/safe-rm
 ```
 
+#### Resume a session
+
+Run `recall` in the target checkout to select a Codex, Antigravity or
+Claude Code session with fzf. Use `recall --list` to print matches and IDs.
+The function reads local CLI history on demand using sqlite3 and jq.
+Discovery of removed siblings assumes the Repo Container layout with a
+matching `origin/HEAD`. Deleted conversations cannot be recovered.
+
+Codex receives `-C "$PWD"`. Other clients may retain their original
+workspace. Check the directory before editing.
+
 ### 5. Herdr.app
 
 On Apple Silicon, install the native Herdr desktop app (the standard terminal
