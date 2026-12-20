@@ -346,7 +346,7 @@ agy plugin install "$PWD/ai"
 ```
 
 Restart the client and check `codex plugin list`, `claude plugin list` or
-`agy plugin list`. Confirm all nine [skills](README.md#available-skills).
+`agy plugin list`. Confirm all ten [skills](README.md#available-skills).
 Try `$rendres:explore` in Codex or `/rendres:explore` in Claude Code.
 Use the short name if the client omits the prefix.
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Challenge"
+  short_description: "Test ambitious improvements against existing code"
+policy:
+  allow_implicit_invocation: false
