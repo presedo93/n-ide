@@ -42,6 +42,7 @@ Use the short name when a client omits the prefix.
 | [rendres:wt](ai/skills/wt/SKILL.md) | Manage sibling worktrees and shared scratch storage. |
 | [rendres:pony](ai/skills/pony/SKILL.md) | Adjust how aggressively the agent simplifies code. |
 | [rendres:review](ai/skills/review/SKILL.md) | Review changes from four perspectives. |
+| [rendres:challenge](ai/skills/challenge/SKILL.md) | Test ambitious improvements to existing code and rank them by evidence. |
 | [rendres:prove](ai/skills/prove/SKILL.md) | Plan checks and collect evidence from real runs. |
 | [rendres:draft](ai/skills/draft/SKILL.md) | Prepare commits and open a draft PR or MR. |
 | [rendres:run](ai/skills/run/SKILL.md) | Coordinate agents in Herdr panes with `$rendres:run`. |
