@@ -1,0 +1,3 @@
+interface:
+  display_name: "Draft PR or MR"
+  short_description: "Prepare the branch and open a draft PR or MR"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Review code"
+  short_description: "Review changes and rank verified findings by severity"

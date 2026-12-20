@@ -1,0 +1,3 @@
+interface:
+  display_name: "Verify feature behavior"
+  short_description: "Plan live checks and collect evidence of feature behavior"
