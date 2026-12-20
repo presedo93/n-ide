@@ -23,7 +23,7 @@
 
 ## Capture
 
-Set V to the installed visualize directory. Run from the repository root.
+Set V to the installed viz directory. Run from the repository root.
 Use the pinned merge base and head commit IDs for the entire change.
 
 ```sh

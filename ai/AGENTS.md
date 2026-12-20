@@ -24,7 +24,7 @@ explicit project and technical conventions.
 
 ## Tooling and version control
 
-- Before editing tracked files, use the `worktree` skill to create or reuse a
+- Before editing tracked files, use the `rendres:wt` skill to create or reuse a
   sibling worktree on a feature branch.
 - Prefer authenticated CLIs (such as `gh` or `glab`) over MCPs when both
   are available, and use them freely for read-only operations.
@@ -83,6 +83,7 @@ explicit project and technical conventions.
 ## Skills and project docs
 
 - Activate matching installed skills instead of improvising workflows.
+- If a client exposes a Rendres skill without its prefix, use the short name.
 - Read `docs/` and existing `.scratch/` context before exploring.
 - Keep scratch notes and context files out of the repo root, and record only
   verified facts with `file:line` citations in project docs.

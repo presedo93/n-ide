@@ -1,5 +1,5 @@
 ---
-name: worktree
+name: wt
 description: >-
   Creates, switches, reviews PRs/MRs, and removes Git worktrees using worktrunk
   (wt) under the Repo Container layout (primary and sibling

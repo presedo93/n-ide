@@ -1,0 +1,7 @@
+{
+  "name": "n-ide",
+  "owner": { "name": "Rendres" },
+  "plugins": [
+    { "name": "rendres", "source": "./ai" }
+  ]
+}

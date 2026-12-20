@@ -1,20 +1,20 @@
 ---
-name: operator
+name: run
 description: >-
   Orchestrate end-to-end feature delivery across agy, codex, and claude in
-  vertically stacked Herdr panes (grill-me or grill-with-docs, worktree,
-  implement, code-review, prove, and draft). Only on explicit invocation of
-  /operator or $operator.
+  vertically stacked Herdr panes (grill-me or grill-with-docs, wt,
+  implement, rendres:review, prove, and draft). Only on explicit invocation of
+  /rendres:run or $rendres:run.
 disable-model-invocation: true
 ---
 
-# Operator
+# Run
 
 Coordinate the full flow across fresh interactive TUI panes (`agy`, `codex`, `claude`) stacked top-to-bottom in the current Herdr tab. The origin pane stays alive and wakes reactively via `hc send`.
 
 ## Guardrails and Flags
 
-- **Trusted repos only**: never run `/operator` on untrusted repositories or external PR branches (child TUIs disable permission prompts).
+- **Trusted repos only**: never run `/rendres:run` on untrusted repositories or external PR branches (child TUIs disable permission prompts).
 - **Recursion guard**: if `OPERATOR_ACTIVE=1` is set, stop immediately (already inside child stage `$OPERATOR_STAGE`).
 - **Preconditions**: require `$HC_TERMINAL_ID` to match a live pane in `herdr-app ls` (never fall back to `focused_pane`), `herdr-app status` `"errors": []`, and at least 2 installed CLIs among `agy`, `codex`, `claude` (`PATH` + `~/.local/bin`, `/opt/homebrew/bin`, `~/.claude/local`) unless `--allow-single-agent`.
 - **Single vertical stack**: always split downward (`place: "down"`) in the origin tab; never open right-hand splits or close completed TUIs.
@@ -34,9 +34,9 @@ Use resolved binary paths with `/usr/bin/env`, `OPERATOR_ACTIVE=1`, and `OPERATO
 
 ## Phase 0 (Origin Pane)
 
-1. Run `grill-with-docs` (`grilling` + `domain-modeling` using `.scratch/GLOSSARY.md`; fallback `grilling` + `research`/`scratch`) when new domain terms, ADRs, or external docs apply; otherwise `grill-me` (`grilling`).
-2. Allocate `.scratch/<NN>_<slug>/` (`AGENTS.md`), write `spec.md`, `verify.md` (`prove` plan mode), and `operator.md` (worktree, branch/base, origin pane/terminal, active stage/terminal/pre-fix HEAD, schedule, `review_fixes: 0/2`, `prove_fixes: 0/2`, pane table).
-3. Create or reuse the **Sibling Worktree** on a non-default branch (`worktree` skill) and verify `.scratch` resolves inside it.
+1. Run `grill-with-docs` (`grilling` + `domain-modeling` using `.scratch/GLOSSARY.md`; fallback `grilling` + `research`/`rendres:notes`) when new domain terms, ADRs, or external docs apply; otherwise `grill-me` (`grilling`).
+2. Allocate `.scratch/<NN>_<slug>/` (`AGENTS.md`), write `spec.md`, `verify.md` (`rendres:prove` plan mode), and `operator.md` (worktree, branch/base, origin pane/terminal, active stage/terminal/pre-fix HEAD, schedule, `review_fixes: 0/2`, `prove_fixes: 0/2`, pane table).
+3. Create or reuse the **Sibling Worktree** on a non-default branch (`rendres:wt` skill) and verify `.scratch` resolves inside it.
 4. Rename origin pane (`01 · grill · <cli>`), spawn `02 · implement · <A>` below, print the schedule, and end your turn.
 
 ## Spawn and Accordion
@@ -49,7 +49,7 @@ Build every `herdr-app do` JSON payload with `jq -cn` (`--arg`/`--argjson`), nev
 
 ## Child Prompts and Wakeups
 
-Give each child a short numbered prompt: worktree/branch, `spec.md` + `verify.md` (+ `review-r<N>.md` or `verify-report.md`), do not invoke `operator` or create worktrees, wait for any user reply in its TUI first, and finish with single-quoted `hc send` (`'` and newlines stripped; `<VERDICT>` in `{DONE,CLEAN,NEEDS_ATTENTION,BLOCKED,VERIFIED,PARTIAL,FAILED}`):
+Give each child a short numbered prompt: worktree/branch, `spec.md` + `verify.md` (+ `review-r<N>.md` or `verify-report.md`), do not invoke `rendres:run` or create worktrees, wait for any user reply in its TUI first, and finish with single-quoted `hc send` (`'` and newlines stripped; `<VERDICT>` in `{DONE,CLEAN,NEEDS_ATTENTION,BLOCKED,VERIFIED,PARTIAL,FAILED}`):
 ```sh
 hc send <origin_terminal> 'OPERATOR stage=<id> verdict=<VERDICT> artifact=<path_or_url>'
 ```
@@ -62,10 +62,10 @@ When `<hc from="...">` wakes the origin pane:
    - `prove`: `.scratch/<NN>_<slug>/verify-report.md` exists and its on-disk `Verdict:` is authoritative (`VERIFIED`, `PARTIAL`, `FAILED`, `BLOCKED`).
 3. **Stamp header**: `herdr-app do pane.rename` -> `<NN> · <label> · <cli> · <VERDICT>`.
 4. **Transition** (update `operator.md`, then end turn):
-   - `implement (DONE)` -> `review` (`code-review` + `review-r1.md`).
-   - `review (CLEAN)` -> `prove` (`prove` + `verify-report.md`).
+   - `implement (DONE)` -> `review` (`rendres:review` + `review-r1.md`).
+   - `review (CLEAN)` -> `prove` (`rendres:prove` + `verify-report.md`).
    - `review (NEEDS_ATTENTION | BLOCKED)` -> if `review_fixes < 2`, record `HEAD`, increment `review_fixes`, spawn `fix` -> `re-review`; else `PAUSED`.
-   - `prove (VERIFIED)` -> `COMPLETED` if `--no-pr`, else `draft` (`draft` + `verify-report.md` `PR Summary`).
+   - `prove (VERIFIED)` -> `COMPLETED` if `--no-pr`, else `draft` (`rendres:draft` + `verify-report.md` `PR Summary`).
    - `prove (FAILED)` -> if `prove_fixes < 2`, record `HEAD`, increment `prove_fixes`, spawn `fix` -> `re-prove`; else `PAUSED`.
    - `draft (DONE)` -> `COMPLETED` (report draft URL).
    - Any other `PARTIAL`, `BLOCKED`, `FAILED`, or unexpected verdict -> `PAUSED` and ask user.

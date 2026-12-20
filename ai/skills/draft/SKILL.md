@@ -27,7 +27,7 @@ ready or merging.
    `.github/pull_request_template.md`, or `.gitlab/merge_request_templates/*`.
    Keep the template's sections when present; otherwise write concise
    **Summary** and **Verification** sections. Resolve `.scratch/` at the
-   worktree root (repair a missing sibling link via the `worktree` skill). When
+   worktree root (repair a missing sibling link via the `rendres:wt` skill). When
    `.scratch/<NN>_<slug>/verify-report.md` exists for the active task, populate
    **Verification** from its `PR Summary` (inline self-contained checks and
    outcomes; never link git-ignored `.scratch` paths).

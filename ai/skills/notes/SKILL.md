@@ -1,5 +1,5 @@
 ---
-name: scratch
+name: notes
 description: >-
   Creates, updates and organizes local project context, architecture notes,
   glossaries and scratch specs (CONTEXT.md, GLOSSARY.md or .scratch/).
@@ -15,7 +15,7 @@ committing scratch notes.
 ## Location
 
 - Write to `.scratch/` at the current worktree root (if missing in a sibling
-  worktree, link it via the `worktree` skill). Never place scratch notes in the
+  worktree, link it via the `rendres:wt` skill). Never place scratch notes in the
   repo root and never stage `.scratch`.
 
 ## Structure

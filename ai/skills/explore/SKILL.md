@@ -1,5 +1,5 @@
 ---
-name: code-explorer
+name: explore
 description: >-
   Explores unfamiliar codebases and maps architecture, entry points, control
   flow and data flow with verified file:line citations. Use whenever the user
