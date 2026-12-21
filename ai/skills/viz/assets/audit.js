@@ -36,18 +36,13 @@ function audit() {
     }
     if (!boxes.length) issues.add('empty diagram');
     const nodeBounds = boxes.slice(0, canvas.querySelectorAll('.node').length);
-    for (const line of canvas.querySelectorAll('polyline')) {
-      const points = [...line.points];
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1],
-          b = points[i];
-        const steps = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 8);
-        for (let j = 1; j < steps; j++) {
-          const x = bounds.left + a.x + ((b.x - a.x) * j) / steps,
-            y = bounds.top + a.y + ((b.y - a.y) * j) / steps;
-          if (nodeBounds.some((r) => x > r.left + 2 && x < r.right - 2 && y > r.top + 2 && y < r.bottom - 2))
-            issues.add('edge crosses node');
-        }
+    for (const line of canvas.querySelectorAll('.route')) {
+      const length = line.getTotalLength();
+      const matrix = line.getScreenCTM();
+      for (let distance = 4; distance < length; distance += 6) {
+        const { x, y } = line.getPointAtLength(distance).matrixTransform(matrix);
+        if (nodeBounds.some((r) => x > r.left + 2 && x < r.right - 2 && y > r.top + 2 && y < r.bottom - 2))
+          issues.add('edge crosses node');
       }
     }
   }

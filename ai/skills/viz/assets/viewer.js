@@ -29,6 +29,36 @@ const main = $('main'),
   inspector = $('#inspector'),
   search = $('#search');
 const entries = [];
+const sections = report.sections ?? [];
+const parents = new Map();
+for (const s of sections) for (const node of s.nodes ?? []) if (node.child) parents.set(node.child, s);
+
+function pauseTours() {
+  document.dispatchEvent(new Event('pause-tours'));
+}
+
+async function navigate(section) {
+  pauseTours();
+  inspector.close();
+  if (document.fullscreenElement) await document.exitFullscreen();
+  const target = document.getElementById('graph-' + sections.indexOf(section));
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  });
+}
+
+function breadcrumbs(el, s) {
+  const trail = [];
+  for (let parent = parents.get(s.id); parent; parent = parents.get(parent.id)) trail.unshift(parent);
+  if (!trail.length) return;
+  const path = add(el, 'div', null, 'breadcrumbs');
+  for (const parent of trail) {
+    button(path, tr(parent.title), () => navigate(parent));
+    add(path, 'span', '›');
+  }
+  el.prepend(path);
+}
 function add(parent, tag, value, cls) {
   const el = document.createElement(tag);
   if (value != null) el.textContent = value;
@@ -57,12 +87,14 @@ function index(title, el, action) {
     },
   });
 }
-function section(title) {
+function section(title, s) {
   const el = add(main, 'section');
-  el.id = 's' + main.children.length;
+  el.id = s ? 'graph-' + sections.indexOf(s) : 's' + main.children.length;
+  el.tabIndex = -1;
   add(el, 'h2', title);
   const a = add(nav, 'a', title);
   a.href = '#' + el.id;
+  a.onclick = pauseTours;
   index(title, el);
   return el;
 }
@@ -90,20 +122,11 @@ function excerpt(parent, ref) {
 }
 function sources(parent, item, showCode = false) {
   for (const ref of refs(item)) {
-    const match = /^(base|head) (.+):(\d+)(?:-\d+)?$/.exec(ref);
-    const sha = match && report[match[1]];
+    const href = sourceURL(report, ref);
     const code = add(parent, 'code');
-    if (report.repo && /^[a-f0-9]{40,64}$/.test(sha)) {
+    if (href) {
       const link = add(code, 'a', ref);
-      link.href =
-        report.repo +
-        (report.repo.includes('gitlab') ? '/-' : '') +
-        '/blob/' +
-        sha +
-        '/' +
-        match[2].split('/').map(encodeURIComponent).join('/') +
-        '#L' +
-        match[3];
+      link.href = href;
       link.target = '_blank';
       link.rel = 'noreferrer';
     } else code.textContent = ref;
@@ -111,15 +134,21 @@ function sources(parent, item, showCode = false) {
   }
 }
 function inspect(item, title, extra) {
+  pauseTours();
   const el = $('article');
   el.replaceChildren();
   add(el, 'h2', title);
   add(el, 'small', kinds()[item.kind] ?? t('Verificado', 'Verified'));
   for (const key of ['before', 'note', 'fact', 'detail'])
     if (item[key]) add(el, 'p', (key === 'before' ? t('Antes · ', 'Before · ') : '') + tr(item[key]));
+  if (item.child && extra) {
+    const child = sections.find((s) => s.id === item.child);
+    button(el, t('Explorar', 'Explore') + ' · ' + tr(child.title) + ' ↘', () => navigate(child), 'drill');
+  }
   extra?.(el);
   sources(el, item, true);
   inspector.showModal();
+  inspector.scrollTop = 0;
 }
 function tree(parent, files) {
   const max = files.reduce((max, f) => Math.max(max, (f.add ?? 0) + (f.del ?? 0)), 1);
@@ -175,6 +204,7 @@ function impact(files, title) {
   return () => tree(el, files);
 }
 function render() {
+  pauseTours();
   main.replaceChildren();
   nav.replaceChildren();
   entries.length = 0;
@@ -188,10 +218,6 @@ function render() {
   add(main, 'code', (report.mode ?? 'visualize') + ' · ' + report.revision);
   add(main, 'h1', document.title);
   add(main, 'p', tr(report.summary));
-  const trees = [];
-  if (report.files) trees.push(impact(report.files, t('Impacto', 'Impact')));
-  if (report.previous)
-    trees.push(impact(report.previous.files, t('Desde ', 'Since ') + report.previous.head.slice(0, 8)));
   if (report.items?.length) {
     const area = section(
       {
@@ -211,8 +237,9 @@ function render() {
       index(tr(item.title) + ' ' + tr(item.detail), el, () => (el.open = true));
     }
   }
-  for (const s of report.sections ?? []) {
-    const el = section(tr(s.title));
+  for (const s of sections) {
+    const el = section(tr(s.title), s);
+    breadcrumbs(el, s);
     if (s.detail) add(el, 'p', tr(s.detail));
     if (kinds()[s.kind]) add(el, 'small', kinds()[s.kind]);
     if (s.type === 'table') {
@@ -230,6 +257,10 @@ function render() {
     else if (s.type !== 'code') graph(el, s);
     sources(el, s, true);
   }
+  const trees = [];
+  if (report.files) trees.push(impact(report.files, t('Impacto', 'Impact')));
+  if (report.previous)
+    trees.push(impact(report.previous.files, t('Desde ', 'Since ') + report.previous.head.slice(0, 8)));
   trees.forEach((run) => run());
   nav.hidden = nav.children.length < 3;
   onscroll = () => {
@@ -253,6 +284,7 @@ input.oninput = () => {
     });
 };
 $('#find').onclick = () => {
+  pauseTours();
   input.value = '';
   input.oninput();
   search.showModal();
@@ -279,7 +311,7 @@ onkeydown = (e) => {
     inspector.close();
     $('#find').click();
   }
-  if (e.key === 'Escape')
+  if (e.key === 'Escape' && !inspector.open && !search.open)
     for (const s of main.querySelectorAll('section')) s.dispatchEvent(new Event('reset-focus'));
 };
 mobile.onchange = render;

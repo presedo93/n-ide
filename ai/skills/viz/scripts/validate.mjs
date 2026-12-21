@@ -100,7 +100,7 @@ function graph(section, refs) {
 export function validate(data) {
   const raw = JSON.stringify(data);
   assert(
-    !/(?:\/Users\/|\/home\/)[^/"\s]+\/|-----BEGIN [\w ]*PRIVATE KEY-----|\b(?:gh[pousr]_[\w]{30,}|github_pat_[\w]{40,}|AKIA[A-Z0-9]{16})\b|https?:\/\/[^/"\s]+:[^/"\s]+@/.test(
+    !/(?:\/Users\/|\/home\/)[^/"\s]+\/|-----BEGIN [\w ]*PRIVATE KEY-----|\b(?:gh[pousr]_[\w]{30,}|github_pat_[\w]{40,}|glpat-[\w-]{20,}|AKIA[A-Z0-9]{16})\b|https?:\/\/[^/"\s]+:[^/"\s]+@/.test(
       raw,
     ),
     'Remove private paths and credentials',
@@ -110,9 +110,19 @@ export function validate(data) {
   text(data.revision);
   assert(['es', 'en', 'both'].includes(data.lang ?? 'es'), 'Invalid language');
   assert(['visualize', 'code-review', 'prove', 'draft'].includes(data.mode ?? 'visualize'), 'Invalid mode');
-  if (data.repo) assert(/^https:\/\/[\w.-]+(?:\/[\w.-]+){2,}$/.test(data.repo), 'Invalid provider URL');
+  if (data.repo !== undefined || data.provider !== undefined) {
+    text(data.repo);
+    assert(/^https:\/\/[\w.-]+(?::\d+)?(?:\/[\w.-]+){2,}$/.test(data.repo), 'Invalid provider URL');
+    const url = new URL(data.repo);
+    assert(!/\/\.{1,2}(?:\/|$)/.test(data.repo), 'Invalid project path');
+    const host = url.hostname;
+    const known = host === 'github.com' ? 'github' : host === 'gitlab.com' ? 'gitlab' : undefined;
+    assert(['github', 'gitlab'].includes(data.provider ?? known), 'Specify github or gitlab provider');
+    if (known && data.provider !== undefined) assert(data.provider === known, 'Provider mismatch');
+  }
   for (const sha of [data.base, data.head, data.previous?.head])
-    if (sha !== undefined) assert(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha), 'Invalid revision ID');
+    if (sha !== undefined)
+      assert(typeof sha === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha), 'Invalid revision ID');
   if (data.previous) {
     text(data.previous.head);
     list(data.previous.files, 0);
@@ -133,6 +143,8 @@ export function validate(data) {
     label(item.detail);
     evidence(item);
   }
+  const parents = new Map();
+  const graphIds = new Set();
   const sectionIds = new Set();
   for (const section of list(data.sections ?? [], data.items?.length ? 0 : 1)) {
     label(section.title);
@@ -142,9 +154,19 @@ export function validate(data) {
       sectionIds.add(section.id);
     }
     const refs = evidence({ kind: 'unknown', ...section });
-    if (['flow', 'architecture', 'state', 'model', 'sequence', 'timeline'].includes(section.type))
+    const isGraph = ['flow', 'architecture', 'state', 'model', 'sequence', 'timeline'].includes(section.type);
+    assert(isGraph || section.nodes === undefined, 'Only graphs can contain nodes');
+    if (isGraph) {
       graph(section, refs);
-    else if (section.type === 'table') {
+      if (section.id) graphIds.add(section.id);
+      for (const node of section.nodes) {
+        if (node.child === undefined) continue;
+        text(section.id);
+        text(node.child);
+        assert(!parents.has(node.child), 'A subgraph must have one parent');
+        parents.set(node.child, section.id);
+      }
+    } else if (section.type === 'table') {
       list(section.columns).forEach(label);
       for (const row of list(section.rows)) {
         assert(list(row).length === section.columns.length, 'Invalid table width');
@@ -158,6 +180,14 @@ export function validate(data) {
       for (const path of list(section.paths)) relative(path);
       evidence(section);
     } else assert.fail('Invalid section type');
+  }
+  for (const child of parents.keys()) {
+    assert(graphIds.has(child), 'Missing subgraph ' + child);
+    const seen = new Set();
+    for (let id = child; id; id = parents.get(id)) {
+      assert(!seen.has(id), 'Cyclic subgraph ' + id);
+      seen.add(id);
+    }
   }
   for (const [ref, lines] of Object.entries(data.snippets ?? {})) {
     evidence({ ref });
