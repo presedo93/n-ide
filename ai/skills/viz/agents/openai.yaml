@@ -1,5 +1,5 @@
 interface:
-  display_name: "Visualize changes"
-  short_description: "Explore interactive offline diagrams and PR walkthroughs"
+  display_name: "Explore repositories and changes"
+  short_description: "Walk through architecture, PRs and MRs in offline HTML"
 policy:
   allow_implicit_invocation: false

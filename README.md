@@ -46,7 +46,7 @@ Use the short name when a client omits the prefix.
 | [rendres:prove](ai/skills/prove/SKILL.md) | Plan checks and collect evidence from real runs. |
 | [rendres:draft](ai/skills/draft/SKILL.md) | Prepare commits and open a draft PR or MR. |
 | [rendres:run](ai/skills/run/SKILL.md) | Coordinate agents in Herdr panes with `$rendres:run`. |
-| [rendres:viz](ai/skills/viz/SKILL.md) | Invoke `$rendres:viz` to explore changes or workflow results in offline HTML. |
+| [rendres:viz](ai/skills/viz/SKILL.md) | Invoke `$rendres:viz` to explore repositories, changes or workflow results in offline HTML. |
 
 See the [agent rules](ai/AGENTS.md) and [installation steps](SETUP.md#11-ai).
-Visualize generates a local HTML file that adapts to desktop and mobile screens.
+Visualize builds a single offline HTML file with interactive graphs and guided tours for desktop and mobile. It supports local projects, GitHub and GitLab.

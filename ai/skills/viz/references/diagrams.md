@@ -55,3 +55,34 @@ boundaries. Avoid repeating a fact in the guide, node and summary.
   excerpts. Put `excerpt: true` on a node or edge with its own patch ref to
   include code in the inspector. Excerpts travel with the entire report.
   Include only essential, reviewed, non-sensitive lines.
+
+## Design a walkthrough
+
+Start with the overview. Show components for architecture, decisions for
+flows and changed behavior for patches. Use findings or checks as the focus
+of workflow reports. For plans mark unverified components as proposed.
+Choose 3–6 logical layers and 10–18 nodes for a typical repository when
+useful. Match the size to the question. Let the renderer place everything.
+
+For a deeper view give the parent graph an `id`, set a node's `child` to
+another graph section's `id` and include that section in the same report.
+For example, an `auth` node can link to a `login` graph. Each child has one
+parent. Keep the hierarchy acyclic. The inspector opens the child and its
+breadcrumbs return to ancestors. Use groups for simple collapsible boundaries.
+
+Write a named scenario for each distinct path worth following. Aim for 6–8
+steps when appropriate. Describe what enters each step, what changes and
+who uses the result. Include a separate failure scenario when helpful.
+Without scenarios the viewer presents nodes in author order as an overview.
+Use a real path for each explicit scenario. A step can revisit a node.
+
+For diffs lead with the unified graph. Supply `before` and `beforeLabel`
+where meaning or names changed. Mark removed and added connections to show
+rerouting. Use the side-by-side comparison for structural changes. Avoid
+inferring the prior state from incomplete evidence.
+
+For single-revision reports include short, reviewed source excerpts when
+useful. Set the node's `ref` to e.g. `head src/app.js:7` and supply the matching
+top-level `"snippets": {"head src/app.js:7": [{"head":7,"op":" ","text":"start()"}]}`.
+Copy exact lines in order. Prefer 5–10 lines or fewer. For diffs let capture
+extract the lines. Never include secrets or whole files by default.
