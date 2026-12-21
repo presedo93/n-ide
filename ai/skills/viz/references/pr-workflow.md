@@ -1,7 +1,7 @@
 # Change walkthrough
 
-- Pin the requested scope. For a remote PR/MR only, use read-only gh or glab
-  metadata and diff commands for the requested host. Capture target, head and
+- Pin the requested scope. For a remote PR/MR, follow the
+  [provider workflow](remote.md#read-a-change). Capture target, head and
   merge base. Verify the head again before delivery. Do not fetch, switch
   branches, write remotely, or use a token in the report. If objects are
   missing, use the requested remote diff and disclose missing context.
@@ -35,7 +35,7 @@ ranges against Git hunks with three context lines. It counts all files,
 including binaries and uncited files. It represents renames as removal
 and addition. Inspect uncited files and explain exclusions in the report.
 Only explicit code sections and excerpt requests retain source text.
-Set optional `repo` to the clean HTTPS project URL for provider links.
+Follow [link evidence](remote.md#link-evidence) for provider links.
 
 For a refresh, append the previous snapshot path after the head ID only
 for the same scope, unchanged base and an ancestral previous head. Recheck

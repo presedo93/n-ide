@@ -100,7 +100,7 @@ function graph(section, refs) {
 export function validate(data) {
   const raw = JSON.stringify(data);
   assert(
-    !/(?:\/Users\/|\/home\/)[^/"\s]+\/|-----BEGIN [\w ]*PRIVATE KEY-----|\b(?:gh[pousr]_[\w]{30,}|github_pat_[\w]{40,}|AKIA[A-Z0-9]{16})\b|https?:\/\/[^/"\s]+:[^/"\s]+@/.test(
+    !/(?:\/Users\/|\/home\/)[^/"\s]+\/|-----BEGIN [\w ]*PRIVATE KEY-----|\b(?:gh[pousr]_[\w]{30,}|github_pat_[\w]{40,}|glpat-[\w-]{20,}|AKIA[A-Z0-9]{16})\b|https?:\/\/[^/"\s]+:[^/"\s]+@/.test(
       raw,
     ),
     'Remove private paths and credentials',
@@ -110,9 +110,19 @@ export function validate(data) {
   text(data.revision);
   assert(['es', 'en', 'both'].includes(data.lang ?? 'es'), 'Invalid language');
   assert(['visualize', 'code-review', 'prove', 'draft'].includes(data.mode ?? 'visualize'), 'Invalid mode');
-  if (data.repo) assert(/^https:\/\/[\w.-]+(?:\/[\w.-]+){2,}$/.test(data.repo), 'Invalid provider URL');
+  if (data.repo !== undefined || data.provider !== undefined) {
+    text(data.repo);
+    assert(/^https:\/\/[\w.-]+(?::\d+)?(?:\/[\w.-]+){2,}$/.test(data.repo), 'Invalid provider URL');
+    const url = new URL(data.repo);
+    assert(!/\/\.{1,2}(?:\/|$)/.test(data.repo), 'Invalid project path');
+    const host = url.hostname;
+    const known = host === 'github.com' ? 'github' : host === 'gitlab.com' ? 'gitlab' : undefined;
+    assert(['github', 'gitlab'].includes(data.provider ?? known), 'Specify github or gitlab provider');
+    if (known && data.provider !== undefined) assert(data.provider === known, 'Provider mismatch');
+  }
   for (const sha of [data.base, data.head, data.previous?.head])
-    if (sha !== undefined) assert(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha), 'Invalid revision ID');
+    if (sha !== undefined)
+      assert(typeof sha === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha), 'Invalid revision ID');
   if (data.previous) {
     text(data.previous.head);
     list(data.previous.files, 0);

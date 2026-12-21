@@ -90,20 +90,11 @@ function excerpt(parent, ref) {
 }
 function sources(parent, item, showCode = false) {
   for (const ref of refs(item)) {
-    const match = /^(base|head) (.+):(\d+)(?:-\d+)?$/.exec(ref);
-    const sha = match && report[match[1]];
+    const href = sourceURL(report, ref);
     const code = add(parent, 'code');
-    if (report.repo && /^[a-f0-9]{40,64}$/.test(sha)) {
+    if (href) {
       const link = add(code, 'a', ref);
-      link.href =
-        report.repo +
-        (report.repo.includes('gitlab') ? '/-' : '') +
-        '/blob/' +
-        sha +
-        '/' +
-        match[2].split('/').map(encodeURIComponent).join('/') +
-        '#L' +
-        match[3];
+      link.href = href;
       link.target = '_blank';
       link.rel = 'noreferrer';
     } else code.textContent = ref;
