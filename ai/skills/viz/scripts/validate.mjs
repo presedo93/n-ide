@@ -143,6 +143,8 @@ export function validate(data) {
     label(item.detail);
     evidence(item);
   }
+  const parents = new Map();
+  const graphIds = new Set();
   const sectionIds = new Set();
   for (const section of list(data.sections ?? [], data.items?.length ? 0 : 1)) {
     label(section.title);
@@ -152,9 +154,19 @@ export function validate(data) {
       sectionIds.add(section.id);
     }
     const refs = evidence({ kind: 'unknown', ...section });
-    if (['flow', 'architecture', 'state', 'model', 'sequence', 'timeline'].includes(section.type))
+    const isGraph = ['flow', 'architecture', 'state', 'model', 'sequence', 'timeline'].includes(section.type);
+    assert(isGraph || section.nodes === undefined, 'Only graphs can contain nodes');
+    if (isGraph) {
       graph(section, refs);
-    else if (section.type === 'table') {
+      if (section.id) graphIds.add(section.id);
+      for (const node of section.nodes) {
+        if (node.child === undefined) continue;
+        text(section.id);
+        text(node.child);
+        assert(!parents.has(node.child), 'A subgraph must have one parent');
+        parents.set(node.child, section.id);
+      }
+    } else if (section.type === 'table') {
       list(section.columns).forEach(label);
       for (const row of list(section.rows)) {
         assert(list(row).length === section.columns.length, 'Invalid table width');
@@ -168,6 +180,14 @@ export function validate(data) {
       for (const path of list(section.paths)) relative(path);
       evidence(section);
     } else assert.fail('Invalid section type');
+  }
+  for (const child of parents.keys()) {
+    assert(graphIds.has(child), 'Missing subgraph ' + child);
+    const seen = new Set();
+    for (let id = child; id; id = parents.get(id)) {
+      assert(!seen.has(id), 'Cyclic subgraph ' + id);
+      seen.add(id);
+    }
   }
   for (const [ref, lines] of Object.entries(data.snippets ?? {})) {
     evidence({ ref });

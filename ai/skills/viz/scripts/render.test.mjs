@@ -186,3 +186,19 @@ test('can import the renderer and capture API from standard input', async () => 
     .join(';');
   assert.equal(execFileSync(process.execPath, ['--input-type=module', '-'], { input, encoding: 'utf8' }), '');
 });
+
+test('subgraphs form a navigable tree of graph sections', () => {
+  const level = (id, child) => ({
+    id,
+    title: id,
+    type: 'architecture',
+    ref: 'src/app:1',
+    nodes: [{ id: 'step', label: 'Step', child }],
+  });
+  const check = (...sections) => validate({ ...report, sections });
+  check(level('api', 'login'), level('login', 'session'), level('session'));
+  assert.throws(() => check({ ...level('bad', 'bad'), type: 'tree', paths: ['src'] }), /Only graphs/);
+  assert.throws(() => check(level('api', 'missing')), /Missing subgraph/);
+  assert.throws(() => check(level('api', 'login'), level('login', 'api')), /Cyclic/);
+  assert.throws(() => check(level('api', 'login'), level('app', 'login'), level('login')), /one parent/);
+});

@@ -15,7 +15,7 @@ export async function render(data) {
       for (const ref of s.refs ?? [s.ref])
         if (!data.snippets?.[ref]) throw Error('Capture code before rendering: ' + ref);
     }
-  const [template, source, viewer, graph, audit, style, dagre, license] = await Promise.all(
+  const [template, source, viewer, graph, audit, base, canvas, tour, dagre, license] = await Promise.all(
     [
       'template.html',
       'source.js',
@@ -23,10 +23,13 @@ export async function render(data) {
       'graph.js',
       'audit.js',
       'style.css',
+      'canvas.css',
+      'tour.css',
       '../vendor/dagre.min.js',
       '../vendor/dagre.min.js.LEGAL.txt',
     ].map(asset),
   );
+  const style = [base, canvas, tour].join('\n');
   const bundle = [license, dagre.split('//# sourceMappingURL=')[0], source, graph, viewer, audit].join('\n');
   const script = template.match(/<script>([\s\S]*?)<\/script>/)[1].replace('@@script@@', () => bundle);
   const hash = createHash('sha256').update(script).digest('base64');
