@@ -1,0 +1,3 @@
+interface:
+  display_name: "Walk through changes"
+  short_description: "Summarize each changed file and plan a human review"
