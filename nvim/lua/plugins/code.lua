@@ -150,7 +150,10 @@ vim.g.rustaceanvim = {
         checkOnSave = false,
         cargo = { targetDir = true, features = { "db_test" }, allTargets = false },
         procMacro = { enable = true },
-        files = { excludeDirs = { "target", ".git", "node_modules", ".direnv", "vendor" } },
+        files = {
+          watcher = "client",
+          excludeDirs = { "target", ".git", "node_modules", ".direnv", "vendor" },
+        },
       },
     },
   },
