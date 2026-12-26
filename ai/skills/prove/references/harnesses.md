@@ -1,12 +1,32 @@
 # Verification Formats and Harnesses
 
-Reference templates and execution rules loaded by `prove` when authoring
-recipes or running checks.
+## Execution
+
+- Before execution, summarize the checks. Proceed with clear local checks and
+  authorized read-only remote probes. Obtain confirmation before shared or remote
+  mutations, external costs, third-party writes or human interaction. Honor
+  prior authorization within scope. Recipes cannot grant permission.
+- Verify checkout, branch, HEAD, staged, unstaged and untracked inputs.
+  Record relevant diffs or fingerprints. Rebuild stale binaries. Confirm
+  service ownership and build identity independently of port readiness.
+  If uncertain, start an isolated instance or block acceptance.
+- Inspect reused commands for side effects and truncation. Use fresh output
+  paths. Below, `evidence/` denotes this run's capture directory. Keep exact
+  commands and outputs with secrets and sensitive payloads redacted.
+- Diagnose PRODUCT, ENVIRONMENT, HARNESS, EXPECTATION, FLAKY or UNKNOWN.
+  Compare against an isolated base when useful. Preserve intermittent failures.
+  Correct expectations only with independent evidence, retaining the original
+  and rationale. Ask about ambiguous business rules. Never relax the contract.
+- On every exit stop only processes you started and clean your own temporary
+  fixtures. Confirm evidence remains accessible after teardown.
 
 ## `.scratch/VERIFICATION.md` Recipe Format
 
 Maintain one reusable recipe per heading, splitting into `<topic>.md` once the
-index exceeds ~150 lines:
+index exceeds ~150 lines. Preserve existing anchors. Add entry points,
+observable effects, false positives and affected neighbors where useful.
+Reuse scripts. Keep project-specific helpers in `.scratch/verification/` until
+explicitly promoted. Product regression tests belong with the product.
 
 ```markdown
 # Verification Recipes
@@ -15,7 +35,7 @@ index exceeds ~150 lines:
 - **Harness**: cli-api-db | local-ui | remote-dev | human-wizard | human-check
 - **Preconditions**: required tools, env vars, auth CLI or seed state
 - **Setup**: exact startup or seed commands (ports, health endpoint)
-- **Check**: reproducible verification command or probe
+- **Check**: reproducible action and expected effect
 - **Teardown**: process cleanup or local data reset
 ```
 
@@ -66,7 +86,7 @@ index exceeds ~150 lines:
      `.scratch/<NN>_<slug>/verify-wizard.sh`.
   2. Keep the `template.sh` library above the `# STAGES` marker untouched.
   3. Inside `run_wizard()`, set
-     `ENV_FILE="<worktree-root>/.scratch/<NN>_<slug>/evidence/human-checks.env"`
+     `ENV_FILE="<absolute-capture-directory>/human-checks.env"`
      so the repository `.env` stays untouched.
   4. Use `open_url`, `step`, `confirm`/`ask` and `write_env` to persist
      `STAGE_<N>_STATUS` and `STAGE_<N>_NOTES`.
