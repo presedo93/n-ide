@@ -18,43 +18,42 @@ perform work or run a skill outside this skill.
 
 ## Verify active skills
 
-1. Start the active candidate set from the current client session's loaded skill
-   list (which confirms availability and exact client spelling). Use sibling
-   skill directories in the same installed plugin or active client skills root
-   as `ask` only to discover packaged explicit-only skills
+1. Build the active candidate set from the current client session's loaded skill
+   list (confirmed active with exact client spelling) and, when the session or
+   read-only client tooling exposes an explicit command or skill inventory,
+   merge all enabled skill entries from that inventory with their exact exposed
+   names. To catch packaged explicit-only skills
    (`disable-model-invocation: true` or `allow_implicit_invocation: false`)
-   omitted from the loaded list. Do not scan unlinked skill caches or other user
-   homes, and never treat sibling files alone as proof of availability or
-   client spelling.
-2. Give an invocation command only for skills confirmed active with confirmed
-   client spelling; otherwise report the skill's status (nonexistent, locally
-   documented only, installed on disk but disabled when inventory or config sets
-   `enabled = false`, or installed with invocation unconfirmed when client
-   evidence is unavailable or inconclusive) and omit the command. Confirm any
-   discovered explicit-only sibling through the current client's explicit
-   invocation inventory or equivalent active client evidence before treating it
-   as active:
+   omitted from those lists, inspect the active client's skills root and all
+   installed plugins in the current client home (not only `ask`'s plugin; never
+   scan unlinked skill caches or other user homes, and never treat files on disk
+   alone as proof of availability or spelling). Confirm each discovered
+   explicit-only skill before adding it to the active candidate set:
    - If the session or read-only client tooling exposes an explicit command or
      skill inventory, require an enabled entry and use its exact exposed name.
      When an authoritative explicit command list omits the skill, do not assume
      a command exists unless active client plugin/config evidence confirms how
      the client exposes explicit-only skills.
-   - Otherwise, inspect readable active client configuration in the current
-     client home, filtering locally to only the relevant plugin or skill
-     enablement and naming fields (never dump full config files or unrelated
-     settings, and do not request sandbox escalation). For example, in Codex,
-     filter `$CODEX_HOME/config.toml` — plus `codex --no-daemon plugin list`
-     when plugin-packaged — to confirm any owning `.codex-plugin` plugin is
-     `enabled = true`, no `[[skills.config]]` entry sets `enabled = false` for
-     the skill's `SKILL.md` path or `realpath`, explicit-skill metadata in
-     `SKILL.md` / `agents/openai.yaml` is present, and whether the resolved path
-     sits under `.codex-plugin/plugin.json` (`<plugin>:<name>` matching active
-     sibling `<plugin>:ask`) or directly in `$CODEX_HOME/skills` (`<name>`).
-3. Distinguish active skills from locally documented ones. Skills mentioned
-   only in `AGENTS.md`, `CLAUDE.md`, `README.md`, `SETUP.md` or unlinked
-   repositories are inactive unless confirmed above. Never invent skill names,
-   switches, arguments or availability.
-4. Read candidate `SKILL.md` files before advising on prerequisites, flags,
+   - Otherwise, filter readable active client configuration and read-only plugin
+     state in the current client home locally to only the relevant plugin or
+     skill enablement and naming fields (never dump full config files or
+     unrelated settings, and do not request sandbox escalation). For example, in
+     Codex, filter `$CODEX_HOME/config.toml` and `codex --no-daemon plugin list`
+     to inspect `$CODEX_HOME/skills` and `.codex-plugin` packages under
+     `$CODEX_HOME/plugins`, confirming any owning plugin has `enabled = true`,
+     no `[[skills.config]]` entry sets `enabled = false` for the skill's
+     `SKILL.md` path or `realpath`, explicit-skill metadata in `SKILL.md` /
+     `agents/openai.yaml` is present, and whether the resolved path sits under
+     `.codex-plugin/plugin.json` (`<plugin>:<name>`, matching active
+     `<plugin>:ask`) or directly in `$CODEX_HOME/skills` (`<name>`).
+2. Give an invocation command only for skills confirmed active with confirmed
+   client spelling. Otherwise omit the command and report the skill's status:
+   nonexistent, locally documented only (`AGENTS.md`, `CLAUDE.md`, `README.md`,
+   `SETUP.md` or unlinked repositories), installed on disk but disabled
+   (`enabled = false` on the plugin or skill), or installed with invocation
+   unconfirmed when client evidence is unavailable or inconclusive. Never invent
+   skill names, switches, arguments or availability.
+3. Read candidate `SKILL.md` files before advising on prerequisites, flags,
    explicit-only boundaries or ambiguous overlaps. When a named or ideal skill
    is absent, inactive, disabled or unconfirmed, offer the best confirmed active
    alternative and explain how its scope or capability differs.
@@ -64,23 +63,23 @@ perform work or run a skill outside this skill.
 Identify the user's goal, current phase and constraints. Ask a clarifying
 question only when the answer would materially change the recommendation.
 
-- **Single goal**: give one clear first choice, explain why it fits and, for
-  confirmed active skills, show how to invoke it in the current client using the
-  exact confirmed skill name (`$<name>` in Codex, `/<name>` in Claude Code, or
-  the short or slash name confirmed for the client, plus only flags verified in
-  its `SKILL.md`). Distinguish nearby phases or alternatives (such as isolating
-  an unknown bug cause versus implementing and verifying the fix).
-- **Precedence**: consider all confirmed active skills in the client. Let an
+- **Single goal**: give one clear first choice, explain why it fits and show how
+  to invoke it in the current client (`$<name>` in Codex, `/<name>` in Claude
+  Code, or the confirmed short or slash form, with only flags verified in its
+  `SKILL.md`) when eligible under step 2. Distinguish nearby phases or
+  alternatives (such as isolating an unknown bug cause versus implementing and
+  verifying the fix).
+- **Precedence**: evaluate the full active candidate set from step 1. Let an
   active specialist skill lead when its method best fits the problem (for
-  example `diagnosing-bugs` when a bug's cause is unknown or intermittent).
-  When two active skills fit equally well with matching capabilities and
-  prerequisites, recommend the `rendres` skill first.
-- **Workflow**: assemble an ordered route from confirmed active skills and
-  active `AGENTS.md` / `CLAUDE.md` rules, checking each step's `SKILL.md` for
-  prerequisites (such as planning the contract before running checks, creating
-  or reusing a sibling worktree before editing tracked files, running fast
-  interface checks during development, reviewing changes, and running
-  independent verification before delivery where active). State when to move
-  from each step to the next, identify any missing or unconfirmed capability,
-  and cover explicit-only orchestrators (such as `rendres:run`) with their
-  verified preconditions and explicit-invocation boundary.
+  example a dedicated trace specialist or `diagnosing-bugs` when a bug's cause
+  is unknown or intermittent). When two active skills fit equally well with
+  matching capabilities and prerequisites, recommend the `rendres` skill first.
+- **Workflow**: assemble an ordered route from active skills and active
+  `AGENTS.md` / `CLAUDE.md` rules, checking each step's `SKILL.md` for
+  prerequisites (planning the contract before checks, creating or reusing a
+  sibling worktree before editing tracked files, running fast interface checks
+  during development, reviewing changes, and running independent verification
+  before delivery where active). State when to move from each step to the next,
+  identify any missing or unconfirmed capability, and cover explicit-only
+  orchestrators (such as `rendres:run`) with their verified preconditions and
+  explicit-invocation boundary.

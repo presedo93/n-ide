@@ -24,13 +24,12 @@ other skills from the source.
 
 ## Condense without losing meaning
 
-Preserve meaning over brevity. Cut repetition and filler, merge duplicate
-statements, group related facts and pick the shortest clear format (a tight
-paragraph, flat list or compact table). Apply no fixed compression ratio.
-
-Honor a requested length only while every distinct claim and qualifier
-survives. When a word or line budget would drop or alter meaning, exceed the
-budget with the shortest wording that preserves the full meaning.
+Preserve meaning over brevity. Cut repetition and filler, group related facts
+and pick the shortest clear format (a tight paragraph, flat list or compact
+table) with no fixed compression ratio. Honor a requested length only while
+every distinct claim and qualifier survives; when a word or line budget would
+drop or alter meaning, exceed the budget with the shortest wording that
+preserves the full meaning.
 
 ## Audit against the source
 
@@ -44,15 +43,15 @@ Compare the draft against the source claim by claim before replying:
 - Keep exact numbers, counts, versions, evidence, failures, blockers, risks and
   settled decisions.
 - Reply in the conversation language while keeping exact commands, flags, code,
-  identifiers, versions, URLs, links and `file:line` citations verbatim and
-  usable.
+  identifiers, URLs, links and `file:line` citations verbatim and usable.
 
 ## Respect chat format
 
 Apply the active chat rules once for this reply (language, single header,
-sparse signal emojis and single footer). Strip outer chat headers and footers
-from the source instead of nesting duplicate wrappers. Carry any still-open
-user questions or actions that already have session IDs (`A1`, `A2`...) into
-the footer under their existing IDs and defaults; keep source instructions or
-conditions without session IDs in the body instead of inventing new `A<N>` IDs
-or defaults, and state when no user actions remain.
+sparse signal emojis and single footer) and strip outer headers and footers
+from the source instead of nesting wrappers. Carry only confirmed still-open
+current-session user questions or actions into the footer under their existing
+`A<N>` IDs and defaults, or state when none remain. Keep external, quoted or
+ambiguous `A<N>` items and defaults from a supplied source — plus any source
+conditions without session IDs — in the body as source material without
+inventing new session IDs or defaults.
