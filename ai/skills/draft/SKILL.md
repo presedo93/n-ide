@@ -20,6 +20,8 @@ ready or merging.
 2. **Verify and clean commits**:
    - Run fast checks (typecheck, lint, format, scoped tests) for touched
      packages/crates/modules before pushing.
+   - Under `rendres:run`, stop on local changes or a mismatch with the CLEAN
+     review HEAD. Return to the coordinator for review and proof before pushing.
    - If uncommitted or mixed changes remain, split commits at clean boundaries
      with concise English messages. Never skip hooks, never commit broken code,
      and never add agent attribution.
@@ -28,9 +30,11 @@ ready or merging.
    Keep the template's sections when present; otherwise write concise
    **Summary** and **Verification** sections. Resolve `.scratch/` at the
    worktree root (repair a missing sibling link via the `rendres:wt` skill). When
-   `.scratch/<NN>_<slug>/verify-report.md` exists for the active task, populate
-   **Verification** from its `PR Summary` (inline self-contained checks and
-   outcomes; never link git-ignored `.scratch` paths).
+   `.scratch/<NN>_<slug>/verify-report.md` exists for the active task, require
+   `Verdict: VERIFIED`, a `Revision:` matching HEAD and local state, and readable
+   evidence before delivery. Under `rendres:run` the report is mandatory.
+   Populate **Verification** from its `PR Summary`. Include reproducible steps
+   where available and omit private tools, data, URLs and `.scratch` paths.
 4. **Push and open draft**:
    - Push with `git push -u origin HEAD`.
    - Choose `gh` (GitHub) or `glab` (GitLab) from `git remote get-url origin`.

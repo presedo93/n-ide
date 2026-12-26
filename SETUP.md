@@ -346,9 +346,14 @@ agy plugin install "$PWD/ai"
 ```
 
 Restart the client and check `codex plugin list`, `claude plugin list` or
-`agy plugin list`. Confirm all ten [skills](README.md#available-skills).
+`agy plugin list`. Confirm all listed [skills](README.md#available-skills).
 Try `$rendres:explore` in Codex or `/rendres:explore` in Claude Code.
 Use the short name if the client omits the prefix.
+
+Optionally run `$rendres:setup` in a project to discover its conventions,
+interfaces and test environments. Repeat with a topic such as
+`$rendres:setup verification` to refresh local knowledge. Setup is explicit
+and never required for planning, checking or proving a change.
 
 After verifying each install, retire standalone links targeting the matching
 `ai/skills/<name>` in the Primary Worktree, including the former names
