@@ -8,41 +8,37 @@ description: >-
 
 # Draft PR / MR
 
-Prepare reviewable commits and open a draft PR/MR in English without marking it
-ready or merging.
+Prepare reviewable commits and open an English draft PR/MR. Never mark ready or merge.
 
 ## Workflow
 
-1. **Inspect branch state**: Run `git status`, `git branch --show-current`,
-   `git log <base>..HEAD --oneline`, and `git diff <base>...HEAD --stat`. Never
-   push to `main`/`master`; create a descriptive feature branch first if on the
-   default branch.
-2. **Verify and clean commits**:
-   - Run fast checks (typecheck, lint, format, scoped tests) for touched
-     packages/crates/modules before pushing.
-   - Under `rendres:run`, stop on local changes or a mismatch with the CLEAN
-     review HEAD. Return to the coordinator for review and proof before pushing.
-   - If uncommitted or mixed changes remain, split commits at clean boundaries
-     with concise English messages. Never skip hooks, never commit broken code,
-     and never add agent attribution.
-   - For behavioral changes and every `rendres:run` delivery, require independent
-     CLEAN review and VERIFIED proof on the same clean HEAD. Outside the
-     coordinator, obtain missing or stale results with `rendres:review` then
-     `rendres:prove`. Stop if either gate fails. Inspect trivial edits directly.
-3. **Match repo template**: Check `.github/PULL_REQUEST_TEMPLATE*`,
-   `.github/pull_request_template.md`, or `.gitlab/merge_request_templates/*`.
-   Keep the template's sections when present; otherwise write concise
-   **Summary** and **Verification** sections. Resolve `.scratch/` at the
-   worktree root (repair a missing sibling link via the `rendres:wt` skill). When
-   `.scratch/<NN>_<slug>/verify-report.md` exists for the active task, require
-   `Verdict: VERIFIED`, a `Revision:` matching HEAD and local state, and readable
-   evidence before delivery.
-   Populate **Verification** from its `PR Summary`. Include reproducible steps
-   where available and omit private tools, data, URLs and `.scratch` paths.
-4. **Push and open draft**:
-   - Confirm the reviewed target is unchanged. Push with `git push -u origin HEAD`.
-   - Choose `gh` (GitHub) or `glab` (GitLab) from `git remote get-url origin`.
-   - Open as a draft: `gh pr create --draft --title "..." --body "..."` or
+1. **Inspect** with `git status`, `git branch --show-current`,
+   `git log <base>..HEAD --oneline` and `git diff <base>...HEAD --stat`.
+   Never push to `main`/`master`. On the default branch, first create a
+   descriptive feature branch.
+2. **Verify before pushing**
+   - Run fast checks (typecheck, lint, format, scoped tests) for affected
+     packages/crates/modules.
+   - Under `rendres:run`, stop on local changes or divergence from CLEAN
+     review HEAD. Return to the coordinator for review and proof.
+   - Split mixed or uncommitted changes into focused commits with concise
+     English messages. Never skip hooks, commit broken code or add agent attribution.
+   - Behavior changes and every `rendres:run` delivery require independent
+     CLEAN review and VERIFIED proof on the same clean HEAD. Outside the coordinator,
+     obtain missing or stale results via `rendres:review` then `rendres:prove`.
+     Stop on either failure. Inspect trivial edits directly.
+3. **Follow the template** in `.github/PULL_REQUEST_TEMPLATE*`,
+   `.github/pull_request_template.md` or `.gitlab/merge_request_templates/*`.
+   Retain its sections or, without one, write concise **Summary** and
+   **Verification** sections. Resolve worktree-root `.scratch/` (repair missing
+   sibling link via `rendres:wt`). If the active task has
+   `.scratch/<NN>_<slug>/verify-report.md`, require `Verdict: VERIFIED`,
+   `Revision:` matching HEAD and local state, and readable evidence before
+   delivery. Use its `PR Summary` for **Verification**. Include available
+   reproduction steps. Omit private tools, data, URLs and `.scratch` paths.
+4. **Push and open draft**
+   - Reconfirm unchanged review target. Run `git push -u origin HEAD`.
+   - Select `gh` (GitHub) or `glab` (GitLab) via `git remote get-url origin`.
+   - Run `gh pr create --draft --title "..." --body "..."` or
      `glab mr create --draft --title "..." --description "..."`.
-5. **Hand off**: Return the draft PR/MR URL and a one-line verification summary.
-   Never mark ready for review or merge automatically.
+5. **Return** the draft URL and one-line verification summary.
