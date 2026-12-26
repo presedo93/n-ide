@@ -10,25 +10,21 @@ description: >-
 
 # Code Explorer
 
-Map code accurately without modifying repository files.
+Map code accurately. Leave repository files unchanged.
 
 ## Workflow
 
-1. **Read existing context first**: Check `AGENTS.md`, `docs/`,
-   and `.scratch/` before scanning source files.
-2. **Locate boundaries**: Inspect manifests (`Cargo.toml`, `package.json`,
-   `go.mod`, `pyproject.toml`), top-level layout (`fd -d 3`), and entry points
-   before diving into implementation files.
-3. **Navigate semantically**: Prefer LSP (definitions, references, call
-   hierarchy) and `sem` (`sem find` with `--callers`/`--refs`, `sem graph`,
-   `sem impact`) when available. Fall back to `rg` for text search and
-   `git log -S` / `git blame` to verify current conventions over legacy code.
-4. **Parallelize breadth**: For cross-cutting flows or 3+ independent
-   subsystems, launch read-only subagents in parallel (up to 20) with disjoint
-   scopes. Keep narrow single-module lookups inline.
-5. **Report verified facts**:
-   - Summarize components and responsibilities concisely.
-   - Include a short trace or ASCII diagram for non-trivial flows.
-     Put diagrams in fenced `text` blocks to preserve alignment in terminals.
-   - Cite exact `path/to/file:line` for every structural or behavioral claim.
-   - Flag unknowns or dynamic indirection instead of guessing.
+1. Read `AGENTS.md`, `docs/` and `.scratch/` before scanning source.
+2. Inspect manifests (`Cargo.toml`, `package.json`, `go.mod`, `pyproject.toml`),
+   layout (`fd -d 3`) and entry points before implementation details.
+3. Prefer LSP (definitions, references, call hierarchy) and `sem` (`sem find`
+   with `--callers`/`--refs`, `sem graph`, `sem impact`). Fall back to `rg`
+   for search and `git log -S` / `git blame` to distinguish current conventions
+   from legacy code.
+4. For cross-cutting flows or 3+ independent subsystems, launch up to 20
+   parallel read-only subagents with disjoint scopes. Handle narrow
+   single-module lookups inline.
+5. Briefly summarize components and responsibilities. For non-trivial flows,
+   include a short trace or ASCII diagram. Fence diagrams as `text` for terminal
+   alignment. Cite exact `path/to/file:line` for every structural or behavioral
+   claim. Flag unknowns and dynamic indirection without guessing.

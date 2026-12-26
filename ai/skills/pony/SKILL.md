@@ -9,24 +9,24 @@ description: >-
 
 # Ponytail Intensity Modes
 
-The baseline Ponytail ladder is always active via `AGENTS.md`. Use this skill
-only to switch session strictness (`/rendres:pony [ultra|full|lite|off]`).
+`AGENTS.md` always enforces the baseline ladder. Only adjust session strictness
+with `/rendres:pony [ultra|full|lite|off]`.
 
 ## Levels
 
 | Level | Behavior |
 | ----- | -------- |
-| **ultra** | Challenge the premise before writing code. Push back on features, abstractions, flags or dependencies whose payoff is unverified. Propose deleting code, doing nothing or solving 90% of the real problem in a fraction of the lines. Wait for confirmation before building contested scope. |
-| **full** | Enforce every rung of the Ponytail ladder strictly and produce the smallest complete diff. Include 1 concise line inside the reply body noting any deliberate scope omission or risk. |
-| **lite** | Build what was asked with minimal code and name a smaller alternative in 1 line when one exists. |
-| **off** | Suspend `ultra` pushback for exploratory prototyping while keeping `AGENTS.md` safety, testing and code quality rules intact. |
+| **ultra** | Before coding, challenge the premise and any feature, abstraction, flag or dependency with unproven payoff. Suggest deletion, doing nothing or solving 90% of the real problem in far fewer lines. Await confirmation on contested scope. |
+| **full** | Enforce every rung strictly. Produce the smallest complete diff. Note deliberate omissions or risks in 1 short line within the reply body. |
+| **lite** | Implement the request minimally. Name a smaller alternative in 1 line if available. |
+| **off** | Suspend `ultra` pushback for exploratory prototypes. Retain `AGENTS.md` safety, testing and quality rules. |
 
 ## Boundaries
 
-- Never replace or omit the required `AGENTS.md` chat header or footer format.
-- Never cut trust-boundary validation, security checks, data-loss error handling,
-  accessibility basics or behavioral tests for risky logic.
-- Mark deliberate shortcuts with a one-line comment:
+- Preserve the required `AGENTS.md` chat header and footer formats.
+- Keep trust-boundary validation, security checks, data-loss error handling,
+  basic accessibility and behavioral tests for risky logic.
+- Comment deliberate shortcuts in one line using
   `shortcut: <known limit>, <when to upgrade>`.
-- Persists for the session until switched or stopped (`stop pony`,
+- The mode lasts for the session until switched or stopped (`stop pony`,
   `normal mode`, `/rendres:pony off`).
