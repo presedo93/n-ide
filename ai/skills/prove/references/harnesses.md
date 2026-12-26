@@ -22,7 +22,7 @@
 
 ## `.scratch/VERIFICATION.md` Recipe Format
 
-Maintain one reusable recipe per heading, splitting into `<topic>.md` once the
+Maintain one reusable recipe per heading, splitting into `docs/<topic>.md` once the
 index exceeds ~150 lines. Preserve existing anchors. Add entry points,
 observable effects, false positives and affected neighbors where useful.
 Reuse scripts. Keep project-specific helpers in `.scratch/verification/` until
@@ -83,13 +83,13 @@ explicitly promoted. Product regression tests belong with the product.
 - **`human-wizard`** (2+ manual stages, SSO/2FA logins, multi-URL walkthroughs
   or captured values):
   1. Call the `wizard` skill to generate
-     `.scratch/<NN>_<slug>/verify-wizard.sh`.
+     `verify-wizard.sh` inside the fresh capture directory.
   2. Keep the `template.sh` library above the `# STAGES` marker untouched.
   3. Inside `run_wizard()`, set
      `ENV_FILE="<absolute-capture-directory>/human-checks.env"`
      so the repository `.env` stays untouched.
   4. Use `open_url`, `step`, `confirm`/`ask` and `write_env` to persist
      `STAGE_<N>_STATUS` and `STAGE_<N>_NOTES`.
-  5. Delete `verify-wizard.sh` during teardown unless the user asks to keep it.
+  5. Remove only this run’s wizard during teardown unless asked to keep it.
 - **`human-check`** (1 simple visual or subjective check): ask 1 direct question
   in chat and save the user's answer to `evidence/human-checks.md`.

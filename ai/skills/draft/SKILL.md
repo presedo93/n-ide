@@ -25,6 +25,10 @@ ready or merging.
    - If uncommitted or mixed changes remain, split commits at clean boundaries
      with concise English messages. Never skip hooks, never commit broken code,
      and never add agent attribution.
+   - For behavioral changes and every `rendres:run` delivery, require independent
+     CLEAN review and VERIFIED proof on the same clean HEAD. Outside the
+     coordinator, obtain missing or stale results with `rendres:review` then
+     `rendres:prove`. Stop if either gate fails. Inspect trivial edits directly.
 3. **Match repo template**: Check `.github/PULL_REQUEST_TEMPLATE*`,
    `.github/pull_request_template.md`, or `.gitlab/merge_request_templates/*`.
    Keep the template's sections when present; otherwise write concise
@@ -32,11 +36,11 @@ ready or merging.
    worktree root (repair a missing sibling link via the `rendres:wt` skill). When
    `.scratch/<NN>_<slug>/verify-report.md` exists for the active task, require
    `Verdict: VERIFIED`, a `Revision:` matching HEAD and local state, and readable
-   evidence before delivery. Under `rendres:run` the report is mandatory.
+   evidence before delivery.
    Populate **Verification** from its `PR Summary`. Include reproducible steps
    where available and omit private tools, data, URLs and `.scratch` paths.
 4. **Push and open draft**:
-   - Push with `git push -u origin HEAD`.
+   - Confirm the reviewed target is unchanged. Push with `git push -u origin HEAD`.
    - Choose `gh` (GitHub) or `glab` (GitLab) from `git remote get-url origin`.
    - Open as a draft: `gh pr create --draft --title "..." --body "..."` or
      `glab mr create --draft --title "..." --description "..."`.

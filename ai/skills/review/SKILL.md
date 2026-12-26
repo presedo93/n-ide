@@ -78,6 +78,7 @@ details required by the assigned lens.
 ### 4. Report format
 
 1. **Header**:
+   - `Revision:` reviewed HEAD and local changes.
    - `Verdict:` `BLOCKED` (any score 5), `NEEDS ATTENTION` (any score 4, `NEEDS_ATTENTION` under `rendres:run`), or
      `CLEAN` (all scores <= 3), with counts per score.
    - `Axes:` `Spec: <Pass|Fail|N/A>` | `Standards: <Pass|Fail>`.

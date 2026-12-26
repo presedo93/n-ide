@@ -33,8 +33,8 @@ by marking `verify-report.md` BLOCKED pending completion.
 1. Send a fresh isolated verifier only the original request and constraints,
    acceptance criteria, current plan, relevant recipes, [harnesses](./references/harnesses.md),
    target checkout and new evidence directory. Omit implementation discussion,
-   self-check results and earlier verdicts. A fresh blind `run` pane can serve as verifier. If isolation is unavailable,
-   disclose it and report BLOCKED for independent acceptance.
+   self-check results and earlier verdicts. A fresh blind `run` pane can serve
+   as verifier. If isolation is unavailable, disclose it and report BLOCKED.
 2. Have the verifier challenge the plan against the request. Reuse drivers,
    derive expectations independently and try to break a plausible wrong
    implementation. Exercise positive and negative cases, then explore affected
@@ -64,6 +64,6 @@ Keep these fields readable by `run` and `draft`.
   reproducible project command when available. Exclude private details and local links.
 
 Promote proven reusable behaviors and correct stale recipes in
-`.scratch/VERIFICATION.md`. Keep task history in the report. Tell the user
+`.scratch/VERIFICATION.md`, creating it as needed. Keep task history in the report. Tell the user
 what changed, what proved it, gaps and significant new knowledge. Link evidence.
 Use `rendres:viz` for useful local visual comparisons or complex results.
