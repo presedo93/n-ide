@@ -9,7 +9,7 @@ description: >-
 
 # Scratch Context
 
-Maintain concise, verified local knowledge without cluttering the repo root or
+Maintain concise local knowledge without cluttering the repo root or
 committing scratch notes.
 
 ## Location
@@ -17,6 +17,8 @@ committing scratch notes.
 - Write to `.scratch/` at the current worktree root (if missing in a sibling
   worktree, link it via the `rendres:wt` skill). Never place scratch notes in the
   repo root and never stage `.scratch`.
+- Keep personal findings in `.scratch/docs/` and reusable project helpers in
+  `.scratch/verification/`. Promote helpers only on explicit request.
 
 ## Structure
 
@@ -25,9 +27,10 @@ committing scratch notes.
 - `GLOSSARY.md`: domain terms, acronyms and internal service or entity names
   (kept in `.scratch/GLOSSARY.md`; never create a tracked root `GLOSSARY.md`
   unless explicitly asked).
-- `VERIFICATION.md`: reusable repository verification recipes (harnesses, setup,
-  smoke commands and teardown) indexed by `recipe-id` for `prove`.
-- `<topic>.md`: split subsystem or feature deep-dives into topic files once
+- `VERIFICATION.md`: environment constraints, integration access steps
+  and proven behavior recipes indexed by stable `recipe-id` for `prove`.
+  Keep untested user reports separate from proven recipes.
+- `docs/<topic>.md`: split subsystem or feature deep-dives into topic files once
   `CONTEXT.md` or `VERIFICATION.md` exceeds ~150 lines, keeping the top-level
   file as the index linking each topic.
 - `<NN>_<slug>/`: follow the Scratch Tasks rule in the global agent instructions.
@@ -36,7 +39,8 @@ committing scratch notes.
 ## Authoring Rules
 
 - Write in concise, direct English.
-- Record only facts verified directly from code or command output, citing
-  `path/to/file:line` (and short commit SHA when history matters).
+- Cite verified facts with `path/to/file:line` (and short SHA when history
+  matters). Label user reports as unverified in local notes. Omit secrets,
+  credentials and sensitive payloads.
 - Fix or remove stale entries immediately whenever code disagrees with existing
   notes.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Set up project knowledge"
+  short_description: "Discover a project and refresh local knowledge by topic"
+policy:
+  allow_implicit_invocation: false
