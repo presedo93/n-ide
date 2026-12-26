@@ -1,0 +1,3 @@
+interface:
+  display_name: "Check work in progress"
+  short_description: "Exercise the real interface while implementing a change"

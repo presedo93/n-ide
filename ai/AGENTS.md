@@ -55,6 +55,18 @@ explicit project and technical conventions.
 - Be transparent about commands run and their outcome. On failure, call it out
   first and briefly explain what you changed to fix it.
 
+## Behavioral verification
+
+- Scale effort to risk. Inspect trivial edits directly. For feature work and
+  fixes use `rendres:plan` for the contract, `rendres:check` during development
+  and independent `rendres:prove` before delivery, even outside `rendres:run`.
+  Respect plan-only requests. Suggest explicit `rendres:setup` for recurring
+  gaps in project knowledge without making it a prerequisite.
+- Use Matt's skills as needed: `research` for unknowns, `prototype` for uncertain
+  approaches, `codebase-design` for architecture, `tdd` for test-first work
+  and `diagnosing-bugs` for difficult failures. If a capability is unavailable,
+  use equivalent checks and disclose any gaps. Never claim missing evidence.
+
 ## Code
 
 - Write clean, minimal, readable code: favor small, well-composed functions
@@ -87,6 +99,11 @@ explicit project and technical conventions.
 - Read `docs/` and existing `.scratch/` context before exploring.
 - Keep scratch notes and context files out of the repo root, and record only
   verified facts with `file:line` citations in project docs.
+- Read shared and local docs. With `IDE_PRIVATE` set (even if inaccessible)
+  or uncertain privacy, keep personal findings and ADRs in `.scratch/docs/`.
+  Edit team docs only when requested or required for the deliverable.
+  Keep unverified user reports labeled and local. Keep auxiliary project
+  tools in `.scratch/` until explicitly promoted. Never store secrets.
 - **Scratch Store**: share the primary worktree's `.scratch` with sibling
   worktrees via `.scratch -> ../<default-branch>/.scratch`. Use
   `<git-root>/.scratch/` in standalone clones. Preserve conflicting entries and stop before

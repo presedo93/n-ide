@@ -37,6 +37,7 @@ Use the short name when a client omits the prefix.
 
 | Skill | Purpose |
 | --- | --- |
+| [rendres:setup](ai/skills/setup/SKILL.md) | Discover project conventions and interview the owner about gaps. |
 | [rendres:explore](ai/skills/explore/SKILL.md) | Trace code with ASCII diagrams and file and line references. |
 | [rendres:notes](ai/skills/notes/SKILL.md) | Maintain local project notes and task folders. |
 | [rendres:wt](ai/skills/wt/SKILL.md) | Manage sibling worktrees and shared scratch storage. |
@@ -44,10 +45,12 @@ Use the short name when a client omits the prefix.
 | [rendres:walk](ai/skills/walk/SKILL.md) | See what each changed file contributes and where to start reviewing. |
 | [rendres:review](ai/skills/review/SKILL.md) | Review changes from four perspectives. |
 | [rendres:challenge](ai/skills/challenge/SKILL.md) | Test ambitious improvements to existing code and rank them by evidence. |
-| [rendres:prove](ai/skills/prove/SKILL.md) | Plan checks and collect evidence from real runs. |
+| [rendres:plan](ai/skills/plan/SKILL.md) | Write the task spec and verification plan without executing checks. |
+| [rendres:check](ai/skills/check/SKILL.md) | Exercise the change during development. |
+| [rendres:prove](ai/skills/prove/SKILL.md) | Independently verify the result and preserve evidence. |
 | [rendres:draft](ai/skills/draft/SKILL.md) | Prepare commits and open a draft PR or MR. |
 | [rendres:run](ai/skills/run/SKILL.md) | Coordinate agents in Herdr panes with `$rendres:run`. |
-| [rendres:viz](ai/skills/viz/SKILL.md) | Invoke `$rendres:viz` to explore repositories, changes or workflow results in offline HTML. |
+| [rendres:viz](ai/skills/viz/SKILL.md) | Present repositories, changes or complex evidence in offline HTML. |
 
 See the [agent rules](ai/AGENTS.md) and [installation steps](SETUP.md#11-ai).
 Visualize builds a single offline HTML file with interactive graphs and guided tours for desktop and mobile. It supports local projects, GitHub and GitLab.

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Plan a change"
+  short_description: "Define scope, acceptance criteria and behavioral checks"

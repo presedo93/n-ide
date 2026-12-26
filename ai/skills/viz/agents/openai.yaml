@@ -1,5 +1,3 @@
 interface:
   display_name: "Explore repositories and changes"
   short_description: "Walk through architecture, PRs and MRs in offline HTML"
-policy:
-  allow_implicit_invocation: false
