@@ -94,7 +94,8 @@ explicit project and technical conventions.
 
 ## Skills and project docs
 
-- Activate matching installed skills instead of improvising workflows.
+- Activate matching installed skills instead of improvising workflows, including
+  `rendres:ask` when asked about skills, workflows or how to invoke them.
 - If a client exposes a Rendres skill without its prefix, use the short name.
 - Read `docs/` and existing `.scratch/` context before exploring.
 - Keep scratch notes and context files out of the repo root, and record only
