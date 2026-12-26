@@ -83,3 +83,22 @@ question only when the answer would materially change the recommendation.
   identify any missing or unconfirmed capability, and cover explicit-only
   orchestrators (such as `rendres:run`) with their verified preconditions and
   explicit-invocation boundary.
+
+## Verify output fidelity
+
+Before replying, check every command, workflow label and chat marker:
+
+- Keep command examples minimal: give one copyable command per recommended
+  skill or workflow step inside backticks or a fenced code block, and describe
+  optional targets or arguments in prose rather than repeating command variants
+  in tables.
+- Keep every `$<name>` or `/<name>` skill token character-for-character
+  identical to the confirmed active client spelling without normalization.
+  Never insert zero-width, soft-hyphen, non-breaking or other invisible
+  characters (`U+200B`, `U+200C`, `U+200D`, `U+2060`, `U+FEFF`, `U+00AD`) —
+  literal command text in chat stays advisory and does not trigger execution.
+  Refer to environment variables by plain name without a `$` prefix so `$`
+  marks only confirmed Codex skill commands.
+- Use plain text labels without emojis or decorative icons in workflow steps,
+  tables and diagrams, and respect active chat rules (limiting emojis to the
+  configured header and sparse leading signal markers on prose lines).
