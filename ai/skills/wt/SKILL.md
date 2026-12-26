@@ -9,68 +9,64 @@ description: >-
 
 # Worktrees (`worktrunk` / `wt`)
 
-Manage linked checkouts through `wt` under the **Repo Container** layout;
-reserve raw `git worktree` only for the flat-clone or sandbox fallback below.
+Use `wt` for linked checkouts. Reserve raw `git worktree` for flat-clone or
+sandbox fallback.
 
-The Repo Container holds the Primary Worktree (`<repo>/<default-branch>/`,
-named for the default branch on `origin`) and its siblings (`<repo>/<sanitized-branch>/`,
-with `/` replaced by `-`). The primary owns `.git/` and the shared Scratch Store.
+The **Repo Container** holds the Primary Worktree (`<repo>/<default-branch>/`,
+named for `origin`'s default branch) and siblings (`<repo>/<sanitized-branch>/`,
+replacing `/` with `-`). The primary owns `.git/` and the shared Scratch Store.
 
 ## Before Creating a Worktree
 
-Run `wt config show` in the target repository. Check that the loaded
-`worktree-path` is `{{ repo_path }}/../{{ branch | sanitize }}` and that
-`pre-switch` checks the primary directory and `pre-start` links `.scratch`.
-Check for project overrides. A missing user config can still exit zero.
+Run `wt config show` in the target repo. Verify loaded `worktree-path` equals
+`{{ repo_path }}/../{{ branch | sanitize }}`, `pre-switch` checks the primary
+directory and `pre-start` links `.scratch`. Check project overrides. Missing user config
+can still yield exit code zero.
 
-If the configuration is missing or differs, report the discrepancy and
-leave global settings unchanged. For this checkout only:
+If config is missing or differs, report it and leave global settings
+unchanged. In that case, follow these steps for this checkout only.
 
-1. Get the primary path with `wt step eval '{{ primary_worktree_path }}'`.
-   Check its basename against `wt step eval '{{ default_branch | sanitize }}'`.
-   For a mismatch, follow the flat-clone safeguard below.
-2. Resolve the target branch name first, including for PRs and MRs. Append
-   its sanitized name (`feat/login` becomes `feat-login`) to the primary
-   worktree's parent directory. Pass that absolute path as a single
-   `--path` argument to `wt switch`.
-3. Verify the sibling path with `git worktree list` and check that
-   `.scratch` resolves to the primary Scratch Store. Apply the Scratch Store
-   fallback below if needed.
+1. Compare the basename from `wt step eval '{{ primary_worktree_path }}'`
+   with `wt step eval '{{ default_branch | sanitize }}'`. On mismatch follow
+   the flat-clone safeguard.
+2. Resolve the target branch first, including PRs/MRs. Append its sanitized
+   name (`feat/login` becomes `feat-login`) to the primary's parent. Pass
+   that absolute path as one `--path` argument to `wt switch`.
+3. Verify sibling path via `git worktree list` and ensure `.scratch` resolves
+   to the primary Scratch Store. Use its fallback below if needed.
 
 ## Non-Interactive Agent Commands
 
-Agents run in subshells where directory-changing wrappers do not persist; pass
-`--no-cd` and address commands via `git -C <worktree>` / `wt -C <worktree>`:
+Directory changes do not persist across agent subshells. Use `--no-cd` and target checkouts
+via `git -C <worktree>` / `wt -C <worktree>`.
 
-- **New branch worktree**: `wt switch --no-cd -c <branch>` (add `--base <ref>`
-  when branching from a non-default integration branch).
-- **Existing branch or PR/MR**: `wt switch --no-cd <branch|pr:N|mr:N|URL>`.
-- **Inspect**: `wt list`.
-- **Clean up**: `wt remove --foreground -y <branch>` (add `--no-delete-branch`
-  when the branch must remain after removing the checkout).
-- **Flag boundary**: pass `<branch>` directly without a preceding `--` (`--` in
-  `wt switch` forwards arguments to `--execute`).
+- **New branch** — `wt switch --no-cd -c <branch>` (add `--base <ref>`
+  for a non-default integration base).
+- **Existing branch or PR/MR** — `wt switch --no-cd <branch|pr:N|mr:N|URL>`.
+- **Inspect** — `wt list`.
+- **Remove** — `wt remove --foreground -y <branch>` (add `--no-delete-branch`
+  to retain the branch).
+- Pass `<branch>` without preceding `--` (`--` in `wt switch` forwards
+  arguments to `--execute`).
 
 ## Before Editing
 
-1. Run `git worktree list` to find the primary checkout and any worktree already
-   assigned to the task. Reuse the task's worktree or create a sibling on a
-   feature branch.
-2. Verify that `git -C <worktree> branch --show-current` prints the task branch.
-   Use that worktree as the working directory for edits and checks.
+1. Locate primary and task worktrees via `git worktree list`. Reuse the
+   task's worktree or create a sibling on a feature branch.
+2. Verify `git -C <worktree> branch --show-current` prints the task branch.
+   Edit and check from that worktree.
 
 ## Fallbacks & Safeguards
 
-- **Scratch Store**: verify the primary `.scratch` is a real directory
-  before using it. Create it only if absent. In a sibling, reuse a symlink
-  resolving to that directory. If the destination is absent, create
+- **Scratch Store** — Before use, verify primary `.scratch` is a real
+  directory. Create only if absent. Reuse sibling symlinks resolving there.
+  Only for an absent destination, create
   `.scratch -> ../<primary-folder>/.scratch` without force and verify it.
-  Inspect symlinks even when broken. On any conflict, preserve the entry,
-  report its path and stop before using the store. A failed hook may leave
-  the worktree in place. Inspect it before retrying.
-- **Flat clone or sandbox boundary**: `wt`'s `pre-switch` hook aborts when the
-  primary worktree folder does not match `<default-branch>`, and agent
-  sandboxes rooted at one worktree may block writes to `../`. For ephemeral
-  subagent worktrees in those two cases only, use
-  `git worktree add /tmp/<repo>-wt/<slug> -b <branch> <base>` and remove/prune
-  them on completion.
+  Inspect even broken symlinks. Preserve conflicts, report their paths and
+  stop before using the store. A failed hook may leave a worktree.
+  Inspect before retrying.
+- **Flat clone or sandbox** — `wt`'s `pre-switch` aborts if the primary folder
+  differs from `<default-branch>`. Single-worktree sandboxes may block writes
+  to `../`. Only in these cases, for ephemeral subagent worktrees, use
+  `git worktree add /tmp/<repo>-wt/<slug> -b <branch> <base>`.
+  Remove and prune them on completion.

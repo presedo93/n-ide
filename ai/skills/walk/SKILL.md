@@ -8,70 +8,66 @@ description: >-
 
 # Walk through changes
 
-Produce a read-only guide in chat, in the conversation language. Only save
-Markdown on explicit request. Never switch branches, create worktrees, edit
-code, post comments, mark files reviewed or invoke a review automatically.
+Guide the reader in chat using the conversation language. Stay read-only.
+Save Markdown only on explicit request. Never switch branches, create
+worktrees, edit code, post comments, mark files reviewed or auto-run a review.
 
 ## Select one comparison
 
-Honor an explicit target. Accept a GitHub PR or GitLab MR URL, a number in
-the current repository, a branch, a Git comparison (`main..feature/auth` or
-`main...feature/auth`) or `local`. Preserve Git's two-dot and three-dot semantics.
+Honor explicit GitHub PR/GitLab MR URLs, current-repo numbers, branches,
+Git comparisons (`main..feature/auth` or `main...feature/auth`) or `local`.
+Preserve two-dot and three-dot semantics.
 
-With no target, use the first applicable scope:
+Otherwise use the first applicable scope.
 
-1. The open PR/MR for the current source branch and repository. Use its
-   published diff. Mention any additional local changes separately.
-2. Committed changes on the current branch since its merge base with the
-   intended base branch. Use the remote default branch when no other base
-   is evident. Name the comparison and flag an inferred base.
+1. Published diff of the open PR/MR for this source branch and repo.
+   Mention additional local changes separately.
+2. Current branch commits since the merge base with the intended base
+   (remote default if unclear). Name the comparison and flag inferred bases.
 3. Local changes against HEAD, including staged, unstaged and non-ignored
-   untracked files. Count the net change once per path.
+   untracked files. Count net changes once per path.
 
-If lookup fails, disclose it before using a clearly labeled local fallback.
-Never silently substitute another scope for an explicit target. Ask if
-multiple plausible targets remain. For an empty diff, say so and stop.
+Disclose lookup failures before a labeled local fallback. Never silently
+replace explicit targets. Ask if ambiguity remains. Report empty diffs and stop.
 
 ## Build one inventory
 
-- Prefer authenticated `gh` or `glab` reads for remote changes. Match the file
-  list, patches and context to the same diff version. Follow pagination and
-  check provider totals. Recover missing patches from the exact revisions
-  when available. Label incomplete coverage and unknown counts explicitly.
-- For Git, use rename-aware status and numstat for the same comparison.
-  Include untracked files separately for `local`. Count a rename once, show
-  both paths and use a dash for unavailable binary line counts.
-- Read each diff and trace relevant definitions, callers and tests as needed.
-  Describe the effect on behavior or maintenance in one line per file.
-  Distinguish observed changes from inferred intent.
+- Prefer authenticated `gh` or `glab` reads. Match remote files, patches
+  and context to one diff version. Paginate, check provider totals and
+  recover missing patches from exact revisions when available. Flag gaps
+  and unknown counts explicitly.
+- Use rename-aware Git status and numstat for one comparison. Include
+  untracked files separately for `local`. Count renames once with both paths.
+  Use a dash for unavailable binary line counts.
+- Read every diff. Trace definitions, callers and tests as needed. Give
+  one line per file on behavior or maintenance, separating observation
+  from inferred intent.
 - For large or complex changes, delegate independent file groups to read-only
   subagents when available and authorized. Reconcile dependencies, totals
-  and coverage centrally before choosing the order.
+  and coverage centrally before ordering.
 
 ## Present the walk
 
-Open with a linked PR/MR title or the local comparison, a one-sentence
-summary and a line like **12 files · +342 −89 · ~15–20 min review**.
-Estimate a range from complexity and meaningful volume, discounting mechanical
-changes. Localize the headings and labels below.
+Start with linked PR/MR title or local comparison, one-sentence summary and
+a line like **12 files · +342 −89 · ~15–20 min review**. Estimate the range
+from complexity and meaningful volume, discounting mechanical changes.
+Localize headings and labels.
 
-1. **Changed files** — Table with File, +/− and Contribution. Sort by full
-   repository-relative path, using the destination for renames.
-2. **Suggested review order** — Introduce the strategy in one or two sentences.
-   Then give numbered steps with file, priority and what to check at this point.
-   Choose the path that best explains this change, starting for example with a
-   failing scenario, a contract or an entry point. Group related files under a
-   shared step when useful. Keep each file and its priority visible.
-   Assign High for consequential behavior or risk, Medium for supporting
+1. **Changed files** — Tabulate File, +/− and Contribution. Sort by full
+   repo-relative path (rename destination).
+2. **Suggested review order** — Explain the strategy in one or two sentences.
+   Number steps with file, priority and what to check at each step. Choose the
+   clearest route, e.g. start with a failing scenario, contract or entry point.
+   Group related files when useful, keeping each file and priority visible.
+   Use High for consequential behavior or risk, Medium for supporting
    behavior and Low for straightforward mechanical changes. A low-risk
-   definition may still be the best place to start.
+   definition may still belong first.
 
-Close with **Pay special attention to** for concrete questions raised by the
-diff and **Safe to skim** for files with a reason to skim. Omit empty sections.
-Check generated files and lockfiles for meaningful changes before suggesting
-a skim.
+Close with **Pay special attention to** for concrete diff questions and
+**Safe to skim** with reasons for each file. Skip empty sections. Check generated
+files and lockfiles for meaningful changes before recommending skimming.
 
-Verify that both lists contain every changed file exactly once, including
-deletions, binaries and generated files. Link paths in both lists to the
-corresponding remote diff or navigable local file when supported. For deleted
-files use the diff or base revision. Prefer a plain path over a broken link.
+Verify each list covers every changed file once, including deletions, binaries
+and generated files. In both, link paths to corresponding remote diffs or
+navigable local files where supported. Link deletions to diffs or base revisions.
+Prefer plain paths over broken links.

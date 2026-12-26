@@ -1,33 +1,31 @@
 # Correctness and Tests Lens
 
-Review the diff and its connected callers like the engineer who gets paged when
-it fails. Every finding requires a concrete trigger case ("this input or state
-leads to this wrong result"); drop vague worries.
+Review the diff and callers as the on-call engineer. Require a concrete
+trigger ("this input or state leads to this wrong result").
+Drop vague concerns.
 
 ## What to check
 
-- `bug`: wrong result, crash, off-by-one, empty/zero/null/last-item edge case,
-  timezone/rounding mismatch, swallowed error, wrong write ordering, missing
-  rollback on partial failure, or callers broken by a signature/behavior change
-  (grep callers via LSP or `rg`).
-- `concurrency`: check-then-write races, shared mutable state across threads or
-  processes, deadlocks, missing timeouts/cancellation, unclosed handles or
+- `bug` — wrong result, crash, off-by-one, empty/zero/null/last-item errors,
+  timezone/rounding mismatch, swallowed error, misordered writes, missing
+  rollback after partial failure or signature/behavior changes breaking
+  callers (check via LSP or `rg`).
+- `concurrency` — check-then-write races, mutable state shared across threads
+  or processes, deadlocks, missing timeouts/cancellation, leaked handles or
   unbounded memory growth.
-- `perf`: query-per-item (N+1), O(n^2) on realistic input sizes, repeated
-  expensive work inside hot loops, or blocking I/O on async event loops. Judge
-  against the repository's expected load.
-- `test-gap`: new or changed risky logic (branching, parsing, state machines,
-  money, persistence, bug fixes) lacking a focused behavioral test that fails
-  when the logic breaks. Prefer one sharp behavioral test over coverage padding.
+- `perf` — at expected repo load, query per item (N+1), O(n^2) on realistic
+  inputs, repeated costly work in hot loops or blocking I/O on async event loops.
+- `test-gap` — new or changed risky logic (branches, parsing, state machines,
+  money, persistence, bug fixes) without a focused behavioral test that fails
+  on regression. Prefer one such test over coverage padding.
 
 ## Scoring guide (1-5)
 
-- **5**: Confirmed bug, crash, data loss/corruption or broken caller under
-  normal usage.
-- **4**: High-probability edge-case failure, race/resource leak under load, or
-  risky changed logic with no behavioral test.
-- **3**: Error-handling gap on secondary path or bounded performance waste.
-- **2**: Non-critical edge-case test or minor micro-optimization.
-- **1**: Informational note only.
+- **5** — Confirmed bug, crash, data loss/corruption or broken caller in normal use.
+- **4** — Likely edge failure, race/leak under load or risky changed logic
+  without behavioral tests.
+- **3** — Secondary error-handling gap or bounded performance waste.
+- **2** — Non-critical edge test or minor micro-optimization.
+- **1** — Informational only.
 
 Tag findings `bug`, `concurrency`, `perf` or `test-gap` and give a failing scenario.
