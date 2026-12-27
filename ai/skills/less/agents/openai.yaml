@@ -1,0 +1,5 @@
+interface:
+  display_name: "Condense reply"
+  short_description: "Shorten an agent reply without losing information"
+policy:
+  allow_implicit_invocation: false
