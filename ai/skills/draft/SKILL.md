@@ -37,8 +37,19 @@ Prepare reviewable commits and open an English draft PR/MR. Never mark ready or 
    delivery. Use its `PR Summary` for **Verification**. Include available
    reproduction steps. Omit private tools, data, URLs and `.scratch` paths.
 4. **Push and open draft**
-   - Reconfirm unchanged review target. Run `git push -u origin HEAD`.
    - Select `gh` (GitHub) or `glab` (GitLab) via `git remote get-url origin`.
-   - Run `gh pr create --draft --title "..." --body "..."` or
-     `glab mr create --draft --title "..." --description "..."`.
+     Before pushing check the exact source repository, branch and existing
+     PR/MR. Stop on ambiguous matches, shared branches or others' work.
+   - Use the supplied target (integration branch or immediate predecessor).
+     Fall back to the default branch only without a target. Link prerequisite
+     drafts. Under `run` compare the remote target and source against their
+     pinned tips. Return drift to the coordinator.
+   - Reconfirm unchanged review target. Normally use `git push -u origin HEAD`.
+     For an authorized rewrite of an owned, unprotected task branch only, use
+     `git push --force-with-lease=refs/heads/<branch>:<expected-sha> origin HEAD:refs/heads/<branch>`.
+     Stop on rejection. Never refresh the lease to bypass a mismatch.
+   - Update the matching owned draft in place, including its target.
+     Create only when absent.
+     Run `gh pr create --base <base> --draft --title "..." --body "..."` or
+     `glab mr create --target-branch <base> --draft --title "..." --description "..."`.
 5. **Return** the draft URL and one-line verification summary.
