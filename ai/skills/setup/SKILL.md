@@ -6,21 +6,21 @@ disable-model-invocation: true
 
 # Project setup
 
-Run only on explicit request. Limit discovery and updates to the requested
-topic when given, such as verification, staging access or a changed vendor.
+Run only on explicit request. Scope discovery and updates to any specified
+topic, such as verification, staging access or a changed vendor.
 
-1. Read project instructions, shared docs and existing scratch notes. Use
-   `rendres:explore` to trace the relevant entry points, stack, build and test
-   commands, CI, integrations and observability. Identify available CLIs, MCPs,
-   team resources and vendor tools through read-only discovery. Recommend
-   missing tools only when useful. Never install them during setup.
-2. Use `grilling` for unresolved decisions and knowledge only the user can
-   supply. Skip settled questions. Use `domain-modeling` for ambiguous terms.
-   For verification, follow the actual interfaces (HTTP, WebSockets, webhooks)
-   into local fixtures, vendor sandboxes, replay tools and staging. Establish
-   access steps, permitted operations, isolation, costs and cleanup. Ask for
-   credential locations only. Documented access never grants authorization.
-3. Use `rendres:notes` to merge findings locally. Keep reported capabilities
-   clearly labeled as unverified until demonstrated. Preserve unrelated notes
-   and working recipe anchors. Summarize changes, remaining gaps and the
-   smallest useful next check. Setup alone never runs a verification suite.
+1. Read project instructions, shared docs and scratch notes. Trace relevant
+   entry points, stack, build and test commands, CI, integrations and
+   observability with `rendres:explore`. Use read-only discovery for CLIs,
+   MCPs, team resources and vendor tools. Recommend only useful missing tools.
+   Never install them during setup.
+2. Use `grilling` only for open decisions and facts only the user knows.
+   Resolve ambiguous terms with `domain-modeling`. For verification, trace
+   real interfaces (HTTP, WebSockets, webhooks) through local fixtures,
+   vendor sandboxes, replay tools and staging. Establish access steps,
+   permissions, isolation, costs and cleanup. Ask only where credentials
+   live. Documented access never grants authorization.
+3. Merge locally via `rendres:notes`. Label reported capabilities unverified
+   until demonstrated. Preserve unrelated notes and working recipe anchors.
+   Summarize changes, gaps and the smallest useful next check. Never run a
+   verification suite for setup alone.

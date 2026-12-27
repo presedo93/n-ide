@@ -1,50 +1,43 @@
 # Spec and Standards Lens
 
-Evaluate the diff along two independent axes so one never masks the other:
-- **Spec**: does the code match what the task, PRD or issue asked for?
-- **Standards**: does the code follow this repository's conventions and design
-  baseline?
+Assess the diff independently for **Spec** (task, PRD or issue requirements)
+and **Standards** (repo conventions and design baseline).
 
 ## Axis 1: Spec (`spec`)
 
-If a spec, PRD, issue, PR description or explicit user acceptance criteria
-exists, check:
-1. Requirements requested that are missing or only partially implemented.
-2. Requirements implemented with behavior that disagrees with the spec.
-3. Unrequested behavior or scope creep outside the ask.
+Check specs, PRDs, issues, PR descriptions and explicit user acceptance
+criteria for missing or partial implementation, conflicting behavior and
+unrequested scope or behavior.
 
-Quote the spec requirement alongside `path/to/file:line` for every finding. If
-no spec source exists, report `Spec: N/A` and skip Axis 1.
+Quote each violated requirement alongside `path/to/file:line`. Without a
+spec source report `Spec: N/A` and skip Axis 1.
 
 ## Axis 2: Standards (`standards`)
 
-1. **Documented repo rules (hard violations)**: check `AGENTS.md`,
-   `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `docs/` and
-   recent `git log` conventions. Cite the exact rule file and section.
-2. **Design smell baseline (judgement calls)**: apply only when not overridden
-   by repo standards and not already enforced by linters/formatters:
-   - **Mysterious Name**: symbol name hides what it does or holds.
-   - **Feature Envy**: method reaches mostly into another object's data.
-   - **Data Clumps**: same fields or params travel together repeatedly.
-   - **Primitive Obsession**: raw string/number standing in for a constrained
+1. Flag breaches of documented rules as hard violations. Check `AGENTS.md`,
+   `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `docs/` and recent `git log`
+   conventions. Cite exact rule file and section.
+2. Judge design smells only where repo standards do not override them and
+   linters/formatters do not enforce them.
+   - **Mysterious Name** — symbol hides purpose or contents.
+   - **Feature Envy** — method mostly accesses another object's data.
+   - **Data Clumps** — fields or parameters repeatedly travel together.
+   - **Primitive Obsession** — raw string/number represents a constrained
      domain concept.
-   - **Repeated Switches**: same type/tag dispatch duplicated across sites.
-   - **Shotgun Surgery / Divergent Change**: one logical change scatters across
-     unrelated modules, or one module changes for unrelated reasons.
-   - **Message Chains / Middle Man**: deep `a.b().c().d()` coupling or pure
-     pass-through delegation.
-
-A documented repository standard always overrides the smell baseline.
+   - **Repeated Switches** — duplicated type/tag dispatch.
+   - **Shotgun Surgery / Divergent Change** — one change spans unrelated
+     modules or one module changes for unrelated reasons.
+   - **Message Chains / Middle Man** — deep `a.b().c().d()` coupling or
+     pure pass-through delegation.
 
 ## Scoring guide (1-5)
 
-- **5**: Broken primary spec requirement or broken public API contract.
-- **4**: Secondary spec gap, unrequested breaking scope creep, or major ADR
-  violation.
-- **3**: Documented `AGENTS.md`/repo convention violation or clear structural
+- **5** — Broken primary spec requirement or public API contract.
+- **4** — Secondary spec gap, unrequested breaking scope creep or major ADR violation.
+- **3** — Documented `AGENTS.md`/repo convention violation or clear structural
   smell harming maintainability.
-- **2**: Minor local naming or convention drift.
-- **1**: Optional judgement-call smell with low impact.
+- **2** — Minor local naming or convention drift.
+- **1** — Optional low-impact judgment call on a smell.
 
 Report `Spec: <Pass|Fail|N/A>` and `Standards: <Pass|Fail>` separately.
 Tag findings `spec` or `standards` and cite the relevant rule.

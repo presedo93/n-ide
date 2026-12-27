@@ -2,63 +2,59 @@
 
 ## Establish a fair comparison
 
-Reproduce the existing behavior first. Use isolated temporary copies that
-include relevant uncommitted inputs. Prototype alternatives there, including
-complete replacements of the selected algorithm when justified. Keep real
-data and live services out of fault injection. Remove only your own temporary
-artifacts after extracting supporting evidence.
+Reproduce current behavior first. Prototype in isolated temporary copies
+including relevant uncommitted inputs. Replace the entire selected algorithm
+when justified. Exclude real data and live services from fault injection.
+Extract supporting evidence before removing only your own temporary artifacts.
 
-For a concrete lead, consult primary research, runtime documentation or
-reference implementations. Check version, workload and assumptions against
-the project. Cite the applicable source and verify locally. Keep private
-code and data out of external queries.
+For concrete leads consult primary research, runtime docs or reference
+implementations. Match version, workload and assumptions to the project.
+Cite applicable sources and verify locally. Exclude private code and data
+from external queries.
 
 Compare outputs, errors, ordering and side effects on identical inputs.
-Use an independent oracle for suspected bugs. Agreement with the original
-can preserve its mistakes.
+For suspected bugs use an independent oracle. Matching can preserve bugs.
 
 ## Recover properties from history
 
-Trace relevant fixes through Git history, renames, tests and linked issues
-or reviews when accessible. For a request covering every bug, account for
-each identified fix and state the searched range, missing history and gaps.
+Trace fixes through Git history, renames, tests and accessible linked issues
+or reviews. If asked to cover every bug, list each fix, searched range,
+missing history and gaps.
 
-For each fix, reconstruct the triggering conditions and expected behavior.
-Generalize the example into a generator, preconditions and an assertion
-independent of implementation details. For instance, a fix for dropping
-a record at a page boundary suggests that concatenated pages over a stable,
-totally ordered snapshot must equal the unpaged sequence. Vary page sizes,
-ties and lengths around exact multiples.
+Reconstruct each trigger and expected behavior. Derive a generator,
+preconditions and an implementation-independent assertion. For a record
+lost at a page boundary, concatenated pages over a stable, totally ordered
+snapshot must equal the unpaged sequence. Vary page sizes, ties and lengths
+around exact multiples.
 
-Run the property against the parent and fixed revision when feasible.
-Confirm it fails for the intended reason and passes after the fix. Check
-current code too. Shrink failures and retain the seed and minimal witness.
-If a property cannot capture the bug, state the gap. Look for an in-scope
-representation or transition rule that prevents the whole class.
+When feasible, verify the property fails for the intended reason on the
+parent and passes on the fixed revision. Check current code too. Shrink
+failures, retaining seed and minimal witness. Note where properties fail to
+capture bugs. Seek an in-scope representation or transition rule preventing
+the entire class.
 
 ## Test invariants
 
-State the domain, assumptions and predicate. Trace initialization, transitions,
-failure paths and externally supplied values. For each invariant, derive
-preservation formally or search for a violating trace. Use type guarantees,
-exhaustive enumeration, model checking or proof assistants where appropriate.
-Explain how the model corresponds to the implementation.
+State domain, assumptions and predicate. Trace initialization, transitions,
+failures and external inputs. For each invariant formally prove preservation
+or seek a violating trace. Consider type guarantees, exhaustive enumeration,
+model checking or proof assistants. Map the model to the implementation.
 
-Try boundary generators, fuzzing, differential tests or reordered operations
-to find counterexamples. Replay the smallest witness and verify it satisfies
-the preconditions. A valid witness refutes a universal claim. Passing samples
-support only a measured observation. A bounded proof covers only its bounds.
-Keep unresolved invariants explicit even when all tests pass.
+Seek counterexamples via boundary generators, fuzzing, differential tests or
+reordered operations. Replay the smallest witness and verify preconditions.
+One valid witness refutes a universal claim. Passing samples support only
+measured observations. State the limits of bounded proofs. List unresolved
+invariants even when tests pass.
 
 ## Measure improvements
 
-Define the metric and denominator before running. Match build flags, runtime,
-machine, inputs and cache conditions. Separate setup, warm-up and steady state
-as appropriate. Consume results and check that the optimizer preserved the
-work. Alternate baseline and candidate runs, report absolute values, spread,
-sample count and relative change. Include reproduction commands and inputs.
+Predefine metric and denominator. Match build flags, runtime, machine, inputs
+and cache conditions. Separate setup, warm-up and steady state as appropriate.
+Consume results and verify optimization preserved the work. Alternate baseline
+and candidate runs. Report absolute values, spread, sample count, relative
+change, reproduction commands and inputs.
 
-Check tail behavior, memory, startup, maintenance burden and costs shifted
-elsewhere. For line counts, use the same counting rule and account for moved
-code. Test compatible combinations directly when useful. Never multiply
-isolated speedups. If noise obscures the effect, leave the claim inconclusive.
+Check tail behavior, memory, startup, upkeep and shifted costs. Count lines
+consistently, including moved code. Test compatible combinations directly
+when useful. Never multiply isolated speedups. If noise masks the effect,
+report it as inconclusive.
