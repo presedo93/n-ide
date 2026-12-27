@@ -1,5 +1,5 @@
 interface:
   display_name: "Run workflow"
-  short_description: "Orchestrate multi-agent delivery one Herdr stage at a time"
+  short_description: "Coordinate session tickets and stacked drafts in Herdr"
 policy:
   allow_implicit_invocation: false
