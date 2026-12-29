@@ -40,6 +40,7 @@ Use the short name when a client omits the prefix.
 | [rendres:setup](ai/skills/setup/SKILL.md) | Discover project conventions and interview the owner about gaps. |
 | [rendres:ask](ai/skills/ask/SKILL.md) | Recommend the right skill or workflow and how to invoke it. |
 | [rendres:explore](ai/skills/explore/SKILL.md) | Trace code with ASCII diagrams and file and line references. |
+| [rendres:tutor](ai/skills/tutor/SKILL.md) | Study a topic to mastery through Socratic questions and exercises. |
 | [rendres:notes](ai/skills/notes/SKILL.md) | Maintain local project notes and task folders. |
 | [rendres:wt](ai/skills/wt/SKILL.md) | Manage sibling worktrees and shared scratch storage. |
 | [rendres:pony](ai/skills/pony/SKILL.md) | Adjust how aggressively the agent simplifies code. |
