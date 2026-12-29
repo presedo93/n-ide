@@ -18,7 +18,7 @@ Keep origin alive for each stage summary via `hc send`.
 - Stop immediately if `OPERATOR_ACTIVE=1` (child stage `$OPERATOR_STAGE`).
 - Require `$HC_TERMINAL_ID` matching a live pane in `herdr-app ls` (never `focused_pane`) and `herdr-app status` showing `"errors": []`.
 - Require at least 2 installed CLIs among `agy`, `codex`, `claude` (search `PATH`, `~/.local/bin`, `/opt/homebrew/bin`, `~/.claude/local`) unless `--allow-single-agent`.
-- Split each ticket’s stage below origin (`place: "down"`). Only origin closes each active child, retries and final stage included.
+- Split each ticket’s stage below the origin pane by ID. Never select a Space, tab or pane to launch or close a stage. Only origin closes each active child, retries and final stage included.
 - `--no-pr` completes each ticket locally after `prove` returns `VERIFIED`. `--agents a,b[,c]` overrides rotation order. `--allow-single-agent` relaxes CLI separation.
 
 ## Rotation and Launch `argv`
@@ -32,11 +32,11 @@ With one allowed CLI use fresh sessions for every stage. Otherwise cycle install
   2. Use the implement CLI for `fix`, distinct from the failing stage.
   3. Require `re-review`/`re-prove` CLI `!=` fixer.
 
-Launch resolved binaries via `/usr/bin/env` with `OPERATOR_ACTIVE=1` and `OPERATOR_STAGE=<id>`.
+Use the absolute ticket worktree as both the working directory and `PWD`. Launch resolved binaries via `/usr/bin/env` with `OPERATOR_ACTIVE=1` and `OPERATOR_STAGE=<id>`.
 
-- `codex` (`--no-daemon` mandatory for `hc`): `["/usr/bin/env","OPERATOR_ACTIVE=1","OPERATOR_STAGE=<id>","<bin>","--no-daemon","--sandbox","danger-full-access","--ask-for-approval","never","<prompt>"]`
-- `agy`: `["/usr/bin/env","OPERATOR_ACTIVE=1","OPERATOR_STAGE=<id>","<bin>","--dangerously-skip-permissions","-i","<prompt>"]`
-- `claude`: `["/usr/bin/env","OPERATOR_ACTIVE=1","OPERATOR_STAGE=<id>","<bin>","--dangerously-skip-permissions","<prompt>"]`
+- `codex` (`--no-daemon` mandatory for `hc`): `["/usr/bin/env","-C","<worktree>","PWD=<worktree>","OPERATOR_ACTIVE=1","OPERATOR_STAGE=<id>","<bin>","--no-daemon","--sandbox","danger-full-access","--ask-for-approval","never","<prompt>"]`
+- `agy`: `["/usr/bin/env","-C","<worktree>","PWD=<worktree>","OPERATOR_ACTIVE=1","OPERATOR_STAGE=<id>","<bin>","--dangerously-skip-permissions","-i","<prompt>"]`
+- `claude`: `["/usr/bin/env","-C","<worktree>","PWD=<worktree>","OPERATOR_ACTIVE=1","OPERATOR_STAGE=<id>","<bin>","--dangerously-skip-permissions","<prompt>"]`
 
 ## Origin loop
 
@@ -62,9 +62,9 @@ Repeat all gates and transitions on retries. Record starting HEAD. Require a cle
 
 Build all `herdr-app do` JSON via `jq -cn` (`--arg`/`--argjson`). Never interpolate raw strings.
 
-1. `herdr-app do pane.focus "$(jq -cn --arg p "$origin_pane" '{pane:$p}')"`
-2. `herdr-app do terminal.open "$(jq -cn --arg f "$worktree" --arg n "$title" --argjson a "$argv" '{place:"down",folder:$f,name:$n,argv:$a}')"` -> record `pane`/`terminal` as active in `operator.md`, then `herdr-app do pane.rename "$(jq -cn --arg p "$new_pane" --arg n "$title" '{pane:$p,name:$n}')"`.
-3. `herdr-app do pane.focus "$(jq -cn --arg p "$new_pane" '{pane:$p}')"`.
+1. Resolve `origin_pane` from the unique live origin terminal in `herdr-app ls`. Pause if ambiguous or missing. Never fall back to the focused pane.
+2. `herdr-app do pane.split "$(jq -cn --arg p "$origin_pane" --argjson a "$argv" '{pane:$p,direction:"down",argv:$a}')"`
+3. Record the returned `pane` and `terminal` as active in `operator.md`, then `herdr-app do pane.rename "$(jq -cn --arg p "$new_pane" --arg n "$title" '{pane:$p,name:$n}')"`. Quarantine an uncertain launch instead of retrying blindly.
 
 ## Child Prompts and Wakeups
 
