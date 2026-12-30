@@ -1,8 +1,8 @@
 local function override_highlights(highlights, colors)
   highlights["@lsp.type.unresolvedReference.rust"] = { fg = colors.fg or colors.text, underline = false }
-  highlights.DiffAdd = { bg = "#405834" }
+  highlights.DiffAdd = { bg = "#304627" }
   highlights.DiffDelete = { bg = "#3a2c3e" }
-  highlights.DiffTextAdd = { bg = "#577f31" }
+  highlights.DiffTextAdd = { bg = "#406522" }
   highlights.DiffText = { bg = "#533546" }
   highlights.GitSignsAdd = { fg = "#a1ff29" }
   highlights.CodeDiffGutterInsert = { link = "GitSignsAdd" }
