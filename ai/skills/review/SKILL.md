@@ -58,15 +58,18 @@ finding. Require `CLEAN` if none.
    highest justified score.
 3. When defensive layers or wrappers conflict with `ponytail-review` inlining
    or deletion, retain guards only for real trust boundaries, external I/O or
-   proven failure modes. Otherwise favor Ponytail simplicity.
+   proven failure modes. Otherwise favor Ponytail simplicity. Score a
+   simplification at 4 only after verifying equivalent behavior, readability
+   and safety with a concrete replacement and evidence; line savings alone are
+   insufficient. Evaluate test removal by the distinct regressions caught.
 4. Score each finding using this rubric.
 
 | Score | Severity | Correctness / Spec / Security / Standards | Ponytail / Minimalism |
 | ----- | -------- | ----------------------------------------- | --------------------- |
 | 5 | Critical | Confirmed bug, crash, data loss, security flaw, broken spec requirement or broken public contract | Unneeded new external dependency or wrong public abstraction locking callers in |
-| 4 | High | Likely edge-case failure, race/leak, risky logic without behavioral test, secondary spec gap | Speculative single-caller abstraction, reinvented stdlib, dead flexibility (>30 LOC) |
-| 3 | Medium | Error-handling gap, convention/ADR violation, bounded perf waste (N+1 or hot allocations) | Boilerplate reducible by >30% via existing helpers or stdlib |
-| 2 | Low | Minor readability tweak or non-critical edge test | Small local simplification (<10 LOC saved) |
+| 4 | High | Likely edge-case failure, race/leak, risky logic without behavioral test, secondary spec gap | Demonstrated substantial simplification preserving behavior, readability and safety, with concrete replacement and evidence (line savings alone insufficient) |
+| 3 | Medium | Error-handling gap, convention/ADR violation, bounded perf waste (N+1 or hot allocations) | Clear boilerplate or avoidable complexity reducible via existing helpers or stdlib (advisory) |
+| 2 | Low | Minor readability tweak or non-critical edge test | Minor local cleanup (advisory) |
 | 1 | Nit | Optional idiom or naming note not covered by linters | Micro-shortening with minimal clarity gain |
 
 ### 4. Report format

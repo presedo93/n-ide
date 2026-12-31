@@ -8,23 +8,46 @@ description: >-
 # Plan a change
 
 1. Read project instructions, docs, local context, glossary and verification
-   recipes. Inspect relevant callers, tests and task runners. Resolve facts
-   yourself. Use `grilling` for unsettled product decisions and `domain-modeling`
-   for conflicting terms or new concepts. Skip settled questions.
+   recipes. Inspect relevant callers, tests and task runners. Apply
+   [Decision gate](#decision-gate). Use `domain-modeling` for conflicting
+   terms or new concepts.
 2. In siblings, locate the shared store via `rendres:wt`. Reuse the matching
    Scratch Task or create `.scratch/<NN>_<slug>/` (two digits, maximum + 1).
-   Preserve intent, original request, constraints, acceptance criteria and
+   Preserve intent, original request, constraints, settled decisions,
+   exclusions, smallest complete scope, acceptance criteria and
    implementation outline in `spec.md`.
 3. Link the spec to `verify.md`, the sole home for executable steps. Reuse
-   sufficient plans. Before revising one with results, archive plan and report
-   together and invalidate stale acceptance per
+   sufficient plans after checking the decision gate for gaps. Before
+   revising one with results, archive plan and report together and
+   invalidate stale acceptance per
    [Preserve attempts](../prove/SKILL.md#preserve-attempts).
    List each check's harness, action, independent expectation and evidence path.
    Link existing recipes as `[id](../VERIFICATION.md#id)`.
-4. Include real success and falsifiable negative cases. Prefer reproducing bugs
-   before fixing. Identify likely false positives, affected neighbors,
-   prerequisites, permissions and cleanup. See
-   [harnesses](../prove/references/harnesses.md) for examples.
+4. Include real success and falsifiable negative cases. Prefer extending or
+   parameterizing existing tests; add a focused test only for a distinct
+   behavior or risk. Keep exploratory probes in scratch and preserve
+   regression, security and high-risk coverage. Avoid numerical quotas for
+   questions, lines or tests. Prefer reproducing bugs before fixing. Identify
+   likely false positives, affected neighbors, prerequisites, permissions and
+   cleanup. See [harnesses](../prove/references/harnesses.md) for examples.
 
-Return the plan to the caller (drafts in chat if read-only). Stop for plan-only
-requests. Never run checks, start services or implement while planning.
+## Decision gate
+
+Default to Ponytail `ultra` while planning unless the user selects another
+mode (including `off`). Retain `AGENTS.md` safeguards regardless of mode.
+
+1. Resolve facts from evidence first. Separate sourced decisions from
+   assumptions. Resolve routine details without asking.
+2. Use `grilling` for unsettled product scope or technical choices that
+   materially affect complexity, cost or compatibility. Surface material
+   alternatives with a recommendation.
+3. Group independent open questions, wait for answers, then revisit dependent
+   decisions until settled. Defaults alone never settle an open question.
+   Avoid repeating answered questions on reuse or resume.
+4. When every decision is supported by evidence, summarize why and proceed.
+   After grilling, summarize the agreement and wait for explicit confirmation
+   before implementation.
+
+Return the plan to the caller (drafts in chat if read-only). Always stop for
+plan-only requests. Never run checks, start services or implement while
+planning.
