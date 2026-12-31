@@ -58,10 +58,8 @@ finding. Require `CLEAN` if none.
    highest justified score.
 3. When defensive layers or wrappers conflict with `ponytail-review` inlining
    or deletion, retain guards only for real trust boundaries, external I/O or
-   proven failure modes. Otherwise favor Ponytail simplicity. Score a
-   simplification at 4 only after verifying equivalent behavior, readability
-   and safety with a concrete replacement and evidence; line savings alone are
-   insufficient. Evaluate test removal by the distinct regressions caught.
+   proven failure modes. Otherwise favor Ponytail simplicity. Evaluate test
+   removal by the distinct regressions caught.
 4. Score each finding using this rubric.
 
 | Score | Severity | Correctness / Spec / Security / Standards | Ponytail / Minimalism |

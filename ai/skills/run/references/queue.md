@@ -37,8 +37,9 @@ queue order and status. Each ticket's `operator.md` is authoritative for
 its state. Record the following per ticket.
 
 - source and contract paths, worktree, owned branch, target branch, pinned base
-  SHA, HEAD, expected remote tip, draft URL, effective Ponytail mode, pending
-  scope question (if any) and CLI schedule
+  SHA, HEAD, expected remote tip, draft URL, effective Ponytail mode, scope
+  wait state (`pending answers` or `pending confirmation` with the agreement
+  summary, if any) and CLI schedule
 - stage, unique attempt ID, starting HEAD, pane/terminal IDs, report paths,
   `review_fixes: 0/2`, `prove_fixes: 0/2`, recovery counts and transition history
 
@@ -59,7 +60,10 @@ wakeups. Reconcile unfinished actions before repeating them.
    [Decision gate](../../plan/SKILL.md#decision-gate) (including reused
    contracts) without re-confirming settled initiative decisions. Reuse
    sufficient `spec.md` and `verify.md` in the assigned task. If evidence
-   changes, reopen only affected choices. For existing work determine the
+   changes, reopen only affected choices. If planning needs answers or
+   confirmation, record that scope wait state at the applicable initiative or
+   ticket level, pause only the affected path and continue dispatching
+   independent READY tickets before waiting. For existing work determine the
    earliest missing stage from evidence.
 4. Dispatch stages per [Run](../SKILL.md#spawn-a-stage). Drain pending wakeups
    and refill slots before yielding. If work remains active, show the schedule
@@ -115,8 +119,12 @@ status and resend of any finished result with the same attempt ID. Process
 each receipt once. Never adopt an unknown pane. For a confirmed
 missing child, inspect partial results and recover the first unproven stage
 with a fresh attempt ID only when safe. Pause on ambiguous side effects or
-dirty abandoned work. For a scope pause, reconcile `spec.md` and `verify.md`
-after explicit agreement and preserve recorded partial work before reopening
-the ticket; keep consumed technical retries unchanged. Reopen resolved pauses
-after validating the resolution, preserving consumed retries. Resume dispatch,
-including newly unblocked tickets.
+dirty abandoned work. Check recorded scope wait state at the initiative and
+ticket level without blocking unrelated tickets: if answers are pending, ask
+only unanswered questions; if confirmation is pending, request only confirmation
+of the recorded agreement. For a scope pause, reconcile `spec.md` and
+`verify.md` after explicit agreement, clear the scope wait state and preserve
+recorded partial work before reopening the ticket; keep consumed technical
+retries unchanged. Reopen resolved pauses after validating the resolution,
+preserving consumed retries. Resume dispatch, including newly unblocked
+tickets.

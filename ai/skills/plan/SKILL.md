@@ -33,8 +33,9 @@ description: >-
 
 ## Decision gate
 
-Default to Ponytail `ultra` while planning unless the user selects another
-mode (including `off`). Retain `AGENTS.md` safeguards regardless of mode.
+Apply `/rendres:pony <mode>` for planning only (default `ultra`; an explicit
+user mode including `off` wins) without carrying that default into later
+stages. Retain `AGENTS.md` safeguards regardless of mode.
 
 1. Resolve facts from evidence first. Separate sourced decisions from
    assumptions. Resolve routine details without asking.

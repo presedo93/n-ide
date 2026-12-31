@@ -55,13 +55,13 @@ operator record and wakeup. Pin the base SHA and target branch alongside HEAD.
 Repeat all gates and transitions on retries. Record starting HEAD. Require a clean tree before review, prove and draft. Number each review report anew. Record prior proof attempt before each verification.
 
 - `implement` and `fix` — Pass the effective Ponytail mode (default `full`;
-  explicit user mode including `off` wins, while planning defaults to `ultra`)
-  and agreed scope/exclusions. Require the smallest complete change, checking
-  existing coverage first (extend or parameterize before adding a focused test
-  for a distinct risk; keep probes in scratch; preserve validation, security,
-  accessibility, data-loss and high-risk tests; no numerical quotas). Exercise
-  and correct via `rendres:check`. Run a final simplification pass and commit
-  before reporting DONE.
+  explicit user mode including `off` wins; planning's default `ultra` does not
+  carry over) and agreed scope/exclusions. Require the smallest complete change,
+  checking existing coverage first (extend or parameterize before adding a
+  focused test for a distinct risk; keep probes in scratch; preserve validation,
+  security, accessibility, data-loss and high-risk tests; no numerical quotas).
+  Exercise and correct via `rendres:check`. Run a final simplification pass and
+  commit before reporting DONE.
 - `review` and `prove` — Supply original goal and task contracts without
   implementer narrative. Require fresh stage results.
   Review only `<base-sha>...HEAD`. Prove integrated behavior on that stack.
@@ -78,10 +78,13 @@ Build all `herdr-app do` JSON via `jq -cn` (`--arg`/`--argjson`). Never interpol
 
 Give each child short numbered instructions.
 
-1. Include ticket, stage ID, worktree/branch, target/base SHA, effective
-   Ponytail mode (for planning, `implement` and `fix`), agreed scope/exclusions,
-   `spec.md`, `verify.md` and applicable `review-r<N>.md` or `verify-report.md`.
-2. Never invoke `rendres:run` or create worktrees. Await any user reply in the child TUI first.
+1. Include ticket, stage ID, worktree/branch, target/base SHA, agreed
+   scope/exclusions, `spec.md`, `verify.md` and applicable `review-r<N>.md` or
+   `verify-report.md`. Direct fresh `implement` and `fix` children (including
+   retries and resume) to apply `/rendres:pony <mode>` with the effective mode,
+   preserving explicit overrides including `off` and baseline safeguards.
+2. Never invoke `rendres:run` or create worktrees. If you ask the user a
+   question, await their reply in the child TUI before reporting.
 3. If material scope, cost or compatibility changes during `implement` or
    `fix`, stop before implementing the unagreed change, preserve unfinished
    work on the branch without discarding it, and report `BLOCKED` with the
@@ -113,7 +116,7 @@ When `<hc from="...">` wakes origin, follow these steps.
    - `review (CLEAN)` -> `prove` (`rendres:prove` + `verify-report.md`).
    - `review (NEEDS_ATTENTION | BLOCKED)` with actionable findings or `prove (FAILED)` with confirmed product defect -> increment respective `review_fixes` or `prove_fixes`, then `fix`. Preserve counts across retries. Pause before third fix per source.
    - `prove (VERIFIED)` -> `COMPLETED` if `--no-pr`, else `draft` (`rendres:draft` + `verify-report.md` `PR Summary`).
-   - `implement` or `fix` (`BLOCKED`) for a material scope, cost or compatibility change -> `PAUSED` (scope pause). Record the question, alternatives, recommendation and working-tree state in `operator.md` without incrementing `review_fixes`, `prove_fixes` or technical recovery counts. Keep unrelated tickets moving. Run the [Decision gate](../plan/SKILL.md#decision-gate) in origin, wait for explicit agreement, reconcile `spec.md` and `verify.md`, then resume the affected stage with the agreed scope, effective Ponytail mode and preserved partial work.
+   - `implement` or `fix` (`BLOCKED`) for a material scope, cost or compatibility change -> `PAUSED` (scope pause). Record the question, alternatives, recommendation and working-tree state in `operator.md` without incrementing `review_fixes`, `prove_fixes` or technical recovery counts. Keep unrelated tickets moving. Run the [Decision gate](../plan/SKILL.md#decision-gate) in origin, wait for explicit agreement, reconcile `spec.md` and `verify.md`, then resume the affected stage with the agreed scope, effective Ponytail mode and preserved partial work. If a `fix` agreement resolves the finding on a clean unchanged branch with no edits required, route directly to fresh `review` and `prove` against the revised contract (keeping the `HEAD` advance check for actual fixes).
    - Technical failure or block -> retry affected stage only after safe, authorized environment or local harness recovery. Track recovery attempts separately from fixes in `operator.md`. Pause after two consecutive unsuccessful recoveries. Re-review any deliverable change.
    - `draft (DONE)` -> `COMPLETED` (report draft URL).
    - Any other `PARTIAL`, `BLOCKED`, `FAILED`, or unexpected verdict -> `PAUSED` with diagnosis, attempts, uncertainty and a recommended next step.
