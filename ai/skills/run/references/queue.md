@@ -33,18 +33,8 @@ queue state and launches children. Use the ticket's `operator.md` for one
 delivery. For several, keep a separate initiative Scratch Task with the goal
 in `spec.md` and an `operator.md` index linking sibling ticket Scratch Tasks.
 Persist scope, flags, origin pane/terminal, stable ticket IDs, dependencies,
-queue order and status. Each ticket's `operator.md` is authoritative for
-its state. Record the following per ticket.
-
-- source and contract paths, worktree, owned branch, target branch, pinned base
-  SHA, HEAD, expected remote tip, draft URL, effective Ponytail mode, scope
-  wait state (`pending answers` or `pending confirmation` with the agreement
-  summary, if any) and CLI schedule
-- stage, unique attempt ID, starting HEAD, pane/terminal IDs, report paths,
-  `review_fixes: 0/2`, `prove_fixes: 0/2`, recovery counts and transition history
-
-Persist intent before each side effect and result immediately after. Serialize
-wakeups. Reconcile unfinished actions before repeating them.
+queue order and status. Each ticket's `operator.md` follows the fields and
+persistence rules in [Run](../SKILL.md#origin-loop).
 
 1. Mark a ticket READY when every prerequisite is integrated or COMPLETED
    on a verified, current stack. Otherwise keep it WAITING. A PAUSED ticket
@@ -53,22 +43,12 @@ wakeups. Reconcile unfinished actions before repeating them.
    one live stage per ticket. Reserve distinct worktrees, task paths and test
    resources. Serialize conflicting resources. Keep each slot through draft
    or pause. Never run two writers on one branch.
-3. For each new READY ticket select its base below, use `rendres:wt` with
-   `--base <pinned-sha>` for a new non-default branch or validate its existing
-   sibling, branch and shared store. In that checkout run `rendres:plan`
-   just in time. Revisit only ticket-specific gaps under the
-   [Decision gate](../../plan/SKILL.md#decision-gate) (including reused
-   contracts) without re-confirming settled initiative decisions. Reuse
-   sufficient `spec.md` and `verify.md` in the assigned task. If evidence
-   changes, reopen only affected choices. If planning needs answers or
-   confirmation, record that scope wait state at the applicable initiative or
-   ticket level, pause only the affected path and continue dispatching
-   independent READY tickets before waiting. For existing work determine the
-   earliest missing stage from evidence.
+3. For each new READY ticket, select its base below and follow the per-ticket
+   steps in [Run](../SKILL.md#origin-loop). Keep settled initiative decisions
+   intact; record scope wait state at the initiative or ticket level.
 4. Dispatch stages per [Run](../SKILL.md#spawn-a-stage). Drain pending wakeups
-   and refill slots before yielding. If work remains active, show the schedule
-   and wait. When idle, report each ticket's status, draft URL or local HEAD,
-   blockers and recovery action. Finish only when all are complete or blocked.
+   and refill slots before yielding, then apply the schedule and closing report
+   in [Run](../SKILL.md#origin-loop).
 
 ## Stack bases and changes
 

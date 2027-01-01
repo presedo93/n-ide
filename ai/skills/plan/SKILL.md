@@ -7,17 +7,23 @@ description: >-
 
 # Plan a change
 
-1. Read project instructions, docs, local context, glossary and verification
+1. Validate `.scratch` before reading any local context, glossary, recipes or
+   task files: in siblings, reuse `.scratch` only when it resolves to a real,
+   non-symlink primary `.scratch` directory; stop on conflicts, broken links, a
+   symlinked primary, or linked/conflicting task or record entries, and run
+   `rendres:wt` for missing or unverified links or new worktrees. Then read
+   project instructions, docs, local context, glossary and verification
    recipes. Inspect relevant callers, tests and task runners. Apply
    [Decision gate](#decision-gate). Use `domain-modeling` for conflicting
    terms or new concepts.
-2. In siblings, locate the shared store via `rendres:wt`. Reuse the matching
-   Scratch Task or create `.scratch/<NN>_<slug>/` (two digits, maximum + 1).
+2. Reuse the matching Scratch Task in the validated store or create
+   `.scratch/<NN>_<slug>/` (two digits, maximum + 1).
    Preserve intent, original request, constraints, settled decisions,
    exclusions, smallest complete scope, acceptance criteria and
    implementation outline in `spec.md`.
 3. Link the spec to `verify.md`, the sole home for executable steps. Reuse
-   sufficient plans after checking the decision gate for gaps. Before
+   sufficient settled plans without re-running `grilling` or re-confirming
+   settled decisions; reopen only newly exposed gaps. Before
    revising one with results, archive plan and report together and
    invalidate stale acceptance per
    [Preserve attempts](../prove/SKILL.md#preserve-attempts).
@@ -39,9 +45,9 @@ stages. Retain `AGENTS.md` safeguards regardless of mode.
 
 1. Resolve facts from evidence first. Separate sourced decisions from
    assumptions. Resolve routine details without asking.
-2. Use `grilling` for unsettled product scope or technical choices that
-   materially affect complexity, cost or compatibility. Surface material
-   alternatives with a recommendation.
+2. Use `grilling` only for unsettled product scope or technical choices that
+   materially affect complexity, cost or compatibility (skip `to-spec`). Surface
+   material alternatives with a recommendation.
 3. Group independent open questions, wait for answers, then revisit dependent
    decisions until settled. Defaults alone never settle an open question.
    Avoid repeating answered questions on reuse or resume.
