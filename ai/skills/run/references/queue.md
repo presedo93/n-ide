@@ -44,11 +44,8 @@ persistence rules in [Run](../SKILL.md#origin-loop).
    resources. Serialize conflicting resources. Keep each slot through draft
    or pause. Never run two writers on one branch.
 3. For each new READY ticket, select its base below and follow the per-ticket
-   steps in [Run](../SKILL.md#origin-loop) for checkout validation, contract
-   reuse, planning and stage selection. Keep settled initiative decisions
-   intact; record any pending scope wait state at the initiative or ticket
-   level, pause only the affected path and dispatch independent READY tickets
-   before waiting.
+   steps in [Run](../SKILL.md#origin-loop). Keep settled initiative decisions
+   intact; record scope wait state at the initiative or ticket level.
 4. Dispatch stages per [Run](../SKILL.md#spawn-a-stage). Drain pending wakeups
    and refill slots before yielding, then apply the schedule and closing report
    in [Run](../SKILL.md#origin-loop).
