@@ -345,6 +345,26 @@ claude plugin install rendres@n-ide
 agy plugin install "$PWD/ai"
 ```
 
+Compare the installed skills before updating and again after installation.
+Run the matching command from the Primary Worktree. These examples use the
+default locations for version 1.0.0. If locations or versions differ, use
+the active plugin directory reported by the client.
+
+```sh
+# Codex
+diff -qr ai/skills "${CODEX_HOME:-$HOME/.codex}/plugins/cache/n-ide/rendres/1.0.0/skills"
+# Claude Code
+diff -qr ai/skills "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/n-ide/rendres/1.0.0/skills"
+# Antigravity
+diff -qr ai/skills "$HOME/.gemini/config/plugins/rendres/skills"
+```
+
+Exit 0 is silent and confirms matching contents. Exit 1 lists differences
+even when the version is unchanged. Check for local edits before updating.
+A higher exit code means the check failed. Resolve missing paths or read
+errors and repeat. If differences persist, verify the marketplace source
+and refresh the affected plugin before relying on it.
+
 Restart the client and check `codex plugin list`, `claude plugin list` or
 `agy plugin list`. Confirm all listed [skills](README.md#available-skills).
 Try `$rendres:explore` in Codex or `/rendres:explore` in Claude Code.
@@ -466,8 +486,8 @@ For a new CLI or a changed provider path, revisit the
 [status line](#tokyo-night-status-line-for-ai-clis) settings.
 Finish with [Verification](#verification).
 
-Repeat the [Rendres plugin commands](#rendres-plugin) after changing public
-skills or installing a CLI. Clients may cache plugin files. Recheck standalone
+Check [Rendres plugin parity](#rendres-plugin) after changing public skills.
+Repeat installation for new clients or stale copies and verify again. Recheck standalone
 links when changing the private layer.
 
 Refresh upstream skills only when requested. Check the cached repository's
