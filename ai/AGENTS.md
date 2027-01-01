@@ -62,10 +62,11 @@ explicit project and technical conventions.
   and independent `rendres:prove` before delivery, even outside `rendres:run`.
   Respect plan-only requests. Suggest explicit `rendres:setup` for recurring
   gaps in project knowledge without making it a prerequisite.
-- Use Matt's skills as needed: `research` for unknowns, `prototype` for uncertain
-  approaches, `codebase-design` for architecture, `tdd` for test-first work
-  and `diagnosing-bugs` for difficult failures. If a capability is unavailable,
-  use equivalent checks and disclose any gaps. Never claim missing evidence.
+- Rendres owns workflow, `review`, `prove`, `draft`, `ask`, `tutor` and
+  `.scratch/`; Matt covers unknowns (`research`), `prototype`, architecture
+  (`codebase-design`), test-first (`tdd`), hard bugs (`diagnosing-bugs`),
+  `grilling`, `domain-modeling` and `to-tickets` slicing. If unavailable, use
+  equivalent checks and disclose gaps. Never claim missing evidence.
 
 ## Code
 
