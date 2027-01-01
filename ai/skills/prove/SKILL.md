@@ -18,6 +18,9 @@ Otherwise proceed without requiring setup.
 
 ## Preserve attempts
 
+Under `run`, origin performs this section once per attempt. The fresh verifier
+uses the reserved directory and plan snapshot without reading prior results.
+
 Before replacing a plan or report, archive both together in a fresh
 `evidence/attempt-<N>/` unless already archived. Keep legacy artifacts in place.
 Rebase copied links, including recipe anchors. Link archived reports to their

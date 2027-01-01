@@ -40,8 +40,9 @@ Use the absolute ticket worktree as both the working directory and `PWD`. Launch
 
 ## Origin loop
 
-Read the [session queue](references/queue.md) before launching. Resolve the
-session scope or reconcile `--resume [task-path]`. Rename origin
+Read the [session queue](references/queue.md) before launching. For `--resume [task-path]`
+follow [resume](references/resume.md) before any dispatch, skipping scope
+discovery. Otherwise resolve session scope. Rename origin
 `01 · run · <cli>`. Dispatch up to three independent tickets, one stage each.
 Only origin updates operator records. Apply the following protocol separately
 to every ticket. After each event return to the queue, including on pause.
@@ -78,11 +79,18 @@ Build all `herdr-app do` JSON via `jq -cn` (`--arg`/`--argjson`). Never interpol
 
 Give each child short numbered instructions.
 
-1. Include ticket, stage ID, worktree/branch, target/base SHA, agreed
-   scope/exclusions, `spec.md`, `verify.md` and applicable `review-r<N>.md` or
-   `verify-report.md`. Direct fresh `implement` and `fix` children (including
-   retries and resume) to apply `/rendres:pony <mode>` with the effective mode,
-   preserving explicit overrides including `off` and baseline safeguards.
+1. Include routing metadata (ticket, stage ID, worktree/branch, target/base
+   SHA). Use the original request, agreed scope/exclusions, `spec.md` and
+   `verify.md` as the contract. Separate inputs from output paths on every attempt.
+   - `implement` and `fix` apply `/rendres:pony <mode>` with the effective
+     mode, preserving explicit overrides including `off` and baseline safeguards.
+     Give only `fix` the relevant findings for repair.
+   - `review` gets a fresh `review-r<N>.md` destination, no prior verdicts.
+   - For `prove`, origin handles [attempt preparation](../prove/SKILL.md#preserve-attempts)
+     before launch. For proof use only the [allowed inputs](../prove/SKILL.md#independent-execution)
+     (including the reserved snapshot) and output paths. Never forward prior
+     reports or self-checks to the verifier.
+   - `draft` receives both current reports.
 2. Never invoke `rendres:run` or create worktrees. If you ask the user a
    question, await their reply in the child TUI before reporting.
 3. If material scope, cost or compatibility changes during `implement` or
