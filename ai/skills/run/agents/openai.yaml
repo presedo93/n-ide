@@ -1,5 +1,5 @@
 interface:
   display_name: "Run workflow"
-  short_description: "Coordinate session tickets and stacked drafts in Herdr"
+  short_description: "Run single-ticket implement, review, prove, and draft in Herdr"
 policy:
   allow_implicit_invocation: false

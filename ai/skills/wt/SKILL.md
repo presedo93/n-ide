@@ -42,6 +42,10 @@ via `git -C <worktree>` / `wt -C <worktree>`.
 
 - **New branch** — `wt switch --no-cd -c <branch>` (add `--base <ref>`
   for a non-default integration base).
+- **Chained branches** — create each dependent ticket from its prerequisite
+  tip (e.g., `wt switch --no-cd -c feat/a`,
+  `wt switch --no-cd -c feat/b --base feat/a`,
+  `wt switch --no-cd -c feat/c`).
 - **Existing branch or PR/MR** — `wt switch --no-cd <branch|pr:N|mr:N|URL>`.
 - **Inspect** — `wt list`.
 - **Remove** — `wt remove --foreground -y <branch>` (add `--no-delete-branch`
