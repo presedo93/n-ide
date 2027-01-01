@@ -17,7 +17,8 @@ Drop vague concerns.
   inputs, repeated costly work in hot loops or blocking I/O on async event loops.
 - `test-gap` — new or changed risky logic (branches, parsing, state machines,
   money, persistence, bug fixes) without a focused behavioral test that fails
-  on regression. Prefer one such test over coverage padding.
+  on regression. Prefer extending or parameterizing existing coverage over
+  adding redundant cases; never flag missing coverage padding.
 
 ## Scoring guide (1-5)
 

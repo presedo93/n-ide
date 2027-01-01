@@ -19,6 +19,9 @@ Verify every claim against real callers via LSP or `rg` before reporting.
 - `split` — unrelated jobs making a function hard to read or test. Split by
   job, never line count.
 - `shrink` — verbose logic equally clear in far fewer lines.
+- `test-bloat` — redundant duplicate tests catching the same failure mode or
+  exploratory probes left in product tests. Evaluate duplication by the
+  distinct regressions detected, never similarity or line count.
 
 ## Protected items (never cut)
 
@@ -34,10 +37,15 @@ Verify every claim against real callers via LSP or `rg` before reporting.
 
 - **5** — Unneeded new external dependency or wrong public abstraction locking
   callers into needless complexity.
-- **4** — Speculative single-caller abstraction, reinvented stdlib or dead
-  flexibility (>30 LOC).
-- **3** — Boilerplate reducible by >30% via repo helpers or stdlib.
-- **2** — Local simplification saving <10 LOC.
-- **1** — Minor micro-shortening.
+- **4** — Demonstrated substantial simplification preserving behavior,
+  readability and safety, with a concrete replacement and evidence (e.g.
+  equivalent existing helper, stdlib/native API, speculative single-caller
+  abstraction, dead flexibility or redundant tests). Line savings alone are
+  insufficient.
+- **3** — Clear boilerplate or avoidable complexity reducible via repo helpers
+  or stdlib (advisory).
+- **2** — Minor local cleanup with limited clarity or maintenance gain
+  (advisory).
+- **1** — Micro-shortening with minimal clarity gain (advisory).
 
 Estimate removable lines per finding. End with `net: -<N> lines possible` or `Lean already`.
