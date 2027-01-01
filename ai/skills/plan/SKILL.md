@@ -55,6 +55,8 @@ stages. Retain `AGENTS.md` safeguards regardless of mode.
    After grilling, summarize the agreement and wait for explicit confirmation
    before implementation.
 
-Return the plan to the caller (drafts in chat if read-only). Always stop for
-plan-only requests. Never run checks, start services or implement while
-planning.
+Return the plan to the caller (drafts in chat if read-only). When splitting
+work into multiple tickets, record each ticket's base branch or prerequisite
+so `rendres:wt` can create sibling worktrees in dependency order for separate
+`rendres:run` sessions. Always stop for plan-only requests. Never run checks,
+start services or implement while planning.
